@@ -11,6 +11,7 @@
     "plot-window",
     "opening",
     "status-bar",
-    "book-manager"
+    "book-manager",
+    "card-manager"
   ]
 }

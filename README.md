@@ -60,3 +60,9 @@ python tools/build_book.py local-output/inline.json 0.27.0 local-output/book-pac
 远程发布仅在内容公开范围确认后执行：将已审核分片和清单放至 `dist/book/<version>/`，提交不可变版本后执行 `python tools/book_pointer.py local-output/book/0.27.0 <内容提交SHA> local-output/book-release.json`。确认指定提交包含相同分片字节，再提交该指针为仓库根目录 `book-release.json`。目前 `.gitignore` 刻意忽略 `dist/book/`，不会随运行时代码自动发布。世界书与运行时兼容协议变化应同步更新 `data/book-contract.json`、运行时和配套角色卡；不要直接改写历史发布内容。
 
 阶段七尚未完成角色卡脚本/正则自更新、更新公告及真实酒馆验证。测试使用模拟宿主及真实世界书离线包；公共 CI 使用无正文的合成测试夹具。
+
+## 第七阶段 · 0.27.1 测试渠道
+
+新增 `card-manager` 独立模块和「更新中心」，集中进入世界书管理、运行更新与局部组件同步；保留原版本按钮。历史公告随运行时发布。组件目标及已知官方基线在 `data/card-components.json`，使用 SHA-256 识别原版内容，保留玩家改动、启用状态、脚本文件夹、按钮及脚本数据；仅按明确选择补装缺失项，不自动删除旧组件。正则同步使用当前角色局部正则 API，脚本同步使用当前角色脚本树 API；不触及全局/预设配置、世界书、聊天或 MVU。两个组件独立预览、写入及回滚。写入前备份本地组件快照，备份失败则停止，支持下载备份；已修改的组件不会被回滚覆盖。引导器从固定提交下载并验证，当前等价 V2 引导器不因保底发行版不同而被覆盖；内嵌卡禁止补装远程引导器。当前四个官方正则原样保留，本次仅新增同步和恢复能力。以后修改官方组件时需要维护 `data/card-components.json` 的目标及历史哈希。
+
+实机提示：脚本树写入可能触发当前 iframe 卸载，若因此无法读回，以备份和刷新后的实际脚本树为准，不自动重试。仅在通过真实酒馆助手联调后升入稳定渠道。浏览器测试运行 `python tests/test-card-ui.py`；CI 运行 `tests/test-card-manager.mjs`。完整世界书仍未公开发布。

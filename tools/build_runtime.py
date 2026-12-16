@@ -26,6 +26,8 @@ def build(version,root=ROOT,output=None,check=True,module_names=None):
     values={'RELEASE_VERSION':version,'CARD_VERSION':db['cardVersion'],'CHRONOLOGY':db['chronology'],'CHAPTER_IDS':list(meta),'EVENT_IDS':ids,'TIMELINE':[[e['id'],e['time'],e['prerequisites']] for e in ev],'META':meta,'PRE_EVENTS':[e['id'] for e in ev if e['phase']=='pre'],'EVENT_CAST':db['eventCast'],'OPENING_CHAPTERS':db['openingChapters'],'DAY_SYNOPSIS':db['daySynopsis'],'EVENT_ORDER':[[e['id'],e['date'],e['prerequisites'],e['time'],e['datePrecision'],e['timePrecision']] for e in ev],'ARC_NAMES':{k:v['name'] for k,v in meta.items()},'EVENT_TITLES':{e['id']:e['title'] for e in ev}}
     if module_names and 'book-manager' in module_names:
         values['BOOK_CONTRACT']=json.loads((root/'data/book-contract.json').read_text(encoding='utf-8'));values['BOOK_NAME']=db['worldbook']
+    if module_names and 'card-manager' in module_names:
+        values['CARD_COMPONENTS']=json.loads((root/'data/card-components.json').read_text(encoding='utf-8'))
     output=Path(output) if output else root/'dist'/version;output.mkdir(parents=True,exist_ok=True)
     files={}
     for name in (MODULES if module_names is None else module_names):

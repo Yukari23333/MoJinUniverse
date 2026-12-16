@@ -473,12 +473,13 @@ function refreshCoverVersion(auto=false){
   const slot=cover?.shadowRoot?.querySelector('.cover-version');if(!slot)return;
   const ui=coverVersionAPI();
   const html=ui?.markup?ui.markup().replace(/data-command="(check-version|install-version|toggle-channel|copy-diagnostics)"/g,'data-cover="$1"'):'<div class="version-values"><div><small>当前版本</small><strong>'+esc(BUNDLE_VERSION)+'</strong></div><div><small>运行方式</small><strong>内嵌脚本</strong></div></div>';
-  const bookHTML=html+'<div class="version-actions"><button type="button" data-cover="book-manager">世界书管理</button></div>';
+  const bookHTML=html+'<div class="version-actions"><button type="button" data-cover="book-manager">世界书管理</button><button type="button" data-cover="card-manager">更新中心</button></div>';
   if(slot.__swVersionHTML!==bookHTML){slot.__swVersionHTML=bookHTML;slot.innerHTML=bookHTML}
   if(auto)ui?.autoCheck?.();
 }
 function onCoverVersionChange(){refreshCoverVersion(true)}
 function activateCoverButton(b,sh){
+  if(b.dataset.cover==='card-manager'){W.__MOJIN_CARD_UI__?.open?.();return}
   if(b.dataset.cover==='book-manager'){if(W.__MOJIN_BOOK_UI__)W.__MOJIN_BOOK_UI__.open();else W.toastr?.warning?.('世界书管理器尚未就绪');return}
   if(['check-version','install-version','toggle-channel','copy-diagnostics'].includes(b.dataset.cover)){const ui=coverVersionAPI();const fn={'check-version':'check','install-version':'install','toggle-channel':'toggleChannel','copy-diagnostics':'copyDiagnostics'}[b.dataset.cover];ui?.[fn]?.();return}
   const feedback=sh.querySelector('.cover-feedback'),wasOpen=!!overlay;

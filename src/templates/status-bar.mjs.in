@@ -45,6 +45,7 @@ sh.addEventListener('click',e=>{
  if(k==='install-version')return W.__MOJIN_RELEASE_UI__?.install?.();
  if(k==='toggle-channel')return W.__MOJIN_RELEASE_UI__?.toggleChannel?.();
  if(k==='copy-diagnostics')return W.__MOJIN_RELEASE_UI__?.copyDiagnostics?.();
+ if(k==='card-manager')return W.__MOJIN_CARD_UI__?.open?.();
  if(k==='book-manager'){if(W.__MOJIN_BOOK_UI__)return W.__MOJIN_BOOK_UI__.open();return W.toastr?.warning?.('世界书管理器尚未就绪');}
  if(k==='upload')return sh.querySelector('[data-file]').click();
  if(k==='clear'){delete prefs.portraits[avatarTarget];notice='已恢复默认头像';savePrefs();refresh()}
@@ -89,7 +90,7 @@ function layout(s,v){
  const local=/^data:image\/(png|webp|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(av),src=local?av:urls[0];
  return '<span class="face">'+safe(Array.from(name||'◇')[0])+(src?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(src)+'" '+(!local&&urls[1]?'data-alt="'+esc(urls[1])+'"':'')+'>':'')+'</span>'
  }
- function versionPanel(){const ui=W.__MOJIN_RELEASE_UI__;return (ui?.markup?ui.markup().replace(/data-command=/g,'data-action='):'<div class="version-note">当前版本 '+safe(BUNDLE_VERSION)+' · 内嵌脚本</div>')+'<div class="version-actions"><button type="button" data-action="book-manager">世界书管理</button></div>';}
+ function versionPanel(){const ui=W.__MOJIN_RELEASE_UI__;return (ui?.markup?ui.markup().replace(/data-command=/g,'data-action='):'<div class="version-note">当前版本 '+safe(BUNDLE_VERSION)+' · 内嵌脚本</div>')+'<div class="version-actions"><button type="button" data-action="book-manager">世界书管理</button><button type="button" data-action="card-manager">更新中心</button></div>';}
  function settings(){
  const options=new Map([['@player','主角 · '+p.姓名],...[...entries(s.人物),...entries(s.人物归档)].map(([k,o])=>[portraitKey(o.姓名||k),o.姓名||k]),...Object.keys(p.关系||{}).map(k=>[portraitKey(k),k]),...Object.keys(s.势力||{}).map(k=>['org:'+k,'势力 · '+k])]);
  if(!options.has(avatarTarget))avatarTarget='@player';

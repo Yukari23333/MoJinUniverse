@@ -23,4 +23,6 @@ if __name__=='__main__':
     if m['version']!=target['version']:subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/m['files']['plot-window']['path'])],check=True,cwd=ROOT)
     if 'book-manager' in m['modules']:
         subprocess.run(['node',str(ROOT/'tests/test-book-manager.mjs'),m['files']['book-manager']['path']],check=True,cwd=ROOT)
+    if 'card-manager' in m['modules']:
+        subprocess.run(['node',str(ROOT/'tests/test-card-manager.mjs'),m['files']['card-manager']['path']],check=True,cwd=ROOT)
     print('Verified:',target['version'],target['ref'],'current source:',m['version'])
