@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+worldbook/base-card.json
+local-output/
