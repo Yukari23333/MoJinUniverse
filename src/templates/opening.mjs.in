@@ -275,7 +275,7 @@ function daySynopsis(date,selected){
  const primary=rows.filter(r=>r[0]===selected),other=rows.filter(r=>r[0]!==selected);
  const title=k=>CHAPTERS.find(c=>c.id===k)?.title||k;
  const group=(list)=>{const groups=new Map();for(const r of list){if(!groups.has(r[0]))groups.set(r[0],[]);groups.get(r[0]).push(r)}return [...groups].map(([k,items])=>`<div class="syn-group"><h4>${esc(title(k))}</h4>${items.map(([,name,desc])=>`<div class="syn-event"><b>${esc(name)}</b>${desc?`<p>${esc(desc)}</p>`:''}</div>`).join('')}</div>`).join('')};
- return `<section class="day-synopsis" aria-label="当日剧情梗概"><div class="syn-head"><div><small>STORY / REFERENCE</small><h3>当日剧情梗概</h3></div><time datetime="${esc(date)}">${esc(chronologyDateLabel(date,CHRONOLOGY.precision[date]||'day'))}</time></div><p class="syn-note">${CHRONOLOGY.precision[date]&&CHRONOLOGY.precision[date]!=='day'?'原作时间仅有年/月级参考；所选具体日期及23:59为技术结算边界。 ':''}${founding?'学园都市于前一日正式建立；以下为开局背景。':'原作当日参考剧情，不代表开局后必然发生；未明确的时刻采用技术结算边界。'}</p>${primary.length?group(primary):selected&&rows.length?'<p class="syn-empty">所选篇章当天无独立参考事件。</p>':''}${other.length?(primary.length?`<details class="syn-other"><summary>同期篇章 · ${new Set(other.map(r=>r[0])).size} 篇 / ${other.length} 项</summary>${group(other)}</details>`:group(other)):''}${!rows.length?'<p class="syn-empty">当日没有预设剧情事件，可自由演绎。</p>':''}</section>`;
+ return `<section class="day-synopsis" aria-label="当日剧情梗概"><div class="syn-head"><div><small>MJU / TIME ANCHOR</small><h3>当日剧情梗概</h3></div><time datetime="${esc(date)}" title="${esc(chronologyDateLabel(date,CHRONOLOGY.precision[date]||'day'))}">${esc(date.replaceAll('-','.'))}</time></div><p class="syn-note">${CHRONOLOGY.precision[date]&&CHRONOLOGY.precision[date]!=='day'?'原作时间仅有年/月级参考；所选具体日期及23:59为技术结算边界。 ':''}${founding?'学园都市于前一日正式建立；以下为开局背景。':'原作当日参考剧情，不代表开局后必然发生；未明确的时刻采用技术结算边界。'}</p>${primary.length?group(primary):selected&&rows.length?'<p class="syn-empty">所选篇章当天无独立参考事件。</p>':''}${other.length?(primary.length?`<details class="syn-other"><summary>同期篇章 · ${new Set(other.map(r=>r[0])).size} 篇 / ${other.length} 项</summary>${group(other)}</details>`:group(other)):''}${!rows.length?'<p class="syn-empty">当日没有预设剧情事件，可自由演绎。</p>':''}</section>`;
 }
 function content(){if(screen==='library')return `<div class="micro">ARCHIVE / LOCAL COLLECTION</div><h2>读取建档</h2><div class="chips"><button data-act="save">保存当前角色</button><label class="filelabel">导入 JSON<input type="file" data-import accept=".json,application/json"></label></div><div class="library">${saves().length?saves().map((s,i)=>`<div class="savecard"><div><b>${esc(s.label)}</b><small>${esc(s.state?.date)} · ${esc(s.state?.identity||'未设定身份')} · ${esc(s.when||'')}</small></div><button data-act="load" data-i="${i}">读取</button><button data-act="export" data-i="${i}">导出</button><button data-act="delete" data-i="${i}">删除</button></div>`).join(''):'<div class="empty">尚无本地建档。</div>'}</div>`;
 if(step===-1)return heading(-1,'选择命运档案','选择原作剧情预设，或亲手写下自己的故事。')+presetPicker();
@@ -472,8 +472,8 @@ function refreshCoverVersion(auto=false){
   if(dead)return;
   const slot=cover?.shadowRoot?.querySelector('.cover-version');if(!slot)return;
   const ui=coverVersionAPI();
-  const html=ui?.markup?ui.markup().replace(/data-command="(check-version|install-version|toggle-channel|copy-diagnostics)"/g,'data-cover="$1"'):'<div class="version-values"><div><small>当前版本</small><strong>'+esc(BUNDLE_VERSION)+'</strong></div><div><small>运行方式</small><strong>内嵌脚本</strong></div></div>';
-  const bookHTML=html+'<div class="version-actions"><button type="button" data-cover="book-manager">世界书管理</button><button type="button" data-cover="card-manager">更新中心</button><button type="button" data-cover="module-hub">功能模块</button></div>';
+  const html=ui?.markup?ui.markup().replace(/<div class="version-actions">[\s\S]*?<\/div>/,''):'<div class="version-values"><div><small>当前版本</small><strong>'+esc(BUNDLE_VERSION)+'</strong></div><div><small>运行方式</small><strong>内嵌脚本</strong></div></div>';
+  const bookHTML=html+'<div class="version-actions"><button type="button" data-cover="book-manager">世界书管理</button><button type="button" data-cover="card-manager">维护终端</button><button type="button" data-cover="module-hub">扩展面板</button></div>';
   if(slot.__swVersionHTML!==bookHTML){slot.__swVersionHTML=bookHTML;slot.innerHTML=bookHTML}
   if(auto)ui?.autoCheck?.();
 }
@@ -484,7 +484,7 @@ function activateCoverButton(b,sh){
   if(b.dataset.cover==='book-manager'){if(W.__MOJIN_BOOK_UI__)W.__MOJIN_BOOK_UI__.open();else W.toastr?.warning?.('世界书管理器尚未就绪');return}
   if(['check-version','install-version','toggle-channel','copy-diagnostics'].includes(b.dataset.cover)){const ui=coverVersionAPI();const fn={'check-version':'check','install-version':'install','toggle-channel':'toggleChannel','copy-diagnostics':'copyDiagnostics'}[b.dataset.cover];ui?.[fn]?.();return}
   const feedback=sh.querySelector('.cover-feedback'),wasOpen=!!overlay;
-  const report=msg=>{if(feedback){feedback.textContent=msg;feedback.hidden=false;}try{W.toastr?.warning?.(msg,'Science Worship')}catch(_){}};
+  const report=msg=>{if(feedback){feedback.textContent=msg;feedback.hidden=false;}try{W.toastr?.warning?.(msg,'魔禁宇宙')}catch(_){}};
   try{
     if(dead||!active()){report('当前聊天已不处于新开局状态，请新建聊天或刷新后重试。');return}
     if(!cid()){report('尚未获取当前聊天 ID，请刷新酒馆后重试。');return}
@@ -496,7 +496,7 @@ function activateCoverButton(b,sh){
     if(!overlay)report('建档窗口未能打开，请刷新后重试。');
   }catch(err){
     if(!wasOpen){root?.remove();root=null;overlay=null;}
-    W.console?.error?.('[Science Worship opening]',err);
+    W.console?.error?.('[MJU opening]',err);
     report('建档窗口打开失败：'+String(err?.message||err));
   }
 }

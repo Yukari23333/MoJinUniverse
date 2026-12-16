@@ -6,9 +6,9 @@ from build_runtime import ROOT,MODULES,REPO
 # Stable IDs for the optional inline modules; remote runtime follows manifest order.
 OPTIONAL_SCRIPTS={
     'book-manager':('2b6c04a2-5e57-4bbd-8b3b-08fd170bc272','世界书管理','预览、安装、增量更新与回滚'),
-    'card-manager':('b1967a2f-5092-4208-a6e1-a95542d6ad71','更新中心','角色卡组件同步及更新公告'),
+    'card-manager':('b1967a2f-5092-4208-a6e1-a95542d6ad71','维护终端','角色卡组件同步及更新公告'),
     'floor':('ba947c53-b619-4bb1-bd4d-72132cb6abf1','楼层','正文阅读模式与历史快照'),
-    'module-hub':('b2ef0b2b-cc99-4b80-b03e-e72941b3e57a','功能模块','可信模块注册及功能入口'),
+    'module-hub':('b2ef0b2b-cc99-4b80-b03e-e72941b3e57a','扩展面板','可信模块注册及功能入口'),
     'save-migration':('7843c4e7-049a-42c3-86a5-5acc92c23617','存档迁移','原生 JSONL 导出与头像恢复'),
 }
 def complete_scripts(scripts,modules):
