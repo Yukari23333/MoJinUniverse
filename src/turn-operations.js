@@ -5,7 +5,7 @@ export function applyTurnOperations(stat, { knownEvents, chapterMeta }) {
   const report = { applied: 0, rejected: [] };
   const reject = (op, reason) => report.rejected.push({ op, reason });
   const ensure = (k, name) => lines[k] ??= {
-    名称: chapterMeta[k]?.name ?? name, 状态: '暂停', 进展: '',
+    ...(Object.hasOwn(chapterMeta,k) ? {} : {名称:name, 状态:'暂停'}), 进展: '',
     参与: '未参与', 已完成: []
   };
   for (const op of operations) {
@@ -30,9 +30,14 @@ export function applyTurnOperations(stat, { knownEvents, chapterMeta }) {
       if (!canon && ['进行中','暂停','已结束','已中止'].includes(op.状态)) line.状态 = op.状态;
       if (typeof op.进展 === 'string') line.进展 = op.进展;
       if (['直接','间接','未参与'].includes(op.参与)) line.参与 = op.参与;
-      if (op.中止 === true) line.状态 = '已中止';
-      if (op.中止 === false && line.状态 === '已中止') line.状态 = '暂停';
-      if (op.焦点 === true && line.状态 !== '已中止') stat.篇章管理.焦点篇章 = k;
+      if (canon) {
+        if (op.中止 === true) line.中止 = true;
+        if (op.中止 === false) delete line.中止;
+      } else {
+        if (op.中止 === true) line.状态 = '已中止';
+        if (op.中止 === false && line.状态 === '已中止') line.状态 = '暂停';
+      }
+      if (op.焦点 === true && !line.中止 && !['已中止','已结束'].includes(line.状态)) stat.篇章管理.焦点篇章 = k;
       report.applied++; continue;
     }
     if (!['完成','排除','恢复'].includes(op.类型) || !knownEvents.has(op.事件)) {
