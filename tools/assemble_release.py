@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Assemble full importable cards and the classified book package from versioned sources."""
+import argparse,json,hashlib
+from pathlib import Path
+from build_runtime import ROOT
+from build_book import build_package,dump
+from pack_v2 import pack
+def assemble(manifest,output):
+    source=json.loads((ROOT/'card/source.json').read_text(encoding='utf-8'))
+    source['data']['character_book']=json.loads((ROOT/'worldbook/source.json').read_text(encoding='utf-8'))
+    output.mkdir(parents=True,exist_ok=True)
+    base=output/'source.json'
+    base.write_text(json.dumps(source,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    v=manifest['version']
+    package=build_package(base,v)
+    (output/f'MoJinUniverse-{v}-worldbook.json').write_text(dump(package)+'\n',encoding='utf-8')
+    inline,remote=pack(source,manifest)
+    for name,card in [('inline',inline),('remote',remote)]:
+        (output/f'MoJinUniverse-{v}-{name}.json').write_text(json.dumps(card,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    base.unlink()
+    return package
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,default=ROOT/'release-testing.json');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    m=json.loads(a.manifest.read_text(encoding='utf-8'));pkg=assemble(m,a.output)
+    print('Assembled cards and worldbook:',m['version'],pkg['manifest']['count'])

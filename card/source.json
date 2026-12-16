@@ -1,0 +1,233 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "学园都市 IF · 原点档案 0.25",
+    "creator": "",
+    "character_version": "0.25-phase5",
+    "creator_notes": "独立测试卡。需酒馆助手、角色脚本、正则、MVU及 ST-Prompt-Template 世界书 EJS。基于 A Certain Magical Index 20261214.json，原卡署名 @it95827_68092、@zhong01717_87980、@sata_nichia、@samui8011。前端改编自 Yukari23333/science-worship-scripts。导入并绑定随卡世界书（架构重构四期），关闭旧版全局前端和旧世界书，新开聊天。本版共54篇章，事件编号采用 AAA-YYMMDD-A；动态剧情窗口、开局事件初始化、前置因果、人物扫描注入均按新编号处理。前史归入对应篇章；1962年10月9日学园都市建立为固定前史，开局最早1962年10月10日。旧聊天变量不兼容。 0.25 一期：新增本轮操作队列、显式跳时、归档迁移；不兼容旧聊天。请重新导入随卡世界书。 二期：当日及后两日参考事件、有限逾期事件、已完成当日事件仅列标题；人物关键词按事件生成。 三期：原作篇章名称与状态运行时计算；仅保留中止标记及实际记录；蝴蝶效应与永久改写统一为世界线变动。必须新开聊天。 四期：按事件证据区分人物、地点与机构的时代可用性，日期精度与技术结算时间分离；建档元数据仅保存必要字段。 五期：统一远程发布版本与角色卡/世界书协议；内嵌版可独立运行。 第二轮开发：世界书与运行时统一由 MoJinUniverse 仓库维护，保留原始署名。",
+    "tags": [],
+    "description": "",
+    "personality": "",
+    "scenario": "",
+    "mes_example": "",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "extensions": {
+      "world": "学园都市 IF · 原点档案 0.25 世界书（架构重构四期）",
+      "tavern_helper": {
+        "scripts": [
+          {
+            "type": "script",
+            "id": "d002a2dc-2aed-54b1-b5cf-82a6879de5c5",
+            "name": "MVU",
+            "info": "",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "430ce622-09c6-56fb-b3a3-eea593b26c60",
+            "name": "ZOD 变量结构",
+            "info": "",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "060e5136-7b74-5da0-9716-236cfb415bd8",
+            "name": "剧情窗口 · 动态参考",
+            "info": "",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "a4f4dc86-f066-44e0-a374-ccc19e8ac121",
+            "name": "原点档案 · 建档",
+            "info": "",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "a4f4dc86-f066-44e0-a374-ccc19e8ac122",
+            "name": "观测终端 · 状态栏",
+            "info": "",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "2b6c04a2-5e57-4bbd-8b3b-08fd170bc272",
+            "name": "魔禁宇宙 · 世界书管理",
+            "info": "预览、安装、增量更新与回滚",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "b1967a2f-5092-4208-a6e1-a95542d6ad71",
+            "name": "魔禁宇宙 · 更新中心",
+            "info": "角色卡组件同步及更新公告",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          },
+          {
+            "type": "script",
+            "id": "ba947c53-b619-4bb1-bd4d-72132cb6abf1",
+            "name": "魔禁宇宙 · 楼层",
+            "info": "正文阅读模式与历史快照",
+            "enabled": true,
+            "button": {
+              "enabled": false,
+              "buttons": []
+            },
+            "data": {},
+            "export_with": {
+              "data": false,
+              "button": false
+            },
+            "content": ""
+          }
+        ],
+        "variables": {}
+      },
+      "regex_scripts": [
+        {
+          "id": "29d7ba4a-9ab7-4974-ba42-3aa9775cd131",
+          "scriptName": "过滤历史变量块",
+          "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>[\\s\\S]*?<\\/UpdateVariable\\s*>|<Analysis(?:\\s[^<>]*)?>[\\s\\S]*?<\\/Analysis\\s*>|<StatusPlaceHolderImpl\\s*\\/\\s*>/gi",
+          "replaceString": "",
+          "trimStrings": [],
+          "placement": [
+            2
+          ],
+          "disabled": false,
+          "markdownOnly": false,
+          "promptOnly": true,
+          "runOnEdit": true,
+          "substituteRegex": 0,
+          "minDepth": null,
+          "maxDepth": null
+        },
+        {
+          "id": "7c4e91a2-5b8d-4f31-9e60-1d2c3b4a5e6f",
+          "scriptName": "过滤截断历史变量块",
+          "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*$|<Analysis(?:\\s[^<>]*)?>(?:(?!<\\/Analysis\\s*>)[\\s\\S])*$/gi",
+          "replaceString": "",
+          "trimStrings": [],
+          "placement": [
+            2
+          ],
+          "disabled": false,
+          "markdownOnly": false,
+          "promptOnly": true,
+          "runOnEdit": true,
+          "substituteRegex": 0,
+          "minDepth": 1,
+          "maxDepth": null
+        },
+        {
+          "id": "4e81c3a9-2f74-4d1b-8a65-9c0d2e3f4a5b",
+          "scriptName": "隐藏变量更新块",
+          "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>(?:[\\s\\S]*?<\\/UpdateVariable\\s*>|(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*$)/gi",
+          "replaceString": "",
+          "trimStrings": [],
+          "placement": [
+            2
+          ],
+          "disabled": false,
+          "markdownOnly": true,
+          "promptOnly": false,
+          "runOnEdit": true,
+          "substituteRegex": 0,
+          "minDepth": null,
+          "maxDepth": null
+        },
+        {
+          "id": "dfbcedca-f3e3-4c7b-b1c3-4677b71ff5b7",
+          "scriptName": "隐藏状态占位符",
+          "findRegex": "/<StatusPlaceHolderImpl\\s*\\/\\s*>/gi",
+          "replaceString": "",
+          "trimStrings": [],
+          "placement": [
+            2
+          ],
+          "disabled": false,
+          "markdownOnly": true,
+          "promptOnly": false,
+          "runOnEdit": true,
+          "substituteRegex": 0,
+          "minDepth": null,
+          "maxDepth": null
+        }
+      ]
+    },
+    "first_mes": "<IF建档>",
+    "alternate_greetings": []
+  }
+}
