@@ -1,34 +1,39 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.26.1",
+  "version": "0.27.0",
   "cardVersion": "0.25-phase5",
   "worldbook": "学园都市 IF · 原点档案 0.25 世界书（架构重构四期）",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.26.1/mvu-loader.js",
+      "path": "dist/0.27.0/mvu-loader.js",
       "sha256": "52320fe8e12b2bd0bba842e40fe7ad0e350da33a95eb7e55b5d6c1afdf7ff56b",
       "bytes": 131
     },
     "schema": {
-      "path": "dist/0.26.1/schema.js",
+      "path": "dist/0.27.0/schema.js",
       "sha256": "c7267c469870f7803d56b29e6db9cd8b3ee399644a80fab3b37251ca7d570ac0",
       "bytes": 11012
     },
     "plot-window": {
-      "path": "dist/0.26.1/plot-window.js",
+      "path": "dist/0.27.0/plot-window.js",
       "sha256": "54a2f0de1b655162ccac6da519b278cdcab3b29ea21bad88938cf6a1e5804984",
       "bytes": 122875
     },
     "opening": {
-      "path": "dist/0.26.1/opening.js",
-      "sha256": "5eb6ef8a5595f1e99a8b3540989d467c245a20330ea04c57ce5d9193dc587c4c",
-      "bytes": 591923
+      "path": "dist/0.27.0/opening.js",
+      "sha256": "3be1da23e2762cd38db7fb8b3f345f28af6ceb72f6595ab869f42d03a4e60efd",
+      "bytes": 592224
     },
     "status-bar": {
-      "path": "dist/0.26.1/status-bar.js",
-      "sha256": "7da3a0690eb27f932de4ed539a693549ce9a9b618547afd3a745fd4121bb9860",
-      "bytes": 120386
+      "path": "dist/0.27.0/status-bar.js",
+      "sha256": "fb6ae7e2fbcc5e8782c68d20688496d0afa330b21b7cab8c80ca77571f0e3955",
+      "bytes": 120643
+    },
+    "book-manager": {
+      "path": "dist/0.27.0/book-manager.js",
+      "sha256": "c19647e653b952bb8b28818ab242c042667d215ed6c41289e74fb607c6ee7a72",
+      "bytes": 31025
     }
   },
   "protocols": {
@@ -42,7 +47,8 @@
     "schema",
     "plot-window",
     "opening",
-    "status-bar"
+    "status-bar",
+    "book-manager"
   ],
-  "ref": "41847ee0be357474de6a29a4278917f928eafbbc"
+  "ref": "7941b71dfab9e5199b8ef3b7198f3f3dd0398d2f"
 }
