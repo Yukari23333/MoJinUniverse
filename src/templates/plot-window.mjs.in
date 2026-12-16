@@ -133,7 +133,7 @@ async function writeDateWindow(s,guard=()=>true){
   if(!list.includes(WINDOW_BOOK))throw Error('未导入本版随卡世界书，请在角色卡菜单选择「导入角色卡世界书」，再重试');
   name=WINDOW_BOOK;rows=await getWorldbook(name);
   if(!windowOwned(rows))throw Error('世界书版本不符，请重新导入本版随卡世界书');
-  if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
+  if(!guard()||getCharWorldbookNames('current')?.primary!==binding?.primary)throw Error('聊天已切换或世界书绑定已变化，取消剧情窗口同步');
   await rebindCharWorldbooks('current',{primary:name,additional:(binding?.additional??[]).filter(x=>x!==name)});
  }
  if(!guard()||getCharWorldbookNames('current')?.primary!==name)throw Error('世界书绑定已变化，取消同步');
@@ -144,7 +144,7 @@ async function writeDateWindow(s,guard=()=>true){
  const needs=x=>{const on=pick(x);return on!==null&&(x.enabled!==on||(on&&x.strategy?.type!=='constant'));};
  if(rows.some(needs)){
   rows=await updateWorldbookWith(name,live=>{
-   if(!guard()||!windowOwned(live))throw Error('聊天或世界书已变化，取消同步');
+   if(!guard()||getCharWorldbookNames('current')?.primary!==name||!windowOwned(live))throw Error('聊天或世界书已变化，取消同步');
    const currentPick=windowPick(live,s);
    return live.map(x=>{
     const on=currentPick(x);if(on!==null)return {...x,enabled:on,strategy:{...x.strategy,type:'constant'}};
@@ -153,7 +153,8 @@ async function writeDateWindow(s,guard=()=>true){
   },{render:'immediate'});
  }
  if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
- const saved=await getWorldbook(name),verify=windowPick(saved,s),verifyCast=windowSelection(s).labels;
+ const saved=await getWorldbook(name);if(!guard()||getCharWorldbookNames('current')?.primary!==name)throw Error('聊天已切换或世界书绑定已变化，取消剧情窗口同步');
+ const verify=windowPick(saved,s),verifyCast=windowSelection(s).labels;
  if(!windowOwned(saved)||saved.some(x=>{const on=verify(x);return on!==null&&(x.enabled!==on||(on&&x.strategy?.type!=='constant'));}))throw Error('剧情世界书开关读回校验失败');
  const missingCast=[...verifyCast].filter(label=>!saved.some(x=>castLabel(x)===label));
  if(missingCast.length)throw Error('随卡人物条目缺失：'+missingCast.join('、'));
@@ -162,8 +163,12 @@ async function writeDateWindow(s,guard=()=>true){
 
 const win=(()=>{try{return window.parent.document?window.parent:window}catch(_){return window}})();
 win.__MOJIN_PLOT_OWNER__?.destroy?.();
-const chatIdentity=()=>{const c=win.SillyTavern?.getContext?.()??{};return JSON.stringify([c.characterId??'',c.getCurrentChatId?.()??c.chatId??''])};
+const PLOT_CARD_VERSION=/*@DATA:CARD_VERSION@*/;
+function activePlotContext(c){const card=c?.characters?.[c.characterId],versions=[card?.data?.character_version,card?.character_version].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim());if(c?.characterId==null||c.groupId||!versions.length||!versions.every(v=>v===PLOT_CARD_VERSION)||!String(c.chat?.[0]?.mes??'').includes('<IF建档>'))return null;return JSON.stringify([c.characterId,card?.avatar??'',c.getCurrentChatId?.()??c.chatId??'']);}
+const chatIdentity=()=>activePlotContext(win.SillyTavern?.getContext?.()??{});
+let chatEpoch=0;
 function state(){
+ if(!chatIdentity())return null;
  let last;try{last=getLastMessageId()}catch(_){return null}
  for(let i=last;i>=0;i--){
   let a=null,b=null;
@@ -193,17 +198,17 @@ win.dispatchEvent(new win.Event('if24-event-state-ready'));
 let castInjection=null,castKey='';
 function clearCast(){const old=castInjection;castInjection=null;castKey='';if(old)try{old.uninject()}catch(e){console.warn('[MoJin cast cleanup]',e)}}
 function syncCast(s){
- if(dead||!validator.safeParse(s).success){clearCast();return;}
- const names=castNames(s),scope=chatIdentity(),key=JSON.stringify([scope,names]);
+ if(dead||!chatIdentity()||!validator.safeParse(s).success){clearCast();return;}
+ const names=castNames(s),scope=chatIdentity(),epoch=chatEpoch,key=JSON.stringify([scope,epoch,names]);
  if(key===castKey)return;
  clearCast();if(!names.length)return;
  // Scan-only injection: ordinary green-light matching, no message/history edits.
- castInjection=injectPrompts([{id:'IF24-cast-keywords',position:'none',depth:0,role:'system',content:names.join('、'),should_scan:true,filter:()=>!dead&&chatIdentity()===scope}],{once:false});
+ castInjection=injectPrompts([{id:'IF24-cast-keywords',position:'none',depth:0,role:'system',content:names.join('、'),should_scan:true,filter:()=>!dead&&chatEpoch===epoch&&chatIdentity()===scope}],{once:false});
  castKey=key;
 }
 function syncWindow(snapshot,force=false){
- const scope=chatIdentity();
- const guard=()=>!dead&&chatIdentity()===scope;
+ const scope=chatIdentity(),epoch=chatEpoch;
+ const guard=()=>!dead&&scope!==null&&chatEpoch===epoch&&chatIdentity()===scope;
  const job=queue.catch(()=>{}).then(async()=>{
   if(!guard())return null;
   const s=snapshot??state();if(!validator.safeParse(s).success){clearCast();return null;}
@@ -222,10 +227,11 @@ function schedule(force=false){if(dead)return Promise.resolve();clearTimeout(syn
  const msg=String(e?.message||e);if(msg!==warning){warning=msg;console.warn('[IF24 日期窗口]',msg);if(!msg.includes('聊天已切换'))win.toastr?.warning?.(msg)}
  });}
 for(const e of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED','MESSAGE_UPDATED','MESSAGE_EDITED','GENERATION_ENDED']){
- if(tavern_events[e])listen(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){clearCast();invalidateEventCache();return schedule(true)}if(syncTimer===null)syncTimer=setTimeout(()=>{syncTimer=null;void schedule()},50)});
+ if(tavern_events[e])listen(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){chatEpoch++;lastKey='';clearCast();invalidateEventCache();return schedule(true)}if(syncTimer===null)syncTimer=setTimeout(()=>{syncTimer=null;void schedule()},50)});
 }
 // Defense in depth: still gate each actual scan, including when EJS or a cache changes entry shape.
 if(tavern_events.WORLDINFO_ENTRIES_LOADED)listen(tavern_events.WORLDINFO_ENTRIES_LOADED,lores=>{
+ if(!chatIdentity())return;
  const name=getCharWorldbookNames('current')?.primary;if(!name)return;
  const s=state();
  const groups=Object.values(lores??{}).filter(Array.isArray);
@@ -250,6 +256,7 @@ waitGlobalInitialized('Mvu').then(()=>{
  if(dead)return;
  if(Mvu.events.VARIABLE_INITIALIZED)listen(Mvu.events.VARIABLE_INITIALIZED,()=>schedule());
  listen(Mvu.events.VARIABLE_UPDATE_ENDED,(v,old)=>{
+  if(!chatIdentity())return;
   if(v?.stat_data?.篇章管理){
    const report=applyTurnOperations(v.stat_data,{knownEvents,chapterMeta:ARC_META});
    if(report.rejected.length)console.warn('[IF24 本轮操作]',report.rejected);

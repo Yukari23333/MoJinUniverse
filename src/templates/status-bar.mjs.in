@@ -286,8 +286,8 @@ function paint(s,v){
 let snapshot=null;
 function render(local=false){
  if(dead||!W.__IF24_EVENT_STATE__)return;
- const c=ctx(),form=D.querySelector('#send_form'),chatId=c.getCurrentChatId?.()||c.chatId,id=JSON.stringify([c.characterId??'',chatId??'']);
- if(!form||!chatId||c.groupId||!String(c.chat?.[0]?.mes).includes('<IF建档>')){historyMode=null;beforeHistory=null;snapshot=null;prev='';lastScreen=null;host.remove();return}
+ const c=ctx(),form=D.querySelector('#send_form'),chatId=c.getCurrentChatId?.()||c.chatId,card=c.characters?.[c.characterId],versions=[card?.data?.character_version,card?.character_version].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()),id=JSON.stringify([c.characterId??'',card?.avatar??'',chatId??'']);
+ if(!form||!chatId||c.groupId||!versions.length||!versions.every(v=>v===/*@DATA:CARD_VERSION@*/)||!String(c.chat?.[0]?.mes).includes('<IF建档>')){historyMode=null;beforeHistory=null;snapshot=null;prev='';lastScreen=null;host.remove();return}
  if(key!==id){historyMode=null;beforeHistory=null;snapshot=null;lastScreen=null;key=id;avatarTarget='@player';notice='';query='';view='main';prev='';fold.clear();page='';scroll=0}
  let s,v;
  if(local&&snapshot?.id===id){({s,v}=snapshot)}else{
