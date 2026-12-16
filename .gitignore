@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 worldbook/base-card.json
 local-output/
+# Worldbook content is private until publication scope is explicitly approved.
+worldbook/packages/
+dist/book/

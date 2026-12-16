@@ -46,3 +46,17 @@ python tests/test-ui-lifecycle.py /path/to/inline-card.json
 ## 验证边界
 
 本阶段已进行独立逻辑、真实发布脚本哈希和模拟 iframe 生命周期测试；实际 SillyTavern / TavernHelper / MVU / EJS 联调、真实 CDN 与手机界面全面排查尚待实机确认。所有世界书及存档字段保持不变。旧头像静态资源依然引用科学崇拜仓库的固定资源版本。
+
+## 第七阶段 · 0.27.0 测试渠道
+
+新增独立 `book-manager` 模块，创建页版本区及状态栏设置中均有「世界书管理」。现有 V2 远程卡可通过测试渠道更新；无需为了第七阶段第一批改变 MVU 存档。世界书仍未公开上传。先使用本地更新包；只有明确获准公开时才发布 `dist/book/`。条目沿用既有 ID 作为官方稳定标识，历史标题和基线帮助识别修改/重命名。导入前校验分片、协议、篇章与事件日期映射。差异预览不写入；应用创建独立新书，原书不覆盖，绑定变更需读回校验；冲突保留，关键规则或剧情冲突阻断应用。生成中和聊天切换后禁止提交。回滚只恢复绑定、不删除世界书。世界书内容含 EJS，只使用可信来源。
+
+本地打包（`--previous` 可重复提供历次官方卡作为三方合并基线）：
+
+```sh
+python tools/build_book.py local-output/inline.json 0.27.0 local-output/book-package.json --split-dir local-output/book/0.27.0
+```
+
+远程发布仅在内容公开范围确认后执行：将已审核分片和清单放至 `dist/book/<version>/`，提交不可变版本后执行 `python tools/book_pointer.py local-output/book/0.27.0 <内容提交SHA> local-output/book-release.json`。确认指定提交包含相同分片字节，再提交该指针为仓库根目录 `book-release.json`。目前 `.gitignore` 刻意忽略 `dist/book/`，不会随运行时代码自动发布。世界书与运行时兼容协议变化应同步更新 `data/book-contract.json`、运行时和配套角色卡；不要直接改写历史发布内容。
+
+阶段七尚未完成角色卡脚本/正则自更新、更新公告及真实酒馆验证。测试使用模拟宿主及真实世界书离线包；公共 CI 使用无正文的合成测试夹具。

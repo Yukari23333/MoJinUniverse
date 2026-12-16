@@ -8,10 +8,13 @@ def pack(source,manifest):
     assert manifest['cardVersion']==data['character_version'] and manifest['worldbook']==data['character_book']['name']==data['extensions']['world']
     assert re.fullmatch(r'[a-f0-9]{40}',manifest['ref'])
     modules=manifest['modules'];assert modules[:len(MODULES)]==MODULES
-    scripts=data['extensions']['tavern_helper']['scripts'];assert len(scripts)==len(modules),'new modules need inline script metadata'
+    scripts=data['extensions']['tavern_helper']['scripts']
+    if len(scripts)==len(MODULES) and modules==MODULES+['book-manager']:
+        scripts.append({'type':'script','id':'2b6c04a2-5e57-4bbd-8b3b-08fd170bc272','name':'魔禁宇宙 · 世界书管理','info':'预览、安装、增量更新与回滚','enabled':True,'button':{'enabled':False,'buttons':[]},'data':{},'export_with':True,'content':''})
+    assert len(scripts)==len(modules),'new modules need inline script metadata'
     for s,n in zip(scripts,modules,strict=True):
         f=manifest['files'][n];b=(ROOT/f['path']).read_bytes();assert hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['bytes'];s['content']=b.decode('utf-8')
-    data['creator_notes']+=' 六期：远程加载器协议2，发行版本 '+manifest['version']+'；缓存优先、并行清单查询、稳定/测试渠道。角色卡兼容标识及世界书未变。'
+    data['creator_notes']+=' 七期测试：世界书管理器采用预览和新书绑定，保留原书；世界书正文仍由本地更新包提供。 六期：远程加载器协议2，发行版本 '+manifest['version']+'；缓存优先、并行清单查询、稳定/测试渠道。角色卡兼容标识及世界书未变。'
     remote=copy.deepcopy(source);d=remote['data'];s=scripts[0].copy();bootstrap=re.sub(r'(?m)^export ', '',(ROOT/'loaders/bootstrap-v2.mjs').read_text(encoding='utf-8'))
     s.update(name='魔禁宇宙 · 远程加载 V2',info='整包校验、缓存优先、双渠道及诊断',content=bootstrap+'\nvoid bootstrap('+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+');\n')
     d['extensions']['tavern_helper']['scripts']=[s];d['creator_notes']+=' 首次启用 V2 需导入本卡，远程脚本不可用时可使用内嵌版。'

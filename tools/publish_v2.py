@@ -16,6 +16,8 @@ if __name__=='__main__':
     if ver(a.version)<=max(ver(x['version']) for x in old) or (ROOT/'dist'/a.version).exists():raise SystemExit('Use a new immutable version above both channels.')
     manifest=build_v2(a.version)
     subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/'dist'/a.version/'plot-window.js')],check=True,cwd=ROOT)
+    if 'book-manager' in manifest['modules']:
+        subprocess.run(['node',str(ROOT/'tests/test-book-manager.mjs'),manifest['files']['book-manager']['path']],check=True,cwd=ROOT)
     git('add','dist/'+a.version);git('commit','-m','Build MoJinUniverse '+a.version);manifest['ref']=git('rev-parse','HEAD')
     target.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     subprocess.run(['python',str(ROOT/'tools/check_v2.py'),'--channel',a.channel],check=True,cwd=ROOT)

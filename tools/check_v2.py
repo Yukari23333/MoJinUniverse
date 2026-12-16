@@ -21,4 +21,6 @@ if __name__=='__main__':
     subprocess.run(['node',str(ROOT/'tests/test-loader-v2.mjs')],check=True,cwd=ROOT)
     subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/target['files']['plot-window']['path'])],check=True,cwd=ROOT)
     if m['version']!=target['version']:subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/m['files']['plot-window']['path'])],check=True,cwd=ROOT)
+    if 'book-manager' in m['modules']:
+        subprocess.run(['node',str(ROOT/'tests/test-book-manager.mjs'),m['files']['book-manager']['path']],check=True,cwd=ROOT)
     print('Verified:',target['version'],target['ref'],'current source:',m['version'])

@@ -1,4 +1,16 @@
 {
-  "protocols": {"loader": 2, "save": 1, "book": 1, "extension": 1},
-  "modules": ["mvu-loader", "schema", "plot-window", "opening", "status-bar"]
+  "protocols": {
+    "loader": 2,
+    "save": 1,
+    "book": 1,
+    "extension": 1
+  },
+  "modules": [
+    "mvu-loader",
+    "schema",
+    "plot-window",
+    "opening",
+    "status-bar",
+    "book-manager"
+  ]
 }
