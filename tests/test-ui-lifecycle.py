@@ -47,6 +47,25 @@ with sync_playwright() as p:
   print('PASS worldbook manager launch from actual cover and status settings')
  for width,height in [(320,568),(844,390)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(150);box=page.locator('#mojin-status-bar').bounding_box();assert box and box['width']<=width+1
+ # The actual story timeline must keep one date/marker column at every supported width.
+ if tuple(map(int,a.version.split('.'))) >= (0,31,1):
+  pre=[e['id'] for e in json.loads((ROOT/'data/chapters.json').read_text(encoding='utf-8'))['events'] if e['id'].startswith('LEM-') and e['phase']=='pre']
+  page.evaluate("""async ids=>{stat.时空.日期='2019-07-12';stat.篇章管理.篇章.LEM={已完成:ids};stat.篇章管理.焦点篇章='LEM';await emit('MESSAGE_UPDATED')}""",pre)
+  page.wait_for_timeout(350)
+  page.locator('#mojin-status-bar').locator('[data-tab="剧情"]').click()
+  page.wait_for_timeout(350)
+  route=page.locator('#mojin-status-bar').locator('.readout:not(.outgoing) [data-id=lineLEM]')
+  route.locator('[data-id=moreLEM] > summary').click()
+  page.wait_for_timeout(350)
+  for width,height in [(390,844),(320,568),(844,390)]:
+   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(180)
+   points=route.locator('.point').evaluate_all("""nodes=>nodes.map(n=>({x:n.querySelector(':scope > div').getBoundingClientRect().left,date:n.querySelector('time').textContent,note:n.querySelector('time').title}))""")
+   assert len(points)==len(pre),points
+   assert max(p['x'] for p in points)-min(p['x'] for p in points)<1,(width,points)
+   assert all(__import__('re').fullmatch(r'\d{4}\.\d{2}\.\d{2}',p['date']) for p in points),points
+   assert any(p['date']=='2018.01.01' and '2018年（约）' in p['note'] for p in points),points
+   assert any(p['date']=='2018.10.01' and '2018年10月（约）' in p['note'] for p in points),points
+  print('PASS timeline dates and marker alignment, including expanded earlier events, at 320/390/844px')
  # Generation must still synchronize, burst of ordinary events gets coalesced.
  page.wait_for_timeout(150);before=page.evaluate('bookReads');page.evaluate("stat.时空.日期='2019-07-12';Promise.all(Array.from({length:20},()=>emit('MESSAGE_UPDATED')))");page.wait_for_timeout(300);assert page.evaluate('bookReads')-before<=3
  print('PASS actual status settings at mobile/landscape sizes; burst sync coalesced')
