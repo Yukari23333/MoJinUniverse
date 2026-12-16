@@ -42,8 +42,8 @@
     },
     "floor": {
       "path": "dist/0.30.2/floor.js",
-      "sha256": "cf2cd0343c489dc1c2dd37ecd970965005bfcfb5c6aea1fa992ea0a9ee6902c9",
-      "bytes": 37267
+      "sha256": "87066a0e9d4fa2295a7cf336f6cee07a9c7b77af8ea8cd71d074e0095ae96146",
+      "bytes": 37266
     },
     "module-hub": {
       "path": "dist/0.30.2/module-hub.js",
@@ -74,5 +74,5 @@
     "module-hub",
     "save-migration"
   ],
-  "ref": "8a785847162e801c35bb3893c1289fa5bebe3f47"
+  "ref": "bb1b0bceaa466d1cc6ec6629655dbac9f1a7a787"
 }
