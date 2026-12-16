@@ -102,3 +102,7 @@ python tools/build_book.py local-output/inline.json 0.27.0 local-output/book-pac
 ## 0.30.3 测试候选：第十阶段第四批 · 扩展与维护收尾
 
 可选功能开关独立保存至浏览器本地设置；新增初始化重试、恢复默认设置及作用域宿主事件订阅。存档迁移默认开启，可由功能模块管理停用。核心功能保持启用；不修改聊天、MVU 或世界书协议。补齐 0.30.1–0.30.3 更新公告。发布校验额外逐文件检查清单固定 Git 提交中的真实内容。模拟浏览器回归与实机验收清单见 `docs/release-acceptance.md`。稳定渠道未升级。
+
+## 0.31.0 · 第二轮收官
+
+世界书与卡片元数据纳入仓库，保留原始署名。源文件 `worldbook/source.json`（501 条目）和 `card/source.json`（不重复嵌入脚本/世界书），`worldbook/0.31.0/` 为校验分类包。运行 `python tools/assemble_release.py --output output` 可生成完整内嵌卡、远程卡和可由世界书管理器导入的 JSON 包；CI 的 MoJinUniverse-import-files artifact 同样提供三份文件。保留已有存档/世界书协议及远程兼容标识，不修改原世界书条目。
