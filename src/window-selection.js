@@ -1,5 +1,5 @@
 // Pure reference-window selection. Persisted MVU data is never mutated here.
-export function selectReferenceWindow(snapshot, flags, timeline, eventCast, preEvents) {
+export function selectReferenceWindow(snapshot, flags, timeline, eventCast, preEvents, chapterStates) {
   const date = snapshot?.时空?.日期 ?? '';
   const first = Date.parse(date + 'T00:00:00Z');
   const pending = {}, completed = {}, overdue = {}, chapters = {}, main = {};
@@ -11,7 +11,7 @@ export function selectReferenceWindow(snapshot, flags, timeline, eventCast, preE
   const recent = new Date(first - 2*86400000).toISOString().slice(0,10);
   const lines = snapshot?.篇章管理?.篇章 ?? {};
   const focus = snapshot?.篇章管理?.焦点篇章;
-  const tracked = new Set(Object.values(snapshot?.蝴蝶效应 ?? {}).flatMap(v => Array.isArray(v?.待核对事件) ? v.待核对事件 : []));
+  const tracked = new Set(Object.values(snapshot?.世界线变动 ?? {}).flatMap(v => Array.isArray(v?.待核对事件) ? v.待核对事件 : []));
   const late = [];
   const add = (id, day, delayed = false) => {
     const k = id.split('-')[0];
@@ -22,7 +22,7 @@ export function selectReferenceWindow(snapshot, flags, timeline, eventCast, preE
     for (const label of eventCast[id] ?? []) { labels.add(label); cast.add(label); }
   };
   for (const [at, id, pre] of timeline) {
-    const day = at.slice(0,10), k = id.split('-')[0], status = lines[k]?.状态;
+    const day = at.slice(0,10), k = id.split('-')[0], status = chapterStates[k];
     if (flags.next[id]) {
       if (day === date) { completed[id] = true; days.add(dayKey(day)); }
       continue;
