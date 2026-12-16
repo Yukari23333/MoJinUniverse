@@ -40,7 +40,6 @@ export function createFloor(W,read,listen){const D=W.document;let dead=false,tim
  const isLast=Number(el.getAttribute('mesid'))===ctx().chat?.length-1;const use=mode==='immersive'&&!(isLast&&(streaming||generating));const old=decorations.get(el);const signature=JSON.stringify([mode,use,m.mes,data?.主角?.姓名,Object.entries(data?.人物??{}).map(([k,v])=>[k,v?.姓名]),Object.entries(data?.人物归档??{}).map(([k,v])=>[k,v?.姓名]),data?.主角?.能力,theme,revision,state?.complete]);
  if(old?.signature===signature&&old.target===target&&old.extra===extra&&old.paragraphs.every(p=>target.contains(p)&&p.querySelector(':scope > .mojin-floor-speaker'))&&old.children===target.children.length&&old.text===target.textContent)return;
  undecorate(el);extra.replaceChildren();const paragraphs=[];const record={signature,target,extra,paragraphs,children:target.children.length,text:target.textContent};decorations.set(el,record);
-
  if(state){const d=node('details'),q=node('summary',state.complete?'变量更新 · 最近一块（共 '+state.count+' 块）':'变量更新中');d.append(q);if(state.complete)d.append(node('pre',state.body.slice(0,16000)+(state.body.length>16000?'\n…（仅显示前16000字符）':'')));else d.append(node('p','尚未完成的变量块不展开。'));extra.append(d);}
  if(!use||!data)return;el.classList.add('mojin-floor-immersive');el.dataset.mojinFloorTheme=theme;
  const people=new Set([data.主角?.姓名,...Object.entries(data.人物??{}).flatMap(([k,v])=>[k,v?.姓名]),...Object.entries(data.人物归档??{}).flatMap(([k,v])=>[k,v?.姓名])].filter(Boolean));const abilities=data.主角?.能力??{};
