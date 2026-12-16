@@ -14,6 +14,7 @@ if __name__=='__main__':
     if git('branch','--show-current')!='main' or REPO.lower() not in git('remote','get-url','origin').lower():raise SystemExit('Wrong branch or origin.')
     old=[json.loads(f.read_text(encoding='utf-8')) for f in (stable,testing)]
     if ver(a.version)<=max(ver(x['version']) for x in old) or (ROOT/'dist'/a.version).exists():raise SystemExit('Use a new immutable version above both channels.')
+    if not __import__('re').fullmatch(r'\d{1,5}\.\d{1,5}\.\d{1,5}',a.version):raise SystemExit('Invalid version.')
     manifest=build_v2(a.version)
     subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/'dist'/a.version/'plot-window.js')],check=True,cwd=ROOT)
     if 'book-manager' in manifest['modules']:

@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Check current channel, immutable historical bundles and reproducible current sources."""
-import argparse,hashlib,json,subprocess,tempfile
+import argparse,hashlib,json,re,subprocess,tempfile
 from pathlib import Path
 from build_runtime import ROOT
 from build_v2 import build_v2
 
 def verify_files(m):
+    assert re.fullmatch(r'[a-f0-9]{40}',m['ref']),'manifest must pin a commit'
+    assert re.fullmatch(r'\d{1,5}\.\d{1,5}\.\d{1,5}',m['version'])
+    assert m['repository']=='Yukari23333/MoJinUniverse'
+    if m['protocol']==2:
+        assert list(m['files'])==m['modules'] and len(set(m['modules']))==len(m['modules'])
     for n,f in m['files'].items():
+        assert re.fullmatch(r'[a-z][a-z0-9-]{0,63}',n) and f['path']==f"dist/{m['version']}/{n}.js"
         b=(ROOT/f['path']).read_bytes();assert len(b)==f['bytes'] and hashlib.sha256(b).hexdigest()==f['sha256'],f'checksum mismatch: {n}'
+        pinned=subprocess.check_output(['git','show',m['ref']+':'+f['path']],cwd=ROOT)
+        assert pinned==b,f'pinned commit differs: {m["version"]}/{n}'
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--channel',choices=['stable','testing'],default='stable');a=p.parse_args()

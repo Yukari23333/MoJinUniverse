@@ -35,7 +35,7 @@ export function saveFilename(name){
 }
 export function registerSaveMigration(W,hub,subscribe=()=>{}){
  const D=W.document;
- return hub.registry.register({id:'save-migration',title:'存档迁移',start(scope){
+ return hub.registry.register({id:'save-migration',title:'存档迁移',optional:true,start(scope){
   let streaming=false;
   for(const [event,flag] of [['GENERATION_STARTED',true],['GENERATION_ENDED',false],['GENERATION_STOPPED',false]]){const off=subscribe(event,scope.guard(()=>{streaming=flag;scope.invalidate();}));if(typeof off==='function')scope.defer(off);}
   const ctx=()=>W.SillyTavern?.getContext?.()??{};
