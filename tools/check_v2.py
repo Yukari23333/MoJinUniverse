@@ -27,4 +27,6 @@ if __name__=='__main__':
         subprocess.run(['node',str(ROOT/'tests/test-card-manager.mjs'),m['files']['card-manager']['path']],check=True,cwd=ROOT)
     if 'floor' in m['modules']:
         subprocess.run(['node',str(ROOT/'tests/test-floor.mjs'),m['files']['floor']['path']],check=True,cwd=ROOT)
+    if 'module-hub' in m['modules']:
+        subprocess.run(['node',str(ROOT/'tests/test-module-hub.mjs'),m['files']['module-hub']['path']],check=True,cwd=ROOT)
     print('Verified:',target['version'],target['ref'],'current source:',m['version'])

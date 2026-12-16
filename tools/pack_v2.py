@@ -15,6 +15,8 @@ def pack(source,manifest):
         scripts.append({'type':'script','id':'b1967a2f-5092-4208-a6e1-a95542d6ad71','name':'魔禁宇宙 · 更新中心','info':'角色卡组件同步及更新公告','enabled':True,'button':{'enabled':False,'buttons':[]},'data':{},'export_with':{'data':False,'button':False},'content':''})
     if modules==MODULES+['book-manager','card-manager','floor'] and len(scripts)==len(MODULES)+2:
         scripts.append({'type':'script','id':'ba947c53-b619-4bb1-bd4d-72132cb6abf1','name':'魔禁宇宙 · 楼层','info':'正文阅读模式与历史快照','enabled':True,'button':{'enabled':False,'buttons':[]},'data':{},'export_with':{'data':False,'button':False},'content':''})
+    if modules==MODULES+['book-manager','card-manager','floor','module-hub'] and len(scripts)==len(MODULES)+3:
+        scripts.append({'type':'script','id':'b2ef0b2b-cc99-4b80-b03e-e72941b3e57a','name':'魔禁宇宙 · 功能模块','info':'可信模块注册及功能入口','enabled':True,'button':{'enabled':False,'buttons':[]},'data':{},'export_with':{'data':False,'button':False},'content':''})
     assert len(scripts)==len(modules),'new modules need inline script metadata'
     for s,n in zip(scripts,modules,strict=True):
         f=manifest['files'][n];b=(ROOT/f['path']).read_bytes();assert hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['bytes'];s['content']=b.decode('utf-8')

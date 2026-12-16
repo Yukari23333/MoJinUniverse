@@ -13,6 +13,7 @@
     "status-bar",
     "book-manager",
     "card-manager",
-    "floor"
+    "floor",
+    "module-hub"
   ]
 }
