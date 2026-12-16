@@ -1,44 +1,49 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.27.1",
+  "version": "0.28.0",
   "cardVersion": "0.25-phase5",
   "worldbook": "学园都市 IF · 原点档案 0.25 世界书（架构重构四期）",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.27.1/mvu-loader.js",
+      "path": "dist/0.28.0/mvu-loader.js",
       "sha256": "52320fe8e12b2bd0bba842e40fe7ad0e350da33a95eb7e55b5d6c1afdf7ff56b",
       "bytes": 131
     },
     "schema": {
-      "path": "dist/0.27.1/schema.js",
+      "path": "dist/0.28.0/schema.js",
       "sha256": "c7267c469870f7803d56b29e6db9cd8b3ee399644a80fab3b37251ca7d570ac0",
       "bytes": 11012
     },
     "plot-window": {
-      "path": "dist/0.27.1/plot-window.js",
+      "path": "dist/0.28.0/plot-window.js",
       "sha256": "54a2f0de1b655162ccac6da519b278cdcab3b29ea21bad88938cf6a1e5804984",
       "bytes": 122875
     },
     "opening": {
-      "path": "dist/0.27.1/opening.js",
-      "sha256": "4fe77219a9e68ef0e13a3a5235190e5c3029c8dcf23de251962bd904b24a4141",
+      "path": "dist/0.28.0/opening.js",
+      "sha256": "1f76e3e1c69c08f788392612143fbcaa6121ed379686e91e9f116bd9a0fc42c8",
       "bytes": 592370
     },
     "status-bar": {
-      "path": "dist/0.27.1/status-bar.js",
-      "sha256": "182ef8e5624e8b2a821b1165d7617ab654b0236c5c6be88f74cea9e56e9f5267",
+      "path": "dist/0.28.0/status-bar.js",
+      "sha256": "7b744b5966abffe25089e358c1df09b5c0db6b14f5c18d2c7f6a252806fbdd20",
       "bytes": 120774
     },
     "book-manager": {
-      "path": "dist/0.27.1/book-manager.js",
+      "path": "dist/0.28.0/book-manager.js",
       "sha256": "c19647e653b952bb8b28818ab242c042667d215ed6c41289e74fb607c6ee7a72",
       "bytes": 31025
     },
     "card-manager": {
-      "path": "dist/0.27.1/card-manager.js",
-      "sha256": "3b2c1a22868f8138d8d0c461d547013534d18faba4c82b60a1f6fd927f109576",
-      "bytes": 14923
+      "path": "dist/0.28.0/card-manager.js",
+      "sha256": "905def6de877fe63b2f16591b43ddf16eaaba7394972fbd8a5169ad7050de52a",
+      "bytes": 15107
+    },
+    "floor": {
+      "path": "dist/0.28.0/floor.js",
+      "sha256": "26a643a0060ace81910cd0ed567bc79ad0587937f12974162ca111a6824dbcbb",
+      "bytes": 28396
     }
   },
   "protocols": {
@@ -54,7 +59,8 @@
     "opening",
     "status-bar",
     "book-manager",
-    "card-manager"
+    "card-manager",
+    "floor"
   ],
-  "ref": "820facfb8348bc962232f4715dd1cbccd2bddb5d"
+  "ref": "3a1a6bc9fabd42520c41fbd46100da368ceb8984"
 }
