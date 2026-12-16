@@ -6,7 +6,9 @@ ROOT=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('card',type=Path);p.add_argument('--version',default='0.26.1');a=p.parse_args()
 c=json.loads(a.card.read_text())['data']; entries=c['character_book']['entries']; stat=json.loads(next(e['content'] for e in entries if e['comment']=='[InitVar]初始变量')); stat['主角']['姓名']='测试角色'
 rows=[{**e,'strategy':{'type':'constant' if e.get('constant') else 'selective'}} for e in entries]
-urls={n:'data:text/javascript;base64,'+base64.b64encode((ROOT/'dist'/a.version/(n+'.js')).read_bytes()).decode() for n in ['plot-window','opening','status-bar']}
+modules=['plot-window','opening','status-bar']
+if (ROOT/'dist'/a.version/'book-manager.js').exists():modules.append('book-manager')
+urls={n:'data:text/javascript;base64,'+base64.b64encode((ROOT/'dist'/a.version/(n+'.js')).read_bytes()).decode() for n in modules}
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':390,'height':844});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -17,9 +19,11 @@ with sync_playwright() as p:
   f.evaluate('''()=>{const W=parent;window.eventOn=(type,fn)=>{if(!W.listeners.has(type))W.listeners.set(type,new Set());W.listeners.get(type).add(fn);return {stop:()=>W.listeners.get(type).delete(fn)}};window.tavern_events=new Proxy({},{get:(_,k)=>k});window.Mvu={events:{VARIABLE_INITIALIZED:'MVU_INIT',VARIABLE_UPDATE_ENDED:'MVU_END'},getMvuData:()=>({stat_data:W.stat})};window.waitGlobalInitialized=()=>new Promise(r=>window.resolveMvu=r);window.getLastMessageId=()=>W.context.chat.length-1;window.getVariables=opts=>opts.type==='chat'?{MoJin建档:W.record}:{stat_data:W.stat};window.getCharWorldbookNames=()=>({primary:W.book});window.getWorldbook=async()=>{W.bookReads++;return structuredClone(W.rows)};window.updateWorldbookWith=async(_,fn)=>W.rows=fn(structuredClone(W.rows));window.injectPrompts=()=>{W.injections++;let gone=false;return {uninject(){if(!gone){gone=true;W.injections--}}}};}''')
   # Each waitGlobalInitialized call needs its own resolver (plot + status).
   f.evaluate('''()=>{window.waiters=[];window.waitGlobalInitialized=()=>new Promise(r=>waiters.push(r));}''')
-  f.evaluate('''async()=>{for(const n of ['plot-window','opening','status-bar'])await import(parent.urls[n]);}''');return f
+  f.evaluate('''async()=>{for(const n of Object.keys(parent.urls))await import(parent.urls[n]);}''');return f
  f=add();page.wait_for_selector('#sw-origin-cover');page.wait_for_timeout(120)
  assert page.evaluate('listenerCount()')>0
+ if 'book-manager' in modules:
+  page.locator('#sw-origin-cover').locator('[data-cover=book-manager]').click();page.locator('dialog').wait_for();page.locator('dialog').get_by_role('button',name='关闭').click();assert page.locator('dialog').count()==0
  page.locator('#sw-origin-cover').locator('[data-cover=start]').click();page.wait_for_selector('#sw-origin-overlay');page.wait_for_timeout(350)
  for width,height in [(390,844),(320,568),(844,390)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(180)
@@ -38,6 +42,9 @@ with sync_playwright() as p:
  page.wait_for_selector('#mojin-status-bar');page.locator('#mojin-status-bar').locator('[data-tab=toggle]').click();page.wait_for_timeout(280)
  page.locator('#mojin-status-bar').locator('[data-tab="设置"]').click();page.wait_for_timeout(280)
  assert page.locator('#mojin-status-bar').locator('.panel').is_visible()
+ if 'book-manager' in modules:
+  page.locator('#mojin-status-bar').locator('[data-action=book-manager]').click();page.locator('dialog').wait_for();page.locator('dialog').get_by_role('button',name='关闭').click();assert page.locator('dialog').count()==0
+  print('PASS worldbook manager launch from actual cover and status settings')
  for width,height in [(320,568),(844,390)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(150);box=page.locator('#mojin-status-bar').bounding_box();assert box and box['width']<=width+1
  # Generation must still synchronize, burst of ordinary events gets coalesced.

@@ -10,7 +10,7 @@ def pack(source,manifest):
     modules=manifest['modules'];assert modules[:len(MODULES)]==MODULES
     scripts=data['extensions']['tavern_helper']['scripts']
     if len(scripts)==len(MODULES) and modules==MODULES+['book-manager']:
-        scripts.append({'type':'script','id':'2b6c04a2-5e57-4bbd-8b3b-08fd170bc272','name':'魔禁宇宙 · 世界书管理','info':'预览、安装、增量更新与回滚','enabled':True,'button':{'enabled':False,'buttons':[]},'data':{},'export_with':True,'content':''})
+        scripts.append({'type':'script','id':'2b6c04a2-5e57-4bbd-8b3b-08fd170bc272','name':'魔禁宇宙 · 世界书管理','info':'预览、安装、增量更新与回滚','enabled':True,'button':{'enabled':False,'buttons':[]},'data':{},'export_with':{'data':False,'button':False},'content':''})
     assert len(scripts)==len(modules),'new modules need inline script metadata'
     for s,n in zip(scripts,modules,strict=True):
         f=manifest['files'][n];b=(ROOT/f['path']).read_bytes();assert hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['bytes'];s['content']=b.decode('utf-8')
