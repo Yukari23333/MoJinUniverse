@@ -30,7 +30,7 @@ def build(version,root=ROOT,output=None,check=True,module_names=None):
     values['AVATAR_NAMES']=[name[:-4] for name in catalog['files'] if name.endswith('.png') and '_备选' not in name]
     values['AVATAR_BASES']=[f"https://cdn.jsdelivr.net/gh/{REPO}@{assets['ref']}/{assets['path']}/",f"https://raw.githubusercontent.com/{REPO}/{assets['ref']}/{assets['path']}/"]
     if module_names and 'book-manager' in module_names:
-        values['BOOK_CONTRACT']=json.loads((root/'data/book-contract.json').read_text(encoding='utf-8'));values['BOOK_NAME']=db['worldbook']
+        values['BOOK_CONTRACT']=json.loads((root/'data/book-contract.json').read_text(encoding='utf-8'));values['BOOK_NAME']=db.get('worldbookDisplayName',db['worldbook'])
     if module_names and 'card-manager' in module_names:
         values['CARD_COMPONENTS']=json.loads((root/'data/card-components.json').read_text(encoding='utf-8'))
     output=Path(output) if output else root/'dist'/version;output.mkdir(parents=True,exist_ok=True)

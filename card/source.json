@@ -14,7 +14,7 @@
     "system_prompt": "",
     "post_history_instructions": "",
     "extensions": {
-      "world": "学园都市 IF · 原点档案 0.25 世界书（架构重构四期）",
+      "world": "魔禁宇宙",
       "tavern_helper": {
         "scripts": [
           {
@@ -37,7 +37,7 @@
           {
             "type": "script",
             "id": "430ce622-09c6-56fb-b3a3-eea593b26c60",
-            "name": "ZOD 变量结构",
+            "name": "MJU · 变量结构",
             "info": "",
             "enabled": true,
             "button": {
@@ -54,7 +54,7 @@
           {
             "type": "script",
             "id": "060e5136-7b74-5da0-9716-236cfb415bd8",
-            "name": "剧情窗口 · 动态参考",
+            "name": "MJU · 剧情窗口",
             "info": "",
             "enabled": true,
             "button": {
@@ -71,7 +71,7 @@
           {
             "type": "script",
             "id": "a4f4dc86-f066-44e0-a374-ccc19e8ac121",
-            "name": "魔禁宇宙 · 命运建档",
+            "name": "MJU · 命运建档",
             "info": "",
             "enabled": true,
             "button": {
@@ -88,7 +88,7 @@
           {
             "type": "script",
             "id": "a4f4dc86-f066-44e0-a374-ccc19e8ac122",
-            "name": "魔禁宇宙 · 观测终端",
+            "name": "MJU · 观测终端",
             "info": "",
             "enabled": true,
             "button": {
@@ -105,7 +105,7 @@
           {
             "type": "script",
             "id": "2b6c04a2-5e57-4bbd-8b3b-08fd170bc272",
-            "name": "魔禁宇宙 · 世界书管理",
+            "name": "MJU · 世界书管理",
             "info": "预览、安装、增量更新与回滚",
             "enabled": true,
             "button": {
@@ -122,7 +122,7 @@
           {
             "type": "script",
             "id": "b1967a2f-5092-4208-a6e1-a95542d6ad71",
-            "name": "魔禁宇宙 · 维护终端",
+            "name": "MJU · 维护终端",
             "info": "角色卡组件同步及更新公告",
             "enabled": true,
             "button": {
@@ -139,7 +139,7 @@
           {
             "type": "script",
             "id": "ba947c53-b619-4bb1-bd4d-72132cb6abf1",
-            "name": "魔禁宇宙 · 楼层",
+            "name": "MJU · 楼层观测",
             "info": "正文阅读模式与历史快照",
             "enabled": true,
             "button": {
@@ -159,7 +159,7 @@
       "regex_scripts": [
         {
           "id": "29d7ba4a-9ab7-4974-ba42-3aa9775cd131",
-          "scriptName": "过滤历史变量块",
+          "scriptName": "MJU · 过滤历史变量块",
           "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>[\\s\\S]*?<\\/UpdateVariable\\s*>|<Analysis(?:\\s[^<>]*)?>[\\s\\S]*?<\\/Analysis\\s*>|<StatusPlaceHolderImpl\\s*\\/\\s*>/gi",
           "replaceString": "",
           "trimStrings": [],
@@ -176,7 +176,7 @@
         },
         {
           "id": "7c4e91a2-5b8d-4f31-9e60-1d2c3b4a5e6f",
-          "scriptName": "过滤截断历史变量块",
+          "scriptName": "MJU · 过滤截断历史变量块",
           "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*$|<Analysis(?:\\s[^<>]*)?>(?:(?!<\\/Analysis\\s*>)[\\s\\S])*$/gi",
           "replaceString": "",
           "trimStrings": [],
@@ -193,7 +193,7 @@
         },
         {
           "id": "4e81c3a9-2f74-4d1b-8a65-9c0d2e3f4a5b",
-          "scriptName": "隐藏变量更新块",
+          "scriptName": "MJU · 隐藏变量更新块",
           "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>(?:[\\s\\S]*?<\\/UpdateVariable\\s*>|(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*$)/gi",
           "replaceString": "",
           "trimStrings": [],
@@ -210,7 +210,7 @@
         },
         {
           "id": "dfbcedca-f3e3-4c7b-b1c3-4677b71ff5b7",
-          "scriptName": "隐藏状态占位符",
+          "scriptName": "MJU · 隐藏状态占位符",
           "findRegex": "/<StatusPlaceHolderImpl\\s*\\/\\s*>/gi",
           "replaceString": "",
           "trimStrings": [],

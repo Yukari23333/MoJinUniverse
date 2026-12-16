@@ -9,7 +9,7 @@ from window_templates import compile_views
 def make_card(base,version,root=ROOT):
     db=json.loads((root/'data/chapters.json').read_text(encoding='utf-8'))
     card=json.loads(Path(base).read_text(encoding='utf-8'));data=card['data'];entries=data['character_book']['entries']
-    assert data['character_version']==db['cardVersion'] and data['character_book']['name']==data['extensions']['world']==db['worldbook'],'base card contract mismatch'
+    assert data['character_version']==db['cardVersion'] and data['character_book']['name']==data['extensions']['world'] and data['extensions']['world'] in (db['worldbook'],db.get('worldbookDisplayName',db['worldbook'])),'base card contract mismatch'
     expected={e['id'] for e in db['events']}
     actual={m[1] for e in entries if re.match(r'^\[\d{6}\]',e['comment']) for m in re.finditer(r'^###\s+([A-Z]{3}-\d{6}-[A-Z]+)\s*·',e['content'],re.M)}
     assert actual==expected,'worldbook event mismatch'

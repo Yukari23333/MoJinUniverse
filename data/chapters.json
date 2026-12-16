@@ -1,6 +1,7 @@
 {
   "cardVersion": "0.25-phase5",
   "worldbook": "学园都市 IF · 原点档案 0.25 世界书（架构重构四期）",
+  "worldbookDisplayName": "魔禁宇宙",
   "chapters": {
     "ACF": {
       "name": "学园都市创立篇",

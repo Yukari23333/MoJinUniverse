@@ -44,7 +44,7 @@ def contract_for(book,db):
 def build_package(card,version,previous=(),root=ROOT):
     assert re.fullmatch(r'\d{1,5}\.\d{1,5}\.\d{1,5}',version),'invalid version'
     c,book=read_card(card); db=json.loads((root/'data/chapters.json').read_text(encoding='utf-8'));runtime=json.loads((root/'data/runtime.json').read_text(encoding='utf-8'))
-    assert c['character_version']==db['cardVersion'] and book['name']==db['worldbook']
+    assert c['character_version']==db['cardVersion'] and book['name'] in (db['worldbook'],db.get('worldbookDisplayName',db['worldbook']))
     contract=contract_for(book,db)
     assert contract==json.loads((root/'data/book-contract.json').read_text(encoding='utf-8')),'contract changed; coordinate book/runtime protocol update first'
     parts={};meta=[]
@@ -56,7 +56,7 @@ def build_package(card,version,previous=(),root=ROOT):
     for e in book['entries']:groups[category(e['comment'])].append(e)
     for key,rows in sorted(groups.items()):add(key,rows)
     for i,p in enumerate(previous,1):
-        old,oldbook=read_card(p);assert oldbook['name']==book['name'] and old['character_version']==c['character_version'],'incompatible baseline'
+        old,oldbook=read_card(p);assert oldbook['name'] in (db['worldbook'],db.get('worldbookDisplayName',db['worldbook'])) and old['character_version']==c['character_version'],'incompatible baseline'
         oldgroups=defaultdict(list)
         for e in oldbook['entries']:oldgroups[category(e['comment'])].append(e)
         for key,rows in sorted(oldgroups.items()):add(f'base-{i:02d}-{key}',rows)
