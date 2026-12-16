@@ -24,6 +24,11 @@ def build(version,root=ROOT,output=None,check=True,module_names=None):
         active.remove(i);done.add(i)
     for i in ids:visit(i)
     values={'RELEASE_VERSION':version,'CARD_VERSION':db['cardVersion'],'CHRONOLOGY':db['chronology'],'CHAPTER_IDS':list(meta),'EVENT_IDS':ids,'TIMELINE':[[e['id'],e['time'],e['prerequisites']] for e in ev],'META':meta,'PRE_EVENTS':[e['id'] for e in ev if e['phase']=='pre'],'EVENT_CAST':db['eventCast'],'OPENING_CHAPTERS':db['openingChapters'],'DAY_SYNOPSIS':db['daySynopsis'],'EVENT_ORDER':[[e['id'],e['date'],e['prerequisites'],e['time'],e['datePrecision'],e['timePrecision']] for e in ev],'ARC_NAMES':{k:v['name'] for k,v in meta.items()},'EVENT_TITLES':{e['id']:e['title'] for e in ev}}
+    assets=json.loads((root/'data/assets.json').read_text(encoding='utf-8'))
+    catalog=json.loads((root/assets['catalog']).read_text(encoding='utf-8'))
+    assert assets['repository']==REPO and re.fullmatch(r'[a-f0-9]{40}',assets['ref']) and assets['schema']==catalog['schema']==1 and assets['path']==catalog['path']
+    values['AVATAR_NAMES']=[name[:-4] for name in catalog['files'] if name.endswith('.png') and '_备选' not in name]
+    values['AVATAR_BASES']=[f"https://cdn.jsdelivr.net/gh/{REPO}@{assets['ref']}/{assets['path']}/",f"https://raw.githubusercontent.com/{REPO}/{assets['ref']}/{assets['path']}/"]
     if module_names and 'book-manager' in module_names:
         values['BOOK_CONTRACT']=json.loads((root/'data/book-contract.json').read_text(encoding='utf-8'));values['BOOK_NAME']=db['worldbook']
     if module_names and 'card-manager' in module_names:

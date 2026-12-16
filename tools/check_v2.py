@@ -29,4 +29,7 @@ if __name__=='__main__':
         subprocess.run(['node',str(ROOT/'tests/test-floor.mjs'),m['files']['floor']['path']],check=True,cwd=ROOT)
     if 'module-hub' in m['modules']:
         subprocess.run(['node',str(ROOT/'tests/test-module-hub.mjs'),m['files']['module-hub']['path']],check=True,cwd=ROOT)
+    if 'save-migration' in m['modules']:
+        subprocess.run(['node',str(ROOT/'tests/test-save-migration.mjs'),m['files']['save-migration']['path']],check=True,cwd=ROOT)
+        subprocess.run(['python',str(ROOT/'tests/test-assets.py')],check=True,cwd=ROOT)
     print('Verified:',target['version'],target['ref'],'current source:',m['version'])
