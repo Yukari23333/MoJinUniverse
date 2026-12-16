@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+const {validSnapshot,floorIdentity,readFloor}=await import(pathToFileURL(resolve(process.argv[2])));
+const c={characterId:0,chatId:'a',chat:[{mes:'opening'},{mes:'old',swipe_id:0},{is_user:true,mes:'user'},{mes:'latest'}]};
+const s={主角:{姓名:'甲'},时空:{日期:'2019-08-15',时间:'08:00',地点:'测试'},篇章管理:{篇章:{}}};
+assert.equal(validSnapshot(s),true);assert.equal(validSnapshot({}),false);assert.equal(validSnapshot({...s,时空:{日期:'invalid'}}),false);
+let called=[];const read=id=>{called.push(id);return id===1?{stat_data:s}:null;};
+const a=readFloor(c,1,read);assert.deepEqual(called,[1]);assert.deepEqual(a.s,s);a.s.主角.姓名='变更';assert.equal(s.主角.姓名,'甲');
+assert.equal(readFloor(c,2,read),null);assert.equal(readFloor(c,9,read),null);assert.deepEqual(called,[1]);
+assert.equal(readFloor(c,3,read),null);assert.deepEqual(called,[1,3]);assert.equal(readFloor(c,1,()=>{throw Error('host unavailable')}),null);
+c.chat[1].swipe_id=1;assert.notEqual(floorIdentity(c,1),a.stamp);c.chat[1].mes='edited';assert.notEqual(floorIdentity(c,1),a.stamp);c.chatId='b';assert.notEqual(floorIdentity(c,1),a.stamp);
+console.log('PASS floor: exact message ID, missing data, user/system exclusion, detached snapshot, swipe/edit/chat identity');

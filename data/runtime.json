@@ -12,6 +12,7 @@
     "opening",
     "status-bar",
     "book-manager",
-    "card-manager"
+    "card-manager",
+    "floor"
   ]
 }
