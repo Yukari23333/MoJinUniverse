@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from assemble_release import assemble
 book=json.loads((ROOT/'worldbook/source.json').read_text(encoding='utf-8'))
-published=ROOT/'worldbook/0.31.0'
+published=ROOT/'worldbook/0.31.4'
 m=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'))
 with tempfile.TemporaryDirectory() as d:
     out=Path(d);pkg=assemble(m,out)
@@ -18,5 +18,7 @@ with tempfile.TemporaryDirectory() as d:
         data=json.loads((out/f'MoJinUniverse-{m["version"]}-{mode}.json').read_text(encoding='utf-8'))['data']
         assert data['character_book']==book
         assert len(data['extensions']['tavern_helper']['scripts'])==(len(m['modules']) if mode=='inline' else 1)
-        assert len(data['extensions']['regex_scripts'])==4
+        assert data['character_book']['name']==data['extensions']['world']=='魔禁宇宙'
+        assert [s['name'] for s in data['extensions']['tavern_helper']['scripts']]==(['MVU','MJU · 变量结构','MJU · 剧情窗口','MJU · 命运建档','MJU · 观测终端','MJU · 世界书管理','MJU · 维护终端','MJU · 楼层观测','MJU · 扩展面板','MJU · 存档迁移'] if mode=='inline' else ['MJU · 远程加载'])
+        assert len(data['extensions']['regex_scripts'])==4 and all(r['scriptName'].startswith('MJU · ') for r in data['extensions']['regex_scripts'])
 print('PASS 501 original worldbook entries, classification hashes, all event/chapter contracts and both assembled cards')

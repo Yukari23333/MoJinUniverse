@@ -108,3 +108,7 @@ python tools/build_book.py local-output/inline.json 0.27.0 local-output/book-pac
 世界书与卡片元数据纳入仓库，保留原始署名。源文件 `worldbook/source.json`（501 条目）和 `card/source.json`（不重复嵌入脚本/世界书），`worldbook/0.31.0/` 为校验分类包。运行 `python tools/assemble_release.py --output output` 可生成完整内嵌卡、远程卡和可由世界书管理器导入的 JSON 包；CI 的 MoJinUniverse-import-files artifact 同样提供三份文件。保留已有存档/世界书协议及远程兼容标识，不修改原世界书条目。
 
 **收官版本：0.31.0。** 稳定和测试渠道使用同一已验证构建。自动化验收：[GitHub Actions](https://github.com/Yukari23333/MoJinUniverse/actions/runs/49925209812)；下载三份生成导入文件可使用该次运行的 `MoJinUniverse-import-files` artifact（GitHub 登录后可下载，按平台保留期限）；也可从仓库本地重新构建。实机验证范围和限制见 [验收记录](docs/release-acceptance.md)。
+
+### 0.31.4 命名统一
+
+角色卡与世界书显示名称为 **魔禁宇宙**，英文 **MoJin Universe**（MJU）；除 MVU 外，角色脚本及正则统一使用 `MJU · ` 前缀。新版世界书分类包位于 `worldbook/0.31.4/`，501 条内容不变；旧版世界书内部兼容标识、组件 ID 与存档协议不变。普通 CI 不上传角色卡文件。

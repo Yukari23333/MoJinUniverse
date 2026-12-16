@@ -11,15 +11,15 @@ export async function planComponents(k,local,official,bases,digest,restore=false
  if(!['script','regex'].includes(k)||!Array.isArray(local)||!Array.isArray(official)||!Array.isArray(bases))throw Error('组件格式无效');
  const next=cp(local),flat=items(k,next),changes=[],seen=new Set();
  const targets=new Set();for(const n of official){if(!n.id||!name(k,n)||targets.has(n.id))throw Error('官方组件标识重复或无效');targets.add(n.id);}
- for(const n of official){const matches=flat.filter(x=>x.id===n.id||name(k,x)===name(k,n));if(matches.length>1||matches.some(x=>seen.has(x))){changes.push({name:name(k,n),type:'conflict'});continue;}
+ for(const n of official){const aliases=k==='script'&&n.name==='MJU · 远程加载'?['魔禁宇宙 · 远程加载 V2']:k==='regex'&&n.script_name.startsWith('MJU · ')?[n.script_name.slice(6)]:[];const matches=flat.filter(x=>x.id===n.id||name(k,x)===name(k,n)||aliases.includes(name(k,x)));if(matches.length>1||matches.some(x=>seen.has(x))){changes.push({name:name(k,n),type:'conflict'});continue;}
   if(!matches.length){changes.push({name:name(k,n),type:restore?'add':'missing'});if(restore)next.push(cp(n));continue;}
   const c=matches[0];seen.add(c);if(k==='script'&&c.type!=='script'){changes.push({name:name(k,n),type:'conflict'});continue;}
   const old=await digest(fingerprint(k,c)),want=await digest(fingerprint(k,n));
-  if(old===want){changes.push({name:name(k,n),type:'same'});continue;}
+  if(old===want){const rename=k==='script'&&aliases.includes(c.name);if(rename)c.name=n.name;changes.push({name:name(k,n),type:rename?'update':'same'});continue;}
   // A different pinned baseline with the same verified loader implementation is not a reason to rewrite it.
-  if(k==='script'&&bases.some(b=>b.id===n.id&&b.hash===old&&b.equivalent)){changes.push({name:name(k,n),type:'same'});continue;}
+  if(k==='script'&&bases.some(b=>b.id===n.id&&b.hash===old&&b.equivalent)){const rename=aliases.includes(c.name);if(rename)c.name=n.name;changes.push({name:name(k,n),type:rename?'update':'same'});continue;}
   if(!bases.some(b=>b.id===n.id&&b.hash===old)){changes.push({name:name(k,n),type:'conflict'});continue;}
-  if(k==='script')c.content=n.content;else {const id=c.id,enabled=c.enabled,scope=c.scope;Object.assign(c,cp(n),{id,enabled});if(scope!==undefined)c.scope=scope;else delete c.scope;}
+  if(k==='script'){c.content=n.content;if(aliases.includes(c.name))c.name=n.name;}else {const id=c.id,enabled=c.enabled,scope=c.scope;Object.assign(c,cp(n),{id,enabled});if(scope!==undefined)c.scope=scope;else delete c.scope;}
   changes.push({name:name(k,n),type:'update'});
  }
  // Do not automatically delete discontinued components or re-enable disabled items.
