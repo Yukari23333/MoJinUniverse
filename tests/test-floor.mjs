@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-const {validSnapshot,floorIdentity,readFloor}=await import(pathToFileURL(resolve(process.argv[2])));
+const {validSnapshot,floorIdentity,readFloor,dialogueLabel,abilityLabel,updateBlockState}=await import(pathToFileURL(resolve(process.argv[2])));
 const c={characterId:0,chatId:'a',chat:[{mes:'opening'},{mes:'old',swipe_id:0},{is_user:true,mes:'user'},{mes:'latest'}]};
 const s={主角:{姓名:'甲'},时空:{日期:'2019-08-15',时间:'08:00',地点:'测试'},篇章管理:{篇章:{}}};
 assert.equal(validSnapshot(s),true);assert.equal(validSnapshot({}),false);assert.equal(validSnapshot({...s,时空:{日期:'invalid'}}),false);
@@ -11,3 +11,10 @@ assert.equal(readFloor(c,2,read),null);assert.equal(readFloor(c,9,read),null);as
 assert.equal(readFloor(c,3,read),null);assert.deepEqual(called,[1,3]);assert.equal(readFloor(c,1,()=>{throw Error('host unavailable')}),null);
 c.chat[1].swipe_id=1;assert.notEqual(floorIdentity(c,1),a.stamp);c.chat[1].mes='edited';assert.notEqual(floorIdentity(c,1),a.stamp);c.chatId='b';assert.notEqual(floorIdentity(c,1),a.stamp);
 console.log('PASS floor: exact message ID, missing data, user/system exclusion, detached snapshot, swipe/edit/chat identity');
+
+const names=new Set(['甲','乙']);
+assert.equal(dialogueLabel('甲：「你好」',names),'甲');assert.equal(dialogueLabel('【乙】： “好”',names),'乙');
+for(const t of ['陌生人：「你好」','甲走过来：「好」','甲：普通叙述','甲：「错误”','他说甲：「好」'])assert.equal(dialogueLabel(t,names),null,t);
+assert.equal(abilityLabel('【术式：电磁】',{电磁:'资料'}),'电磁');assert.equal(abilityLabel('【能力：未知】',{}),null);assert.equal(abilityLabel('某人使用【能力：电磁】',{电磁:1}),null);
+assert.deepEqual(updateBlockState('正文'),null);assert.deepEqual(updateBlockState('<UpdateVariable>x</UpdateVariable>'),{count:1,complete:true,body:'x'});assert.deepEqual(updateBlockState('<UpdateVariable>x</UpdateVariable><UpdateVariable>y'),{count:2,complete:false,body:''});
+console.log('PASS explicit dialogue, ability lookup, complete/truncated variable blocks');
