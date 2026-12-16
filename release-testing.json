@@ -1,59 +1,59 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.30.2",
+  "version": "0.30.3",
   "cardVersion": "0.25-phase5",
   "worldbook": "学园都市 IF · 原点档案 0.25 世界书（架构重构四期）",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.30.2/mvu-loader.js",
+      "path": "dist/0.30.3/mvu-loader.js",
       "sha256": "52320fe8e12b2bd0bba842e40fe7ad0e350da33a95eb7e55b5d6c1afdf7ff56b",
       "bytes": 131
     },
     "schema": {
-      "path": "dist/0.30.2/schema.js",
+      "path": "dist/0.30.3/schema.js",
       "sha256": "c7267c469870f7803d56b29e6db9cd8b3ee399644a80fab3b37251ca7d570ac0",
       "bytes": 11012
     },
     "plot-window": {
-      "path": "dist/0.30.2/plot-window.js",
+      "path": "dist/0.30.3/plot-window.js",
       "sha256": "fad7c134fbbcfb3904ceefd2883c2ac150559b26cc34ea65724e7c8376898397",
       "bytes": 123826
     },
     "opening": {
-      "path": "dist/0.30.2/opening.js",
-      "sha256": "1eff44e3f41019972b8deeb357ba370857b3e869877e14d777a1a09c60f8d14c",
+      "path": "dist/0.30.3/opening.js",
+      "sha256": "9a482593569550637ac1e71fb4749b14eb32e8e36d6d3e962429dfe038256d1a",
       "bytes": 592524
     },
     "status-bar": {
-      "path": "dist/0.30.2/status-bar.js",
-      "sha256": "70ab57d31ed2bc2af9e386540f26b42162a406f0f8c6d9b8cec7c64b69f37b24",
+      "path": "dist/0.30.3/status-bar.js",
+      "sha256": "b6d2e119583b980d87278c191b7b414110f4b89ff3b5e6f2f99a21fbc7d04a4f",
       "bytes": 124568
     },
     "book-manager": {
-      "path": "dist/0.30.2/book-manager.js",
+      "path": "dist/0.30.3/book-manager.js",
       "sha256": "c19647e653b952bb8b28818ab242c042667d215ed6c41289e74fb607c6ee7a72",
       "bytes": 31025
     },
     "card-manager": {
-      "path": "dist/0.30.2/card-manager.js",
-      "sha256": "23afd4620028db1ecf010ac122c429f85c54a5c171e1754c1850f6e22a7bba4e",
-      "bytes": 15418
+      "path": "dist/0.30.3/card-manager.js",
+      "sha256": "c0bad5ec8836db678414b33e36de2a2cf0e3986ed6faef5d539e363c30251ea3",
+      "bytes": 15791
     },
     "floor": {
-      "path": "dist/0.30.2/floor.js",
+      "path": "dist/0.30.3/floor.js",
       "sha256": "87066a0e9d4fa2295a7cf336f6cee07a9c7b77af8ea8cd71d074e0095ae96146",
       "bytes": 37266
     },
     "module-hub": {
-      "path": "dist/0.30.2/module-hub.js",
-      "sha256": "11518df00d4b203e215d4b70a55975cb2f63b2bfc7502aa31f4f848e6b305f2e",
-      "bytes": 10313
+      "path": "dist/0.30.3/module-hub.js",
+      "sha256": "9439699ebb15bb8965e38a9ece194a22cde9f17b6932a3bae04e866e702bc38a",
+      "bytes": 13340
     },
     "save-migration": {
-      "path": "dist/0.30.2/save-migration.js",
-      "sha256": "8db4be78c7bf8ad32fcc146d55c1441ad95a20c12f043d0af09f32f4298bdcb1",
-      "bytes": 6903
+      "path": "dist/0.30.3/save-migration.js",
+      "sha256": "36e60d945a698a87fd318662c49b909f0ed825fcd28589212288c74d0698d69f",
+      "bytes": 6917
     }
   },
   "protocols": {
@@ -74,5 +74,5 @@
     "module-hub",
     "save-migration"
   ],
-  "ref": "bb1b0bceaa466d1cc6ec6629655dbac9f1a7a787"
+  "ref": "1526387525ffcf23f188fb5d6ceb474a70f27258"
 }
