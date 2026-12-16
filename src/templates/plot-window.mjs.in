@@ -1,0 +1,257 @@
+/*@MODULE:turn-operations@*/
+/*@MODULE:window-selection@*/
+/*@MODULE:chapter-state@*/
+const referenceDate=id=>{const d=id.includes('-')?id.split('-')[1]:id;const yy=Number(d.slice(0,2));return (yy>=60?'19':'20')+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4,6)};
+const timeline=/*@DATA:TIMELINE@*/.map(([id,time='23:59',pre=[]])=>[referenceDate(id)+' '+time,id,pre]);
+function restoreFounding(s){
+ const lines=s?.篇章管理?.篇章;if(!lines||!s.时空?.日期||s.时空.日期<'1962-10-10')return;
+ const l=lines['ACF']??={进展:'学园都市已经建立。',已完成:[],参与:'未参与'};
+ l.已完成??=[];if(!l.已完成.includes('ACF-621009-A'))l.已完成.unshift('ACF-621009-A');
+ if(l.排除?.includes('ACF-621009-A'))l.排除=l.排除.filter(id=>id!=='ACF-621009-A');
+}
+function chapterStates(s){return deriveChapterStates(s,eventFlags(s),timeline,ARC_META,PRE_EVENTS);}
+function updateHistoryLine(s){
+ const date=s?.时空?.日期,lines=s?.篇章管理?.篇章;if(!date||!lines)return;
+ restoreFounding(s);const {next,blocked}=eventFlags(s),states=chapterStates(s);
+ const active=Object.keys(states).filter(k=>states[k]==='进行中');
+ if(states[s.篇章管理.焦点篇章]!=='进行中'){
+  const nextAt=k=>timeline.find(([at,id])=>id.startsWith(k+'-')&&at.slice(0,10)>=date&&!next[id]&&!blocked[id])?.[0]??'9999';
+  s.篇章管理.焦点篇章=active.sort((a,b)=>nextAt(a).localeCompare(nextAt(b))||a.localeCompare(b))[0]??null;
+ }
+}
+function advance(v,old){
+ const s=v?.stat_data,a=old?.stat_data?.时空,b=s?.时空;
+ if(!a||!b||!s.篇章管理?.篇章)return;
+ restoreFounding(s);
+ const from=a.日期+' '+a.时间,to=b.日期+' '+b.时间;
+ const jump=b.跳时===true;
+ if(b.跳时)b.跳时=false;
+ if(!jump||to<=from||!validator.safeParse(s).success||!validator.safeParse(old.stat_data).success)return;
+ const lines=s.篇章管理.篇章;
+ const flags=eventFlags(s);
+ const done=new Set(Object.keys(flags.next));
+ const excluded=new Set(Object.keys(flags.excluded));
+ let pending=timeline.filter(([at,id])=>at>=from&&at<=to&&!done.has(id)&&!excluded.has(id)&&lines[id.split('-')[0]]?.中止!==true);
+ while(pending.length){
+  const rest=[];
+  for(const row of pending){
+   const [,id,pre]=row;
+   if(!pre.every(p=>done.has(p)&&!excluded.has(p))){rest.push(row);continue}
+   const k=id.split('-')[0];
+   const l=lines[k]??={进展:'',参与:'未参与',已完成:[]};
+   (l.已完成??=[]).push(id);done.add(id);
+   if(!l.进展||l.进展.startsWith('跳时结算至'))l.进展='跳时结算至'+id;
+  }
+  if(rest.length===pending.length)break;
+  pending=rest;
+ }
+ updateHistoryLine(s);
+}
+const knownEvents=new Set(timeline.map(row=>row[1]));
+
+function computeEventFlags(snapshot){
+ const lines=snapshot?.篇章管理?.篇章;
+ const next={};
+ for(const [key,line] of Object.entries(lines??{})){
+  if(!Array.isArray(line?.已完成))continue;
+  for(const id of line.已完成)if(!line.排除?.includes(id)&&knownEvents.has(id)&&id.split('-')[0]===key)next[id]=true;
+ }
+ if(snapshot?.时空?.日期>='1962-10-10')next['ACF-621009-A']=true;
+ const excluded={};
+ for(const [key,line] of Object.entries(lines??{})){
+  for(const id of line?.排除??[])if(id!=='ACF-621009-A'&&knownEvents.has(id)&&id.split('-')[0]===key)excluded[id]=true;
+ }
+ const blocked={...excluded};
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const [,id,pre] of timeline){
+   if(!next[id]&&!blocked[id]&&pre.some(p=>blocked[p])){
+    blocked[id]=true;changed=true;
+   }
+  }
+ }
+ return {next,excluded,blocked};
+}
+let cachedEventKey=null,cachedEventFlags=null;
+function eventFlags(snapshot){
+ const lines=snapshot?.篇章管理?.篇章??{};
+ const key=JSON.stringify([snapshot?.时空?.日期??'',Object.entries(lines).map(([k,l])=>[k,l?.已完成??[],l?.排除??[]])]);
+ if(key!==cachedEventKey||!cachedEventFlags){
+  const result=computeEventFlags(snapshot);
+  cachedEventFlags=Object.freeze({next:Object.freeze(result.next),excluded:Object.freeze(result.excluded),blocked:Object.freeze(result.blocked)});
+  cachedEventKey=key;
+ }
+ return cachedEventFlags;
+}
+function invalidateEventCache(){cachedEventKey=null;cachedEventFlags=null;}
+const validator={safeParse(s){
+ const a=s?.时空;
+ return {success:!!a && a.日期>='1962-10-10' && /^\d{4}-\d{2}-\d{2}$/.test(a.日期) && Number.isFinite(Date.parse(a.日期)) && new Date(a.日期).toISOString().slice(0,10)===a.日期 && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.时间)};
+}};
+
+const ARC_META=/*@DATA:META@*/;
+const PRE_EVENTS=new Set(/*@DATA:PRE_EVENTS@*/);
+const WINDOW_MARK='【IF25·时点证据】';
+const castLabel=x=>[x?.name,x?.comment].find(v=>typeof v==='string'&&v.startsWith('[人物]'))||'';
+const EVENT_CAST=Object.freeze(/*@DATA:EVENT_CAST@*/);
+let lastSelectionFlags=null,lastSelectionKey='',lastSelection=null;
+function windowSelection(s){
+ const flags=eventFlags(s),lines=s?.篇章管理?.篇章??{};
+ const key=JSON.stringify([s?.时空?.日期,s?.篇章管理?.焦点篇章,Object.entries(lines).map(([k,l])=>[k,l?.中止,l?.状态]),Object.values(s?.世界线变动??{}).map(v=>v?.待核对事件??[])]);
+ if(flags!==lastSelectionFlags||key!==lastSelectionKey||!lastSelection){
+  const result=selectReferenceWindow(s,flags,timeline,EVENT_CAST,PRE_EVENTS,chapterStates(s));
+  for(const k of ['pending','completed','overdue','chapters','main','days','labels','castByChapter'])Object.freeze(result[k]);
+  for(const v of Object.values(result.castByChapter))Object.freeze(v);
+  lastSelection=Object.freeze(result);lastSelectionKey=key;lastSelectionFlags=flags;
+ }
+ return lastSelection;
+}
+function castNames(s){
+ if(!validator.safeParse(s).success)return [];
+ const {blocked}=eventFlags(s);
+ return [...new Set(windowSelection(s).labels.flatMap(label=>label.slice('[人物]'.length).split('&')).filter(Boolean))].filter(name=>name!=='鸣护艾丽莎'||!blocked['END-160101-B']);
+}
+const windowLabel=x=>[x?.name,x?.comment].find(v=>typeof v==='string'&&/^\[(?:\d{6}|篇章[A-Z]{3}|变量)\]/.test(v))||'';
+const windowOwned=rows=>rows.some(x=>windowLabel(x)==='[变量]变量列表'&&x.content?.includes(WINDOW_MARK));
+function windowPick(rows,s){
+ if(!validator.safeParse(s).success)throw Error('剧情日期无效');
+ const selection=windowSelection(s),days=new Set(selection.days);
+ return x=>{const k=/^\[(\d{6}|篇章[A-Z]{3})\]/.exec(windowLabel(x))?.[1];return !k?null:k.startsWith('篇章')?!!selection.chapters[k.slice(2)]:days.has(k)};
+}
+function windowKey(scope,book,s){const w=windowSelection(s);return JSON.stringify([scope,book,w.days,Object.keys(w.chapters).sort()]);}
+const WINDOW_BOOK="学园都市 IF · 原点档案 0.25 世界书（架构重构四期）";
+async function writeDateWindow(s,guard=()=>true){
+ const binding=getCharWorldbookNames('current');
+ let name=binding?.primary;
+ if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
+ // Prefer the card's distinct imported book, never overwrite an unrelated or older book.
+ let rows=null;
+ if(name){try{rows=await getWorldbook(name)}catch(_){}}
+ if(!Array.isArray(rows)||!windowOwned(rows)){
+  const list=typeof getWorldbookNames==='function'?getWorldbookNames():[];
+  if(!list.includes(WINDOW_BOOK))throw Error('未导入本版随卡世界书，请在角色卡菜单选择「导入角色卡世界书」，再重试');
+  name=WINDOW_BOOK;rows=await getWorldbook(name);
+  if(!windowOwned(rows))throw Error('世界书版本不符，请重新导入本版随卡世界书');
+  if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
+  await rebindCharWorldbooks('current',{primary:name,additional:(binding?.additional??[]).filter(x=>x!==name)});
+ }
+ if(!guard()||getCharWorldbookNames('current')?.primary!==name)throw Error('世界书绑定已变化，取消同步');
+ const pick=windowPick(rows,s);
+ const targets=rows.filter(x=>pick(x)===true);
+ const expectedDays=new Set(timeline.filter(([at])=>pick({name:'['+at.slice(2,10).replaceAll('-','')+']'})).map(([at])=>at.slice(2,10).replaceAll('-','')));
+ if([...expectedDays].some(day=>!targets.some(x=>windowLabel(x).startsWith('['+day+']'))))throw Error('找不到对应日期剧情条目，请核对随卡世界书');
+ const needs=x=>{const on=pick(x);return on!==null&&(x.enabled!==on||(on&&x.strategy?.type!=='constant'));};
+ if(rows.some(needs)){
+  rows=await updateWorldbookWith(name,live=>{
+   if(!guard()||!windowOwned(live))throw Error('聊天或世界书已变化，取消同步');
+   const currentPick=windowPick(live,s);
+   return live.map(x=>{
+    const on=currentPick(x);if(on!==null)return {...x,enabled:on,strategy:{...x.strategy,type:'constant'}};
+    return x;
+   });
+  },{render:'immediate'});
+ }
+ if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
+ const saved=await getWorldbook(name),verify=windowPick(saved,s),verifyCast=windowSelection(s).labels;
+ if(!windowOwned(saved)||saved.some(x=>{const on=verify(x);return on!==null&&(x.enabled!==on||(on&&x.strategy?.type!=='constant'));}))throw Error('剧情世界书开关读回校验失败');
+ const missingCast=[...verifyCast].filter(label=>!saved.some(x=>castLabel(x)===label));
+ if(missingCast.length)throw Error('随卡人物条目缺失：'+missingCast.join('、'));
+ return {name,date:s.时空.日期,days:targets.filter(x=>/^\[\d{6}\]/.test(windowLabel(x))).length,lines:targets.filter(x=>/^\[篇章/.test(windowLabel(x))).length,people:verifyCast.length};
+}
+
+const win=(()=>{try{return window.parent.document?window.parent:window}catch(_){return window}})();
+const chatIdentity=()=>{const c=win.SillyTavern?.getContext?.()??{};return JSON.stringify([c.characterId??'',c.getCurrentChatId?.()??c.chatId??''])};
+function state(){
+ let last;try{last=getLastMessageId()}catch(_){return null}
+ for(let i=last;i>=0;i--){
+  let a=null,b=null;
+  try{a=getVariables({type:'message',message_id:i})?.stat_data}catch(_){}
+  if(validator.safeParse(a).success)return a;
+  try{if(typeof Mvu!=='undefined')b=Mvu.getMvuData?.({type:'message',message_id:i})?.stat_data}catch(_){}
+  if(validator.safeParse(b).success)return b;
+ }
+ return null;
+}
+let queue=Promise.resolve(),lastKey='',dead=false;
+// Shared, read-only runtime facade. Never serialize derived event flags.
+const CHRONOLOGY=/*@DATA:CHRONOLOGY@*/;
+/*@MODULE:chronology@*/
+const eventStateController=Object.freeze({
+ derive: snapshot=>eventFlags(snapshot),
+ chapterStates: snapshot=>chapterStates(snapshot),
+ snapshot: ()=>state(),
+ read: ()=>{const snapshot=state(), date=snapshot?.时空?.日期??'';
+  return {date,...eventFlags(snapshot),...windowSelection(snapshot),...deriveChronologyView(snapshot,CHRONOLOGY)};}
+
+});
+win.__IF24_EVENT_STATE__=eventStateController;
+win.dispatchEvent(new win.Event('if24-event-state-ready'));
+let castInjection=null,castKey='';
+function clearCast(){if(castInjection){castInjection.uninject();castInjection=null;}castKey='';}
+function syncCast(s){
+ if(dead||!validator.safeParse(s).success){clearCast();return;}
+ const names=castNames(s),scope=chatIdentity(),key=JSON.stringify([scope,names]);
+ if(key===castKey)return;
+ clearCast();if(!names.length)return;
+ // Scan-only injection: ordinary green-light matching, no message/history edits.
+ castInjection=injectPrompts([{id:'IF24-cast-keywords',position:'none',depth:0,role:'system',content:names.join('、'),should_scan:true,filter:()=>!dead&&chatIdentity()===scope}],{once:false});
+ castKey=key;
+}
+function syncWindow(snapshot,force=false){
+ const scope=chatIdentity();
+ const guard=()=>!dead&&chatIdentity()===scope;
+ const job=queue.catch(()=>{}).then(async()=>{
+  if(!guard())return null;
+  const s=snapshot??state();if(!validator.safeParse(s).success){clearCast();return null;}
+  const key=windowKey(scope,getCharWorldbookNames('current')?.primary,s);
+  syncCast(s);
+  if(!force&&key===lastKey)return null;
+  const result=await writeDateWindow(s,guard);
+  if(guard())lastKey=windowKey(scope,result.name,s);
+  return result;
+ });queue=job;return job;
+}
+const controller={sync:(s)=>syncWindow(s,true)};
+win.__IF24_DATE_WINDOW__=controller;
+let warning='';
+function schedule(force=false){return syncWindow(null,force).then(r=>{if(r)warning='';return r}).catch(e=>{
+ const msg=String(e?.message||e);if(msg!==warning){warning=msg;console.warn('[IF24 日期窗口]',msg);if(!msg.includes('聊天已切换'))win.toastr?.warning?.(msg)}
+ });}
+for(const e of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED','MESSAGE_UPDATED','MESSAGE_EDITED','GENERATION_ENDED']){
+ if(tavern_events[e])eventOn(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){clearCast();invalidateEventCache();}return schedule(e==='CHAT_CHANGED')});
+}
+// Defense in depth: still gate each actual scan, including when EJS or a cache changes entry shape.
+if(tavern_events.WORLDINFO_ENTRIES_LOADED)eventOn(tavern_events.WORLDINFO_ENTRIES_LOADED,lores=>{
+ const name=getCharWorldbookNames('current')?.primary;if(!name)return;
+ const s=state();
+ const groups=Object.values(lores??{}).filter(Array.isArray);
+ const rows=groups.flat().filter(x=>x.world===name);
+ if(!windowOwned(rows))return;
+ const pick=s?windowPick(rows,s):x=>/^\[(\d{6}|篇章[A-Z]{3})\]/.test(windowLabel(x))?false:null;
+ for(const x of rows){const on=pick(x);if(on===null)continue;
+  x.constant=true;x.disable=!on;
+  const date=/^\[(\d{6})\]/.exec(windowLabel(x))?.[1];
+  if(on&&date&&s)x.order=170+Math.max(-2,Math.min(2,(Date.parse(referenceDate(date))-Date.parse(s.时空.日期))/86400000));
+ }
+});
+if(tavern_events.GENERATION_STARTED)eventOn(tavern_events.GENERATION_STARTED,()=>schedule());
+// Documented pre-generation hook, before the world-info keyword scan.
+if(tavern_events.GENERATION_AFTER_COMMANDS)eventOn(tavern_events.GENERATION_AFTER_COMMANDS,()=>syncCast(state()));
+win.addEventListener('mojin-opening-ready',scheduleReady);
+function scheduleReady(){return schedule()}
+window.addEventListener('pagehide',()=>{dead=true;clearCast();win.removeEventListener('mojin-opening-ready',scheduleReady);if(win.__IF24_DATE_WINDOW__===controller)delete win.__IF24_DATE_WINDOW__;if(win.__IF24_EVENT_STATE__===eventStateController)delete win.__IF24_EVENT_STATE__},{once:true});
+schedule();
+waitGlobalInitialized('Mvu').then(()=>{
+ if(Mvu.events.VARIABLE_INITIALIZED)eventOn(Mvu.events.VARIABLE_INITIALIZED,()=>schedule());
+ eventOn(Mvu.events.VARIABLE_UPDATE_ENDED,(v,old)=>{
+  if(v?.stat_data?.篇章管理){
+   const report=applyTurnOperations(v.stat_data,{knownEvents,chapterMeta:ARC_META});
+   if(report.rejected.length)console.warn('[IF24 本轮操作]',report.rejected);
+  }
+  advance(v,old);
+  if(v?.stat_data)updateHistoryLine(v.stat_data);
+  if(v?.stat_data){return syncWindow(v.stat_data).catch(e=>console.warn('[IF24 日期窗口]',e))}
+ });
+ schedule();
+});
