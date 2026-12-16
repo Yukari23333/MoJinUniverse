@@ -25,7 +25,7 @@ python tools/publish_v2.py 0.26.1 --channel testing --push
 # stable 渠道使用 --channel stable，须新建更高的不可变版本
 ```
 
-构建工具校验篇章数据库、语法、模块顺序及确定性产物；发布工具生成提交固定清单、执行回归校验后才推送。原协议 1 的发布工具不再用于新版本。GitHub Actions 校验已配置。
+构建工具校验篇章数据库、语法、模块顺序及确定性产物；发布工具生成提交固定清单、执行回归校验后才推送。原协议 1 的发布工具不再用于新版本。GitHub Actions 校验已配置。可选的离线模拟浏览器回归：安装 Playwright 与 Chromium 后运行 `python tests/test-browser-v2.py`（可用 `CHROMIUM_PATH` 指定浏览器）。
 
 本地已有兼容的完整内嵌卡时，可生成配套的 V2 卡：
 
