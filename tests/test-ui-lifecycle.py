@@ -1,0 +1,51 @@
+"""Offline test of actual generated UI and plot scripts, with a mocked host (not SillyTavern)."""
+import argparse, base64, json, os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+p=argparse.ArgumentParser();p.add_argument('card',type=Path);p.add_argument('--version',default='0.26.1');a=p.parse_args()
+c=json.loads(a.card.read_text())['data']; entries=c['character_book']['entries']; stat=json.loads(next(e['content'] for e in entries if e['comment']=='[InitVar]初始变量')); stat['主角']['姓名']='测试角色'
+rows=[{**e,'strategy':{'type':'constant' if e.get('constant') else 'selective'}} for e in entries]
+urls={n:'data:text/javascript;base64,'+base64.b64encode((ROOT/'dist'/a.version/(n+'.js')).read_bytes()).decode() for n in ['plot-window','opening','status-bar']}
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+ page=browser.new_page(viewport={'width':390,'height':844});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.goto('about:blank');page.set_content('<div id="chat"><div class="mes" mesid="0"><div class="mes_text">&lt;IF建档&gt;</div></div></div><div id="send_form"></div>')
+ page.evaluate('''({stat,rows,book,urls,cardVersion})=>{const ls=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>ls.get(k)||null,setItem:(k,v)=>ls.set(k,v),removeItem:k=>ls.delete(k)}});window.urls=urls;window.stat=stat;window.rows=rows;window.record=null;window.listeners=new Map();window.injections=0;window.bookReads=0;window.context={characterId:0,chatId:'a',chat:[{mes:'<IF建档>'}],characters:[{data:{character_version:cardVersion}}],name1:'测试角色',getCurrentChatId(){return this.chatId}};window.SillyTavern={getContext:()=>context};window.book=book;window.emit=async(type,...args)=>{await Promise.all([...(listeners.get(type)||[])].map(fn=>fn(...args)))};window.listenerCount=()=>[...listeners.values()].reduce((n,s)=>n+s.size,0);window.toastr={warning:()=>{},error:()=>{}};window.addFrame=()=>{const f=document.createElement('iframe');document.body.append(f);return f};}''',{'stat':stat,'rows':rows,'book':c['character_book']['name'],'urls':urls,'cardVersion':c['character_version']})
+ def add():
+  page.evaluate('addFrame()');f=page.frames[-1]
+  f.evaluate('''()=>{const W=parent;window.eventOn=(type,fn)=>{if(!W.listeners.has(type))W.listeners.set(type,new Set());W.listeners.get(type).add(fn);return {stop:()=>W.listeners.get(type).delete(fn)}};window.tavern_events=new Proxy({},{get:(_,k)=>k});window.Mvu={events:{VARIABLE_INITIALIZED:'MVU_INIT',VARIABLE_UPDATE_ENDED:'MVU_END'},getMvuData:()=>({stat_data:W.stat})};window.waitGlobalInitialized=()=>new Promise(r=>window.resolveMvu=r);window.getLastMessageId=()=>W.context.chat.length-1;window.getVariables=opts=>opts.type==='chat'?{MoJin建档:W.record}:{stat_data:W.stat};window.getCharWorldbookNames=()=>({primary:W.book});window.getWorldbook=async()=>{W.bookReads++;return structuredClone(W.rows)};window.updateWorldbookWith=async(_,fn)=>W.rows=fn(structuredClone(W.rows));window.injectPrompts=()=>{W.injections++;let gone=false;return {uninject(){if(!gone){gone=true;W.injections--}}}};}''')
+  # Each waitGlobalInitialized call needs its own resolver (plot + status).
+  f.evaluate('''()=>{window.waiters=[];window.waitGlobalInitialized=()=>new Promise(r=>waiters.push(r));}''')
+  f.evaluate('''async()=>{for(const n of ['plot-window','opening','status-bar'])await import(parent.urls[n]);}''');return f
+ f=add();page.wait_for_selector('#sw-origin-cover');page.wait_for_timeout(120)
+ assert page.evaluate('listenerCount()')>0
+ page.locator('#sw-origin-cover').locator('[data-cover=start]').click();page.wait_for_selector('#sw-origin-overlay');page.wait_for_timeout(350)
+ for width,height in [(390,844),(320,568),(844,390)]:
+  page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(180)
+  box=page.locator('#sw-origin-overlay').bounding_box();assert box and box['x']>=-1 and box['y']>=-1 and box['x']+box['width']<=width+1 and box['y']+box['height']<=height+1,(width,height,box)
+  assert page.locator('#sw-origin-overlay').locator('[data-act=close]').is_visible()
+ print('PASS actual opening modal bounds: 390x844, 320x568, 844x390')
+ page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(100)
+ # Replace an active instance before the old MVU wait resolves.
+ g=add();page.wait_for_selector('#sw-origin-cover');page.wait_for_timeout(130)
+ assert page.locator('#sw-origin-overlay').count()==0
+ count=page.evaluate('listenerCount()');f.evaluate('waiters.forEach(r=>r())');page.wait_for_timeout(120);assert page.evaluate('listenerCount()')==count
+ f.evaluate("window.dispatchEvent(new Event('pagehide'))");assert page.evaluate('!!__MOJIN_PLOT_OWNER__ && !!__MOJIN_STATUS_OWNER__ && !!__MOJIN_ORIGIN__')
+ print('PASS old instance cleanup and late MVU completion isolation')
+ g.evaluate('waiters.forEach(r=>r())');page.wait_for_timeout(180)
+ page.evaluate("record={ready:true,side:'science',avatar:''};context.chat.push({mes:'测试'});emit('MESSAGE_UPDATED')")
+ page.wait_for_selector('#mojin-status-bar');page.locator('#mojin-status-bar').locator('[data-tab=toggle]').click();page.wait_for_timeout(280)
+ page.locator('#mojin-status-bar').locator('[data-tab="设置"]').click();page.wait_for_timeout(280)
+ assert page.locator('#mojin-status-bar').locator('.panel').is_visible()
+ for width,height in [(320,568),(844,390)]:
+  page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(150);box=page.locator('#mojin-status-bar').bounding_box();assert box and box['width']<=width+1
+ # Generation must still synchronize, burst of ordinary events gets coalesced.
+ page.wait_for_timeout(150);before=page.evaluate('bookReads');page.evaluate("stat.时空.日期='2019-07-12';Promise.all(Array.from({length:20},()=>emit('MESSAGE_UPDATED')))");page.wait_for_timeout(300);assert page.evaluate('bookReads')-before<=3
+ print('PASS actual status settings at mobile/landscape sizes; burst sync coalesced')
+ g.evaluate("window.dispatchEvent(new Event('pagehide'))");page.wait_for_timeout(150)
+ assert page.evaluate('listenerCount()===0 && injections===0 && !window.__MOJIN_PLOT_OWNER__ && !window.__MOJIN_STATUS_OWNER__ && !window.__MOJIN_ORIGIN__')
+ assert page.locator('#mojin-status-bar').count()==0 and page.locator('#sw-origin-cover').count()==0
+ assert not errors,errors
+ print('PASS pagehide cleans listeners, injected prompts and mounted UI; no uncaught browser errors')
+ browser.close()

@@ -161,6 +161,7 @@ async function writeDateWindow(s,guard=()=>true){
 }
 
 const win=(()=>{try{return window.parent.document?window.parent:window}catch(_){return window}})();
+win.__MOJIN_PLOT_OWNER__?.destroy?.();
 const chatIdentity=()=>{const c=win.SillyTavern?.getContext?.()??{};return JSON.stringify([c.characterId??'',c.getCurrentChatId?.()??c.chatId??''])};
 function state(){
  let last;try{last=getLastMessageId()}catch(_){return null}
@@ -173,7 +174,9 @@ function state(){
  }
  return null;
 }
-let queue=Promise.resolve(),lastKey='',dead=false;
+let queue=Promise.resolve(),lastKey='',dead=false,syncTimer=null;
+const stops=[];
+function listen(type,fn){if(dead||!type)return;const guarded=(...args)=>{if(!dead)return fn(...args)};const r=eventOn(type,guarded);stops.push(()=>{if(typeof r==='function')r();else if(r?.stop)r.stop();else if(typeof eventRemoveListener==='function')eventRemoveListener(type,guarded)});}
 // Shared, read-only runtime facade. Never serialize derived event flags.
 const CHRONOLOGY=/*@DATA:CHRONOLOGY@*/;
 /*@MODULE:chronology@*/
@@ -188,7 +191,7 @@ const eventStateController=Object.freeze({
 win.__IF24_EVENT_STATE__=eventStateController;
 win.dispatchEvent(new win.Event('if24-event-state-ready'));
 let castInjection=null,castKey='';
-function clearCast(){if(castInjection){castInjection.uninject();castInjection=null;}castKey='';}
+function clearCast(){const old=castInjection;castInjection=null;castKey='';if(old)try{old.uninject()}catch(e){console.warn('[MoJin cast cleanup]',e)}}
 function syncCast(s){
  if(dead||!validator.safeParse(s).success){clearCast();return;}
  const names=castNames(s),scope=chatIdentity(),key=JSON.stringify([scope,names]);
@@ -215,14 +218,14 @@ function syncWindow(snapshot,force=false){
 const controller={sync:(s)=>syncWindow(s,true)};
 win.__IF24_DATE_WINDOW__=controller;
 let warning='';
-function schedule(force=false){return syncWindow(null,force).then(r=>{if(r)warning='';return r}).catch(e=>{
+function schedule(force=false){if(dead)return Promise.resolve();clearTimeout(syncTimer);syncTimer=null;return syncWindow(null,force).then(r=>{if(r)warning='';return r}).catch(e=>{
  const msg=String(e?.message||e);if(msg!==warning){warning=msg;console.warn('[IF24 日期窗口]',msg);if(!msg.includes('聊天已切换'))win.toastr?.warning?.(msg)}
  });}
 for(const e of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED','MESSAGE_UPDATED','MESSAGE_EDITED','GENERATION_ENDED']){
- if(tavern_events[e])eventOn(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){clearCast();invalidateEventCache();}return schedule(e==='CHAT_CHANGED')});
+ if(tavern_events[e])listen(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){clearCast();invalidateEventCache();return schedule(true)}if(syncTimer===null)syncTimer=setTimeout(()=>{syncTimer=null;void schedule()},50)});
 }
 // Defense in depth: still gate each actual scan, including when EJS or a cache changes entry shape.
-if(tavern_events.WORLDINFO_ENTRIES_LOADED)eventOn(tavern_events.WORLDINFO_ENTRIES_LOADED,lores=>{
+if(tavern_events.WORLDINFO_ENTRIES_LOADED)listen(tavern_events.WORLDINFO_ENTRIES_LOADED,lores=>{
  const name=getCharWorldbookNames('current')?.primary;if(!name)return;
  const s=state();
  const groups=Object.values(lores??{}).filter(Array.isArray);
@@ -235,16 +238,18 @@ if(tavern_events.WORLDINFO_ENTRIES_LOADED)eventOn(tavern_events.WORLDINFO_ENTRIE
   if(on&&date&&s)x.order=170+Math.max(-2,Math.min(2,(Date.parse(referenceDate(date))-Date.parse(s.时空.日期))/86400000));
  }
 });
-if(tavern_events.GENERATION_STARTED)eventOn(tavern_events.GENERATION_STARTED,()=>schedule());
+if(tavern_events.GENERATION_STARTED)listen(tavern_events.GENERATION_STARTED,()=>schedule());
 // Documented pre-generation hook, before the world-info keyword scan.
-if(tavern_events.GENERATION_AFTER_COMMANDS)eventOn(tavern_events.GENERATION_AFTER_COMMANDS,()=>syncCast(state()));
+if(tavern_events.GENERATION_AFTER_COMMANDS)listen(tavern_events.GENERATION_AFTER_COMMANDS,()=>syncCast(state()));
 win.addEventListener('mojin-opening-ready',scheduleReady);
 function scheduleReady(){return schedule()}
-window.addEventListener('pagehide',()=>{dead=true;clearCast();win.removeEventListener('mojin-opening-ready',scheduleReady);if(win.__IF24_DATE_WINDOW__===controller)delete win.__IF24_DATE_WINDOW__;if(win.__IF24_EVENT_STATE__===eventStateController)delete win.__IF24_EVENT_STATE__},{once:true});
+function destroy(){if(dead)return;dead=true;clearTimeout(syncTimer);syncTimer=null;for(const stop of stops.splice(0))try{stop()}catch(_){}clearCast();win.removeEventListener('mojin-opening-ready',scheduleReady);window.removeEventListener('pagehide',destroy);if(win.__IF24_DATE_WINDOW__===controller)delete win.__IF24_DATE_WINDOW__;if(win.__IF24_EVENT_STATE__===eventStateController)delete win.__IF24_EVENT_STATE__;if(win.__MOJIN_PLOT_OWNER__?.destroy===destroy)delete win.__MOJIN_PLOT_OWNER__;}
+win.__MOJIN_PLOT_OWNER__={destroy};window.addEventListener('pagehide',destroy,{once:true});
 schedule();
 waitGlobalInitialized('Mvu').then(()=>{
- if(Mvu.events.VARIABLE_INITIALIZED)eventOn(Mvu.events.VARIABLE_INITIALIZED,()=>schedule());
- eventOn(Mvu.events.VARIABLE_UPDATE_ENDED,(v,old)=>{
+ if(dead)return;
+ if(Mvu.events.VARIABLE_INITIALIZED)listen(Mvu.events.VARIABLE_INITIALIZED,()=>schedule());
+ listen(Mvu.events.VARIABLE_UPDATE_ENDED,(v,old)=>{
   if(v?.stat_data?.篇章管理){
    const report=applyTurnOperations(v.stat_data,{knownEvents,chapterMeta:ARC_META});
    if(report.rejected.length)console.warn('[IF24 本轮操作]',report.rejected);
@@ -254,4 +259,4 @@ waitGlobalInitialized('Mvu').then(()=>{
   if(v?.stat_data){return syncWindow(v.stat_data).catch(e=>console.warn('[IF24 日期窗口]',e))}
  });
  schedule();
-});
+}).catch(e=>{if(!dead)console.warn('[MoJin MVU initialization]',e)});

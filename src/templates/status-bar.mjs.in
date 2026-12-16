@@ -1,6 +1,7 @@
 (()=>{
 const W=window.parent,D=W.document,ctx=()=>W.SillyTavern?.getContext?.()||{},host=D.createElement('div'),sh=host.attachShadow({mode:'open'});
-host.style.cssText='width:100%;min-width:0;flex:none';
+W.__MOJIN_STATUS_OWNER__?.destroy?.();
+host.id='mojin-status-bar';host.style.cssText='width:100%;min-width:0;flex:none';
 const BUNDLE_VERSION=/*@DATA:RELEASE_VERSION@*/;
 const themes=['academy','tokiwadai','arcana','dark'],names=['学园都市','常盘台','魔法秘仪','暗部档案'];
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -279,8 +280,8 @@ function paint(s,v){
 let snapshot=null;
 function render(local=false){
  if(dead||!W.__IF24_EVENT_STATE__)return;
- const c=ctx(),form=D.querySelector('#send_form'),id=c.getCurrentChatId?.()||c.chatId;
- if(!form||!id||c.groupId||!String(c.chat?.[0]?.mes).includes('<IF建档>')){snapshot=null;prev='';lastScreen=null;host.remove();return}
+ const c=ctx(),form=D.querySelector('#send_form'),chatId=c.getCurrentChatId?.()||c.chatId,id=JSON.stringify([c.characterId??'',chatId??'']);
+ if(!form||!chatId||c.groupId||!String(c.chat?.[0]?.mes).includes('<IF建档>')){snapshot=null;prev='';lastScreen=null;host.remove();return}
  if(key!==id){snapshot=null;lastScreen=null;key=id;avatarTarget='@player';notice='';query='';view='main';prev='';fold.clear();page='';scroll=0}
  let s,v;
  if(local&&snapshot?.id===id){({s,v}=snapshot)}else{
@@ -332,10 +333,13 @@ sh.addEventListener('input',e=>{
  query=e.target.value;const pos=e.target.selectionStart;prev='';scroll=0;render(true);const input=sh.querySelector('input[type=search]');input?.focus({preventScroll:true});input?.setSelectionRange(pos,pos)
 });
 sh.addEventListener('compositionend',e=>e.target.dispatchEvent(new W.Event('input',{bubbles:true})));
-let timer;function schedule(){clearTimeout(timer);timer=setTimeout(render,80)}
-for(const k of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','MESSAGE_UPDATED','GENERATION_ENDED','CHARACTER_MESSAGE_RENDERED','MESSAGE_SENT'])if(tavern_events[k])eventOn(tavern_events[k],schedule);
-waitGlobalInitialized('Mvu').then(()=>{if(!dead)eventOn(Mvu.events.VARIABLE_UPDATE_ENDED,schedule);schedule()});
+let timer=null;const stops=[];
+function schedule(){if(dead||timer!==null)return;timer=setTimeout(()=>{timer=null;render()},80)}
+function listen(type){if(!type||dead)return;const r=eventOn(type,schedule);stops.push(()=>{if(typeof r==='function')r();else if(r?.stop)r.stop();else if(typeof eventRemoveListener==='function')eventRemoveListener(type,schedule)})}
+for(const k of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','MESSAGE_UPDATED','GENERATION_ENDED','CHARACTER_MESSAGE_RENDERED','MESSAGE_SENT'])listen(tavern_events[k]);
+waitGlobalInitialized('Mvu').then(()=>{if(dead)return;listen(Mvu.events.VARIABLE_UPDATE_ENDED);schedule()}).catch(e=>{if(!dead)console.warn('[MoJin status initialization]',e)});
 function releaseChange(){if(!dead&&page==='设置')refresh()}
 W.addEventListener('mojin-version-ui-change',releaseChange);
-W.addEventListener('mojin-opening-ready',schedule);W.addEventListener('if24-event-state-ready',schedule);window.addEventListener('pagehide',()=>{dead=true;clearTimeout(timer);host.remove();W.removeEventListener('mojin-version-ui-change',releaseChange);W.removeEventListener('mojin-opening-ready',schedule);W.removeEventListener('if24-event-state-ready',schedule)},{once:true});schedule()
+W.addEventListener('mojin-opening-ready',schedule);W.addEventListener('if24-event-state-ready',schedule);function destroy(){if(dead)return;dead=true;clearTimeout(timer);timer=null;for(const stop of stops.splice(0))try{stop()}catch(_){}for(const a of sh.getAnimations?.()??[])a.cancel();host.remove();W.removeEventListener('mojin-version-ui-change',releaseChange);W.removeEventListener('mojin-opening-ready',schedule);W.removeEventListener('if24-event-state-ready',schedule);window.removeEventListener('pagehide',destroy);if(W.__MOJIN_STATUS_OWNER__?.destroy===destroy)delete W.__MOJIN_STATUS_OWNER__;}
+W.__MOJIN_STATUS_OWNER__={destroy};window.addEventListener('pagehide',destroy,{once:true});schedule()
 })();

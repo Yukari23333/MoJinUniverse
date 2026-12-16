@@ -20,4 +20,5 @@ if __name__=='__main__':
         for n,f in m['files'].items():assert (Path(d)/(n+'.js')).read_bytes()==(ROOT/f['path']).read_bytes(),f'rebuild mismatch: {n}'
     subprocess.run(['node',str(ROOT/'tests/test-loader-v2.mjs')],check=True,cwd=ROOT)
     subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/target['files']['plot-window']['path'])],check=True,cwd=ROOT)
+    if m['version']!=target['version']:subprocess.run(['node',str(ROOT/'tests/test-runtime.mjs'),str(ROOT/m['files']['plot-window']['path'])],check=True,cwd=ROOT)
     print('Verified:',target['version'],target['ref'],'current source:',m['version'])

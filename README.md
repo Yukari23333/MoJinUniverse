@@ -33,6 +33,16 @@ python tools/publish_v2.py 0.26.1 --channel testing --push
 python tools/pack_v2.py old-inline.json new-inline.json new-remote.json
 ```
 
+## 0.26.1 测试渠道
+
+三模块生命周期清理、剧情窗口事件合并、创建页视觉视口适配和异步导入保护。稳定渠道暂保持 0.26.0。新增真实生成脚本的模拟宿主浏览器测试（需本地完整卡）：
+
+```sh
+python tests/test-ui-lifecycle.py /path/to/inline-card.json
+```
+
+该测试验证 390×844、320×568、844×390，旧实例卸载、延迟 MVU 初始化、事件合并及状态栏设置。不是实际酒馆联调。
+
 ## 验证边界
 
 本阶段已进行独立逻辑、真实发布脚本哈希和模拟 iframe 生命周期测试；实际 SillyTavern / TavernHelper / MVU / EJS 联调、真实 CDN 与手机界面全面排查尚待实机确认。所有世界书及存档字段保持不变。旧头像静态资源依然引用科学崇拜仓库的固定资源版本。
