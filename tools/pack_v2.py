@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Produce v2 inline fallback and remote card from a known compatible inline card."""
+import argparse,hashlib,json,re,copy
+from pathlib import Path
+from build_runtime import ROOT,MODULES,REPO
+def pack(source,manifest):
+    data=source['data'];assert manifest['repository']==REPO and manifest['protocol']==2
+    assert manifest['cardVersion']==data['character_version'] and manifest['worldbook']==data['character_book']['name']==data['extensions']['world']
+    assert re.fullmatch(r'[a-f0-9]{40}',manifest['ref'])
+    modules=manifest['modules'];assert modules[:len(MODULES)]==MODULES
+    scripts=data['extensions']['tavern_helper']['scripts'];assert len(scripts)==len(modules),'new modules need inline script metadata'
+    for s,n in zip(scripts,modules,strict=True):
+        f=manifest['files'][n];b=(ROOT/f['path']).read_bytes();assert hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['bytes'];s['content']=b.decode('utf-8')
+    data['creator_notes']+=' 六期：远程加载器协议2，发行版本 '+manifest['version']+'；缓存优先、并行清单查询、稳定/测试渠道。角色卡兼容标识及世界书未变。'
+    remote=copy.deepcopy(source);d=remote['data'];s=scripts[0].copy();bootstrap=re.sub(r'(?m)^export ', '',(ROOT/'loaders/bootstrap-v2.mjs').read_text(encoding='utf-8'))
+    s.update(name='魔禁宇宙 · 远程加载 V2',info='整包校验、缓存优先、双渠道及诊断',content=bootstrap+'\nvoid bootstrap('+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+');\n')
+    d['extensions']['tavern_helper']['scripts']=[s];d['creator_notes']+=' 首次启用 V2 需导入本卡，远程脚本不可用时可使用内嵌版。'
+    return source,remote
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('inline_source',type=Path);p.add_argument('inline_output',type=Path);p.add_argument('remote_output',type=Path);p.add_argument('--manifest',type=Path,default=ROOT/'release-v2.json');a=p.parse_args()
+    i,r=pack(json.loads(a.inline_source.read_text(encoding='utf-8')),json.loads(a.manifest.read_text(encoding='utf-8')))
+    for f,c in [(a.inline_output,i),(a.remote_output,r)]:f.write_text(json.dumps(c,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

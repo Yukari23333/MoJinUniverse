@@ -3,6 +3,8 @@
 import hashlib,json,subprocess,tempfile
 from pathlib import Path
 from build_runtime import ROOT,build,MODULES
+if (ROOT/'release-v2.json').exists():
+    raise SystemExit(subprocess.call(['python',str(ROOT/'tools/check_v2.py')],cwd=ROOT))
 m=json.loads((ROOT/'release.json').read_text(encoding='utf-8'))
 with tempfile.TemporaryDirectory() as d:
     result=build(m['version'],output=d)

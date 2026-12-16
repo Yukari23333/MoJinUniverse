@@ -42,6 +42,8 @@ sh.addEventListener('click',e=>{
  const b=e.composedPath().find(n=>n?.dataset?.themeChoice!==undefined||n?.dataset?.action);if(!b)return;e.stopPropagation();if(b.dataset.themeChoice!==undefined){if(choice!==b.dataset.themeChoice)choose(b.dataset.themeChoice);return}const k=b.dataset.action;
  if(k==='check-version')return W.__MOJIN_RELEASE_UI__?.check?.();
  if(k==='install-version')return W.__MOJIN_RELEASE_UI__?.install?.();
+ if(k==='toggle-channel')return W.__MOJIN_RELEASE_UI__?.toggleChannel?.();
+ if(k==='copy-diagnostics')return W.__MOJIN_RELEASE_UI__?.copyDiagnostics?.();
  if(k==='upload')return sh.querySelector('[data-file]').click();
  if(k==='clear'){delete prefs.portraits[avatarTarget];notice='已恢复默认头像';savePrefs();refresh()}
  if(k==='reset'){prefs={...defaults,portraits:prefs.portraits};notice='外观已恢复，保留自定义头像';savePrefs();choose('auto')}

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 MODULES=['mvu-loader','schema','plot-window','opening','status-bar']
 PURE=['turn-operations','window-selection','chapter-state','chronology']
 REPO='Yukari23333/MoJinUniverse'
-def build(version,root=ROOT,output=None,check=True):
+def build(version,root=ROOT,output=None,check=True,module_names=None):
     root=Path(root)
     assert re.fullmatch(r'\d{1,5}\.\d{1,5}\.\d{1,5}',version),'invalid release version'
     db=json.loads((root/'data/chapters.json').read_text(encoding='utf-8'));meta=db['chapters'];ev=db['events'];ids=[e['id'] for e in ev];known=set(ids)
@@ -26,7 +26,7 @@ def build(version,root=ROOT,output=None,check=True):
     values={'RELEASE_VERSION':version,'CARD_VERSION':db['cardVersion'],'CHRONOLOGY':db['chronology'],'CHAPTER_IDS':list(meta),'EVENT_IDS':ids,'TIMELINE':[[e['id'],e['time'],e['prerequisites']] for e in ev],'META':meta,'PRE_EVENTS':[e['id'] for e in ev if e['phase']=='pre'],'EVENT_CAST':db['eventCast'],'OPENING_CHAPTERS':db['openingChapters'],'DAY_SYNOPSIS':db['daySynopsis'],'EVENT_ORDER':[[e['id'],e['date'],e['prerequisites'],e['time'],e['datePrecision'],e['timePrecision']] for e in ev],'ARC_NAMES':{k:v['name'] for k,v in meta.items()},'EVENT_TITLES':{e['id']:e['title'] for e in ev}}
     output=Path(output) if output else root/'dist'/version;output.mkdir(parents=True,exist_ok=True)
     files={}
-    for name in MODULES:
+    for name in (MODULES if module_names is None else module_names):
         s=(root/'src/templates'/f'{name}.mjs.in').read_text(encoding='utf-8')
         s=re.sub(r'/\*@DATA:([A-Z_]+)@\*/',lambda m:json.dumps(values[m[1]],ensure_ascii=False,separators=(',',':')),s)
         for mod in PURE:s=s.replace(f'/*@MODULE:{mod}@*/',(root/'src'/f'{mod}.js').read_text(encoding='utf-8').replace('export function','function'))

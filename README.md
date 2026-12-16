@@ -1,36 +1,38 @@
 # 魔禁宇宙 · MoJinUniverse
 
-当前发布版 **0.25.5**（角色卡协议 `0.25-phase5`，加载器协议 `1`）。仓库专用于魔禁宇宙，不与科学崇拜混用发布目录。运行时数据库包含 54 个篇章、471 个事件；完整 501 条世界书由角色卡随附，不放入公共源码库。源卡仅在本地开发包提供。
+第六阶段首批版本 **0.26.0**：远程加载器协议 2，保留原有存档、世界书和角色卡兼容标识。54 篇章、471 事件，501 条世界书仍由角色卡随附。世界书源码只在本地开发包提供，不上传公共仓库。
 
-## 目录与构建
+## 运行与更新
 
-- `data/chapters.json`：统一篇章、事件、因果、日期证据、人物索引和梗概数据。
-- `src/`：纯逻辑模块及 `templates/` 中五个脚本模板。
-- `dist/<版本>/`：不可覆盖的整包发布产物；`release.json` 是唯一稳定版本入口，固定 Git commit、路径、字节数及 SHA-256。
-- `loaders/bootstrap.mjs`：多 CDN、整包校验、完整缓存回退、版本更新 UI。
-- `tools/`：构建、发布、校验、源卡编译及远程卡打包；`tests/`：独立逻辑测试。
+- `release.json`：旧版 0.25.5 协议 1 保底入口，保持不变。
+- `release-v2.json` / `release-testing.json`：V2 稳定 / 测试渠道清单，两者初始均为 0.26.0。固定 Git 提交和每个脚本的 SHA-256 / 字节数。
+- `loaders/bootstrap-v2.mjs`：有效缓存优先、主窗口共享版本解析与下载 Promise、三镜像并行查询、响应头/正文停滞/总时限分离、整包校验与下一次刷新更新。主窗口服务只管理下载；实际模块仍在角色脚本 iframe 内启动。切换渠道需确认刷新。
+- `data/runtime.json`：独立记录加载器、存档、世界书和扩展协议版本及模块顺序。现有五个基础模块按固定依赖顺序启动，后续可登记附加模块。
+- `data/chapters.json` / `src/templates/`：统一篇章数据和脚本模板。`dist/<版本>/` 为不可覆盖的构建产物。
 
-Python 3.10+、Node.js 22+。在仓库根目录运行：
+首次切换协议 2 必须导入 V2 远程卡；旧协议 1 卡不会被强制跨协议更新。新卡首次加载仍需网络，失败可使用同版本完整内嵌备用卡。加载完成后可在首页或状态栏设置检查更新、切换渠道、复制诊断。诊断只含加载和协议状态，不含聊天正文、人物存档或密钥。
 
-```sh
-python tools/check_release.py
-# 构建新版本至独立目录
-python tools/build_runtime.py 0.25.6
-# 提交源码修改，确保工作树干净后发布；不手动覆盖旧版本目录
-python tools/publish.py 0.25.6 --push
-```
+## 构建和发布
 
-发布脚本先构建和验证新版本，提交产物，再生成指向该提交的 release.json、完整检查并提交；只有显式 --push 才推送。上面的独立构建示例会创建版本目录，正式发布前应在临时目录构建（--output）或清理未发布目录。
-
-完整开发包另附 `worldbook/base-card.json`，不提交该底稿到公共仓库。编译/打包示例：
+Python 3.10+、Node.js 22+。在仓库根目录执行：
 
 ```sh
-python tools/build_card.py worldbook/base-card.json 0.25.5 local-output/inline.json
-python tools/pack_card.py local-output/inline.json local-output/remote.json
+python tools/check_v2.py
+# 临时构建，不创建正式发布目录
+python tools/build_v2.py 0.26.1 --output /tmp/mojin-build
+# 先提交源码修改，工作树干净后，准备测试版并显式推送
+python tools/publish_v2.py 0.26.1 --channel testing --push
+# stable 渠道使用 --channel stable，须新建更高的不可变版本
 ```
 
-## 运行方式
+构建工具校验篇章数据库、语法、模块顺序及确定性产物；发布工具生成提交固定清单、执行回归校验后才推送。原协议 1 的发布工具不再用于新版本。GitHub Actions 校验已配置。
 
-远程角色卡保留世界书与单一引导脚本。引导脚本查询最新清单，筛选同协议版本，校验全部五个脚本后顺序启动；同一运行实例不混用版本。失败时退回已经验证的整包缓存或卡内固定的初始发布版本。首次启动需要网络，无法加载时可使用完整内嵌备用卡；内嵌卡仍需已有酒馆助手、MVU 与其固定外部依赖。版本更新在刷新后生效；世界书/Schema 协议变更需同步更新卡。旧卡头像仍引用科学崇拜仓库的固定版本静态资源，不会改动该仓库。
+本地已有兼容的完整内嵌卡时，可生成配套的 V2 卡：
 
-所有发布产物已通过独立源码重建和校验；完整酒馆、MVU、EJS 联动仍需实机测试。
+```sh
+python tools/pack_v2.py old-inline.json new-inline.json new-remote.json
+```
+
+## 验证边界
+
+本阶段已进行独立逻辑、真实发布脚本哈希和模拟 iframe 生命周期测试；实际 SillyTavern / TavernHelper / MVU / EJS 联调、真实 CDN 与手机界面全面排查尚待实机确认。所有世界书及存档字段保持不变。旧头像静态资源依然引用科学崇拜仓库的固定资源版本。

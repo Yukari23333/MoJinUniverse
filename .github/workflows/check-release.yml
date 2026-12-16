@@ -3,7 +3,14 @@ on:
   push:
     paths:
       - 'release.json'
+      - 'release-v2.json'
+      - 'release-testing.json'
       - 'dist/**'
+      - 'src/**'
+      - 'loaders/**'
+      - 'data/**'
+      - 'tools/**'
+      - 'tests/**'
       - '.github/workflows/check-release.yml'
   workflow_dispatch:
 permissions:
@@ -19,4 +26,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python tools/check_release.py
+      - run: python tools/check_v2.py

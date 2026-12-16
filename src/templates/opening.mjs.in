@@ -468,13 +468,13 @@ function refreshCoverVersion(auto=false){
   if(dead)return;
   const slot=cover?.shadowRoot?.querySelector('.cover-version');if(!slot)return;
   const ui=coverVersionAPI();
-  const html=ui?.markup?ui.markup().replace(/data-command="(check-version|install-version)"/g,'data-cover="$1"'):'<div class="version-values"><div><small>当前版本</small><strong>'+esc(BUNDLE_VERSION)+'</strong></div><div><small>运行方式</small><strong>内嵌脚本</strong></div></div>';
+  const html=ui?.markup?ui.markup().replace(/data-command="(check-version|install-version|toggle-channel|copy-diagnostics)"/g,'data-cover="$1"'):'<div class="version-values"><div><small>当前版本</small><strong>'+esc(BUNDLE_VERSION)+'</strong></div><div><small>运行方式</small><strong>内嵌脚本</strong></div></div>';
   if(slot.__swVersionHTML!==html){slot.__swVersionHTML=html;slot.innerHTML=html}
   if(auto)ui?.autoCheck?.();
 }
 function onCoverVersionChange(){refreshCoverVersion(true)}
 function activateCoverButton(b,sh){
-  if(b.dataset.cover==='check-version'||b.dataset.cover==='install-version'){const ui=coverVersionAPI();if(b.dataset.cover==='check-version')ui?.check?.();else ui?.install?.();return}
+  if(['check-version','install-version','toggle-channel','copy-diagnostics'].includes(b.dataset.cover)){const ui=coverVersionAPI();const fn={'check-version':'check','install-version':'install','toggle-channel':'toggleChannel','copy-diagnostics':'copyDiagnostics'}[b.dataset.cover];ui?.[fn]?.();return}
   const feedback=sh.querySelector('.cover-feedback'),wasOpen=!!overlay;
   const report=msg=>{if(feedback){feedback.textContent=msg;feedback.hidden=false;}try{W.toastr?.warning?.(msg,'Science Worship')}catch(_){}};
   try{

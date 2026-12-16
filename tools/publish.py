@@ -6,6 +6,7 @@ from build_runtime import ROOT,build,REPO
 
 def git(*args):return subprocess.check_output(['git','-C',str(ROOT),*args],text=True,encoding='utf-8').strip()
 if __name__=='__main__':
+    if (ROOT/'release-v2.json').exists():raise SystemExit('Protocol 2 active: use tools/publish_v2.py')
     p=argparse.ArgumentParser();p.add_argument('version');p.add_argument('--push',action='store_true');a=p.parse_args()
     version=a.version;old=json.loads((ROOT/'release.json').read_text(encoding='utf-8'))
     if tuple(map(int,version.split('.')))<=tuple(map(int,old['version'].split('.'))):raise SystemExit('Use a newer release number; existing releases are immutable.')
