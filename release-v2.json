@@ -1,59 +1,64 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.31.6",
-  "cardVersion": "0.25-phase5",
-  "worldbook": "学园都市 MJU · 原点档案 0.25 世界书（架构重构四期）",
+  "version": "0.32.1",
+  "cardVersion": "0.32.1",
+  "worldbook": "魔禁宇宙",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.31.6/mvu-loader.js",
-      "sha256": "52320fe8e12b2bd0bba842e40fe7ad0e350da33a95eb7e55b5d6c1afdf7ff56b",
-      "bytes": 131
+      "path": "dist/0.32.1/mvu-loader.js",
+      "bytes": 4759,
+      "sha256": "309b530c0f1294d4c8e3419d29d033a6fccc10c9ead2373dc0d47eaa518f6dd6"
     },
     "schema": {
-      "path": "dist/0.31.6/schema.js",
-      "sha256": "c7267c469870f7803d56b29e6db9cd8b3ee399644a80fab3b37251ca7d570ac0",
-      "bytes": 11012
+      "path": "dist/0.32.1/schema.js",
+      "bytes": 16290,
+      "sha256": "55070a7516c3f7b8ed278d398bc1fb017aa0911d9729e9a2cd679a0d3561b309"
     },
     "plot-window": {
-      "path": "dist/0.31.6/plot-window.js",
-      "sha256": "fc540b01a92dc805fa18ae8614b91474f8ac8655a802d54e5eea2a9775cbc760",
-      "bytes": 123841
+      "path": "dist/0.32.1/plot-window.js",
+      "bytes": 144652,
+      "sha256": "09520d853fd783abbafff8184bb4feb41511dd1397566f1ef30b6cbad80682cf"
     },
     "opening": {
-      "path": "dist/0.31.6/opening.js",
-      "sha256": "869baf4a84f666f013e9c7b58fe2ce280144d363c7c5850c8c3c1c2624a1816b",
-      "bytes": 592478
+      "path": "dist/0.32.1/opening.js",
+      "bytes": 601942,
+      "sha256": "f540fc573a2f07d38e0b164d867b18ddcd0a56895e52063c7dcf62524fb0131f"
     },
     "status-bar": {
-      "path": "dist/0.31.6/status-bar.js",
-      "sha256": "ebd2cf9fbdd139fb163203dcad5f910fb21bd06719c953dcbf8c846a362a28e1",
-      "bytes": 124718
+      "path": "dist/0.32.1/status-bar.js",
+      "bytes": 146909,
+      "sha256": "1825fc759e8328742ef0872a65d04191267723516b1332b0474ce67437ce237e"
     },
     "book-manager": {
-      "path": "dist/0.31.6/book-manager.js",
-      "sha256": "febe408c01c64e88a9ac2eb11304b8778174a67f9e060017be208a030afc033f",
-      "bytes": 31166
+      "path": "dist/0.32.1/book-manager.js",
+      "bytes": 36301,
+      "sha256": "6f05b6adc404155f52225d6d31f315527598c78c41d9ad104ca1c4f990c85d2a"
     },
     "card-manager": {
-      "path": "dist/0.31.6/card-manager.js",
-      "sha256": "41ce5e20c2808adc603cb7009d7d75dd4bc77572a4aae9c24dbd35405f1626d4",
-      "bytes": 20337
+      "path": "dist/0.32.1/card-manager.js",
+      "bytes": 23411,
+      "sha256": "ded2151e2263f8b3525e25dcfecb30d7d091e8ffa87522204477fca5b3367a5d"
     },
     "floor": {
-      "path": "dist/0.31.6/floor.js",
-      "sha256": "6aa0a2edfeeab9454761f4cda74b3e48cced97a9b2fbb9ea101662bc1bed1b70",
-      "bytes": 38021
+      "path": "dist/0.32.1/floor.js",
+      "bytes": 57630,
+      "sha256": "dc44fd5d1f2b0eae23bc65723c39c5e77fdb8e48a370bb00703d5a001453536a"
     },
     "module-hub": {
-      "path": "dist/0.31.6/module-hub.js",
-      "sha256": "cfbf65c0bf105c6c71166fdee8fc4caa607716b6b7f1d6207a0db0655a963d6a",
-      "bytes": 15053
+      "path": "dist/0.32.1/module-hub.js",
+      "bytes": 20436,
+      "sha256": "323c336ca4ea7fd183be04575669a4533831584a12b371d990a099f9d2352e34"
     },
     "save-migration": {
-      "path": "dist/0.31.6/save-migration.js",
-      "sha256": "36e60d945a698a87fd318662c49b909f0ed825fcd28589212288c74d0698d69f",
-      "bytes": 6917
+      "path": "dist/0.32.1/save-migration.js",
+      "bytes": 6917,
+      "sha256": "36e60d945a698a87fd318662c49b909f0ed825fcd28589212288c74d0698d69f"
+    },
+    "time-jump": {
+      "path": "dist/0.32.1/time-jump.js",
+      "bytes": 24237,
+      "sha256": "dc2e38ebd4e7dba2289e7a5e3e6e3ac6b143756fd7e25b74391f9e8d06024346"
     }
   },
   "protocols": {
@@ -72,7 +77,8 @@
     "card-manager",
     "floor",
     "module-hub",
-    "save-migration"
+    "save-migration",
+    "time-jump"
   ],
-  "ref": "4425aea36434ea35f8a0e1694fb4e54b32aae799"
+  "ref": "c30de1af23f753757ee30a42655d41bfeb602d07"
 }

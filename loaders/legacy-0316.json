@@ -1,0 +1,78 @@
+{
+  "repository": "Yukari23333/MoJinUniverse",
+  "protocol": 2,
+  "version": "0.31.6",
+  "cardVersion": "0.25-phase5",
+  "worldbook": "学园都市 MJU · 原点档案 0.25 世界书（架构重构四期）",
+  "files": {
+    "mvu-loader": {
+      "path": "dist/0.31.6/mvu-loader.js",
+      "sha256": "52320fe8e12b2bd0bba842e40fe7ad0e350da33a95eb7e55b5d6c1afdf7ff56b",
+      "bytes": 131
+    },
+    "schema": {
+      "path": "dist/0.31.6/schema.js",
+      "sha256": "c7267c469870f7803d56b29e6db9cd8b3ee399644a80fab3b37251ca7d570ac0",
+      "bytes": 11012
+    },
+    "plot-window": {
+      "path": "dist/0.31.6/plot-window.js",
+      "sha256": "fc540b01a92dc805fa18ae8614b91474f8ac8655a802d54e5eea2a9775cbc760",
+      "bytes": 123841
+    },
+    "opening": {
+      "path": "dist/0.31.6/opening.js",
+      "sha256": "869baf4a84f666f013e9c7b58fe2ce280144d363c7c5850c8c3c1c2624a1816b",
+      "bytes": 592478
+    },
+    "status-bar": {
+      "path": "dist/0.31.6/status-bar.js",
+      "sha256": "ebd2cf9fbdd139fb163203dcad5f910fb21bd06719c953dcbf8c846a362a28e1",
+      "bytes": 124718
+    },
+    "book-manager": {
+      "path": "dist/0.31.6/book-manager.js",
+      "sha256": "febe408c01c64e88a9ac2eb11304b8778174a67f9e060017be208a030afc033f",
+      "bytes": 31166
+    },
+    "card-manager": {
+      "path": "dist/0.31.6/card-manager.js",
+      "sha256": "41ce5e20c2808adc603cb7009d7d75dd4bc77572a4aae9c24dbd35405f1626d4",
+      "bytes": 20337
+    },
+    "floor": {
+      "path": "dist/0.31.6/floor.js",
+      "sha256": "6aa0a2edfeeab9454761f4cda74b3e48cced97a9b2fbb9ea101662bc1bed1b70",
+      "bytes": 38021
+    },
+    "module-hub": {
+      "path": "dist/0.31.6/module-hub.js",
+      "sha256": "cfbf65c0bf105c6c71166fdee8fc4caa607716b6b7f1d6207a0db0655a963d6a",
+      "bytes": 15053
+    },
+    "save-migration": {
+      "path": "dist/0.31.6/save-migration.js",
+      "sha256": "36e60d945a698a87fd318662c49b909f0ed825fcd28589212288c74d0698d69f",
+      "bytes": 6917
+    }
+  },
+  "protocols": {
+    "loader": 2,
+    "save": 1,
+    "book": 2,
+    "extension": 1
+  },
+  "modules": [
+    "mvu-loader",
+    "schema",
+    "plot-window",
+    "opening",
+    "status-bar",
+    "book-manager",
+    "card-manager",
+    "floor",
+    "module-hub",
+    "save-migration"
+  ],
+  "ref": "4425aea36434ea35f8a0e1694fb4e54b32aae799"
+}

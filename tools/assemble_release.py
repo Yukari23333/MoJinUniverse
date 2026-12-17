@@ -6,6 +6,13 @@ from build_runtime import ROOT
 from build_book import build_package,dump
 from pack_v2 import pack
 def assemble(manifest,output):
+    if manifest['cardVersion']=='0.32.1':
+        from stable_0321 import make
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            rebuilt,_,package=make(Path(temp),manifest['ref'],output)
+            assert rebuilt==manifest
+            return package
     if manifest['cardVersion']=='0.32.0-r18':
         import tempfile
         from build_r18 import build,pack as pack_r18

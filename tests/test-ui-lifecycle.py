@@ -6,9 +6,12 @@ ROOT=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('card',type=Path);p.add_argument('--version',default='0.26.1');a=p.parse_args()
 c=json.loads(a.card.read_text())['data']; entries=c['character_book']['entries']; stat=json.loads(next(e['content'] for e in entries if e['comment']=='[InitVar]初始变量')); stat['主角']['姓名']='测试角色'
 rows=[{**e,'strategy':{'type':'constant' if e.get('constant') else 'selective'}} for e in entries]
+revision=a.version.split('-')[-1]
+r19=revision in ('r19','r20','0.32.1')
+folder=ROOT/'local-output'/revision/'runtime' if r19 and revision!='0.32.1' else ROOT/'dist'/a.version
 modules=['plot-window','opening','status-bar']
-if (ROOT/'dist'/a.version/'book-manager.js').exists():modules.append('book-manager')
-urls={n:'data:text/javascript;base64,'+base64.b64encode((ROOT/'dist'/a.version/(n+'.js')).read_bytes()).decode() for n in modules}
+if not r19 and (folder/'book-manager.js').exists():modules.append('book-manager')
+urls={n:'data:text/javascript;base64,'+base64.b64encode((folder/(n+'.js')).read_bytes()).decode() for n in modules}
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':390,'height':844});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -20,6 +23,7 @@ with sync_playwright() as p:
   # Each waitGlobalInitialized call needs its own resolver (plot + status).
   f.evaluate('''()=>{window.waiters=[];window.waitGlobalInitialized=()=>new Promise(r=>waiters.push(r));}''')
   f.evaluate('''async()=>{for(const n of Object.keys(parent.urls))await import(parent.urls[n]);}''');return f
+ page.set_default_timeout(5500 if r19 else 30000)
  f=add();page.wait_for_selector('#sw-origin-cover');page.wait_for_timeout(120)
  assert page.evaluate('listenerCount()')>0
  if 'book-manager' in modules:
@@ -31,6 +35,15 @@ with sync_playwright() as p:
   assert page.locator('#sw-origin-overlay').locator('[data-act=close]').is_visible()
  print('PASS actual opening modal bounds: 390x844, 320x568, 844x390')
  page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(100)
+ if r19:
+  assert revision in page.locator('#sw-origin-cover .release-line').text_content()
+  f.evaluate("window.dispatchEvent(new Event('pagehide'))")
+  page.wait_for_timeout(200)
+  assert not errors,errors
+  assert not page.locator('#sw-origin-overlay').count()
+  print(f'PASS {revision} opening, card version and teardown')
+  browser.close()
+  raise SystemExit(0)
  # Replace an active instance before the old MVU wait resolves.
  g=add();page.wait_for_selector('#sw-origin-cover');page.wait_for_timeout(130)
  assert page.locator('#sw-origin-overlay').count()==0

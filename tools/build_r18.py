@@ -15,7 +15,7 @@ REPO='Yukari23333/MoJinUniverse'
 PROTOCOLS={'loader':2,'save':1,'book':2,'extension':1}
 def sha(b):return hashlib.sha256(b).hexdigest()
 def write_json(p,obj):
-    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 def source():
     c=json.loads(SOURCE.read_text(encoding='utf-8'));d=c['data']; assert d['character_version']==CARD_VERSION
     assert [s['name'] for s in d['extensions']['tavern_helper']['scripts']]==NAMES
@@ -58,7 +58,7 @@ def build(output,book_output):
         name=group+'.json';text=dump(entries);b=text.encode('utf-8');assert len(b)<=4_000_000
         (book_output/name).write_bytes(b);parts[name]=text;meta.append({'file':name,'count':len(entries),'bytes':len(b),'sha256':sha(b)})
     book={'format':'mojin-book-v1','repository':REPO,'version':VERSION,'book':d['character_book']['name'],'cardVersion':CARD_VERSION,'bookProtocol':2,'saveProtocol':1,'count':len(rows),'baselines':0,'contract':contract,'parts':meta}
-    (book_output/'manifest.json').write_text(dump(book)+'\n',encoding='utf-8')
+    (book_output/'manifest.json').write_text(dump(book)+'\n',encoding='utf-8',newline='\n')
     runtime={'repository':REPO,'protocol':2,'version':VERSION,'cardVersion':CARD_VERSION,'worldbook':d['character_book']['name'],'files':files,'protocols':PROTOCOLS,'modules':MODULES}
     return runtime,{'manifest':book,'parts':parts}
 def pack(manifest,book_package,output):
@@ -74,7 +74,7 @@ def pack(manifest,book_package,output):
     s.update(name='MJU · 远程加载',info='整包校验、缓存优先、双渠道及诊断',content=bootstrap+'\nvoid bootstrap('+dump(manifest)+');\n')
     r['extensions']['tavern_helper']['scripts']=[s];r['creator_notes']+='\n远程测试版：默认测试频道，首次加载需要网络；旧版不自动跨卡升级。'
     write_json(output/f'MoJinUniverse-{CARD_VERSION}-remote.json',remote)
-    (output/f'MoJinUniverse-{CARD_VERSION}-worldbook.json').write_text(dump(book_package)+'\n',encoding='utf-8')
+    (output/f'MoJinUniverse-{CARD_VERSION}-worldbook.json').write_text(dump(book_package)+'\n',encoding='utf-8',newline='\n')
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('action',choices=['build','pack']);p.add_argument('--ref');a=p.parse_args()
     runtime,package=build(ROOT/'dist'/VERSION,ROOT/'dist/book'/VERSION)

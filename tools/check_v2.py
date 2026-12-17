@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check current channel, immutable historical bundles and reproducible current sources."""
-import argparse,hashlib,json,re,subprocess,tempfile
+import sys,argparse,hashlib,json,re,subprocess,tempfile
 from pathlib import Path
 from build_runtime import ROOT
 from build_v2 import build_v2
@@ -19,8 +19,15 @@ def verify_files(m):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--channel',choices=['stable','testing'],default='stable');a=p.parse_args()
+    subprocess.run([sys.executable,str(ROOT/'tools/check_local_cards.py')],check=True,cwd=ROOT)
     stable=json.loads((ROOT/'release-v2.json').read_text(encoding='utf-8'));testing=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'));legacy=json.loads((ROOT/'release.json').read_text(encoding='utf-8'))
     for m in [stable,testing,legacy]:verify_files(m)
+    if stable['cardVersion']=='0.32.1':
+        from stable_0321 import verify
+        verify(stable)
+        # The historical template and fixtures describe 0.31.6, not 0.32.1.
+        stable=json.loads((ROOT/'loaders/legacy-0316.json').read_text(encoding='utf-8'))
+        verify_files(stable)
     # The checked-out source tracks the highest released channel, not historical builds.
     target=stable if a.channel=='stable' else testing
     # The r18 test snapshot has its own reproducible extraction pipeline; keep
@@ -36,7 +43,7 @@ if __name__=='__main__':
             for file in (tmp/'book').iterdir():
                 local=ROOT/'dist/book'/testing['version']/file.name
                 assert local.read_bytes()==file.read_bytes()
-                assert subprocess.check_output(['git','show',testing['ref']+':'+str(local.relative_to(ROOT))],cwd=ROOT)==file.read_bytes()
+                assert subprocess.check_output(['git','show',testing['ref']+':'+local.relative_to(ROOT).as_posix()],cwd=ROOT)==file.read_bytes()
             assert pointer(tmp/'book',testing['ref'])==json.loads((ROOT/'book-testing-release.json').read_text(encoding='utf-8'))
             pack_r18(testing,book,tmp/'cards')
             for file in (tmp/'cards').iterdir():
@@ -61,9 +68,9 @@ if __name__=='__main__':
         subprocess.run(['node',str(ROOT/'tests/test-module-hub.mjs'),m['files']['module-hub']['path']],check=True,cwd=ROOT)
     if 'save-migration' in m['modules']:
         subprocess.run(['node',str(ROOT/'tests/test-save-migration.mjs'),m['files']['save-migration']['path']],check=True,cwd=ROOT)
-        subprocess.run(['python',str(ROOT/'tests/test-assets.py')],check=True,cwd=ROOT)
-    subprocess.run(['python',str(ROOT/'tests/test-pack-v2.py')],check=True,cwd=ROOT)
+        subprocess.run([sys.executable,str(ROOT/'tests/test-assets.py')],check=True,cwd=ROOT)
+    subprocess.run([sys.executable,str(ROOT/'tests/test-pack-v2.py')],check=True,cwd=ROOT)
     if 'save-migration' in m['modules']:
         subprocess.run(['node',str(ROOT/'tests/test-plot-scope.mjs'),m['files']['plot-window']['path']],check=True,cwd=ROOT)
-    subprocess.run(['python',str(ROOT/'tests/test-source-worldbook.py')],check=True,cwd=ROOT)
-    print('Verified:',target['version'],target['ref'],'current source:',m['version'])
+    subprocess.run([sys.executable,str(ROOT/'tests/test-source-worldbook.py')],check=True,cwd=ROOT)
+    print('Historical template regression:',target['version'],target['ref'],'current source:',m['version'])

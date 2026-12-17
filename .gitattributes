@@ -1,0 +1,5 @@
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.in text eol=lf

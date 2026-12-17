@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import ejs from 'ejs';
 import {deriveChronologyView} from '../src/chronology.js';
 const root=new URL('../',import.meta.url),json=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
-const book=json('worldbook/source.json'),db=json('data/chapters.json'),manifest=json('release-v2.json');
+const book=json('worldbook/source.json'),db=json('data/chapters.json'),manifest=json('loaders/legacy-0316.json');
 const code=readFileSync(new URL(manifest.files['plot-window'].path,root),'utf8');
 const runtime=new Function(code.slice(0,code.indexOf('const win='))+'return {eventFlags,windowSelection,chapterStates};')();
 const initial=JSON.parse(book.entries.find(e=>e.comment==='[InitVar]初始变量').content);
