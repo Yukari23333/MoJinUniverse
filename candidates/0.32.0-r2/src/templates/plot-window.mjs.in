@@ -1,0 +1,474 @@
+// Index MJU: stateless turn operations. The caller owns validation and persistence.
+function applyTurnOperations(stat, { knownEvents, chapterMeta }) {
+  const operations = Array.isArray(stat.本轮操作) ? stat.本轮操作 : [];
+  const lines = stat.篇章管理.篇章;
+  const report = { applied: 0, rejected: [] };
+  const reject = (op, reason) => report.rejected.push({ op, reason });
+  const ensure = (k, name) => lines[k] ??= {
+    ...(Object.hasOwn(chapterMeta,k) ? {} : {名称:name, 状态:'暂停'}), 进展: '',
+    参与: '未参与', 已完成: []
+  };
+  for (const op of operations) {
+    if (['入场','离场','归档人物','恢复人物'].includes(op.类型)) {
+      const k=op.姓名;
+      const from=op.类型==='恢复人物'?stat.已归档人物:op.类型==='入场'?stat.不在场人物:op.类型==='离场'||Object.hasOwn(stat.在场人物,k)?stat.在场人物:stat.不在场人物;
+      const to=op.类型==='归档人物'?stat.已归档人物:op.类型==='入场'?stat.在场人物:stat.不在场人物;
+      if (!k || !Object.hasOwn(from, k) || Object.hasOwn(to, k)) {
+        reject(op, '人物不存在或目标已有记录'); continue;
+      }
+      Object.defineProperty(to, k, { value: from[k], writable: true, enumerable: true, configurable: true });
+      delete from[k]; report.applied++; continue;
+    }
+    if (op.类型 === '更新篇章') {
+      const k = op.篇章;
+      const canon = Object.hasOwn(chapterMeta, k);
+      if (!/^[A-Z]{3}$/.test(k) || (!canon && !Object.hasOwn(lines, k) && !op.名称?.trim())) {
+        reject(op, '原创篇章须有唯一三字母代码和名称'); continue;
+      }
+      const line = ensure(k, op.名称);
+      if (!canon && op.名称?.trim()) line.名称 = op.名称.trim();
+      if (!canon && ['进行中','暂停','已结束','已中止'].includes(op.状态)) line.状态 = op.状态;
+      if (typeof op.进展 === 'string') line.进展 = op.进展;
+      if (['直接','间接','未参与'].includes(op.参与)) line.参与 = op.参与;
+      if (canon) {
+        if (op.中止 === true) line.中止 = true;
+        if (op.中止 === false) delete line.中止;
+      } else {
+        if (op.中止 === true) line.状态 = '已中止';
+        if (op.中止 === false && line.状态 === '已中止') line.状态 = '暂停';
+      }
+      if (op.焦点 === true && !line.中止 && !['已中止','已结束'].includes(line.状态)) {stat.篇章管理.焦点篇章 = k;stat.篇章管理.焦点模式='手动';}
+      if(op.焦点===false&&stat.篇章管理.焦点篇章===k){stat.篇章管理.焦点模式='自动';stat.篇章管理.焦点篇章=null;}
+      report.applied++; continue;
+    }
+    if (!['完成','排除','恢复'].includes(op.类型) || !knownEvents.has(op.事件)) {
+      reject(op, '未知操作或事件'); continue;
+    }
+    const id = op.事件, k = id.split('-')[0];
+    if (id === 'ACF-621009-A' && op.类型 !== '完成') {
+      reject(op, '固定前史不可改写'); continue;
+    }
+    if (op.类型 === '恢复' && !Object.hasOwn(lines, k)) {
+      report.applied++; continue;
+    }
+    const line = ensure(k);
+    const done = new Set(line.已完成 ?? []), excluded = new Set(line.排除 ?? []);
+    if (op.类型 === '完成') { excluded.delete(id); done.add(id); }
+    if (op.类型 === '排除') {
+      if (done.has(id)) { reject(op, '不能排除已确认完成的事实'); continue; }
+      excluded.add(id);
+    }
+    if (op.类型 === '恢复') excluded.delete(id);
+    line.已完成 = [...done];
+    if (excluded.size) line.排除 = [...excluded]; else delete line.排除;
+    report.applied++;
+  }
+  stat.本轮操作 = [];
+  return report;
+}
+
+// Pure reference-window selection. Persisted MVU data is never mutated here.
+function selectReferenceWindow(snapshot, flags, timeline, eventCast, preEvents, chapterStates) {
+  const date = snapshot?.时空?.日期 ?? '';
+  const first = Date.parse(date + 'T00:00:00Z');
+  const pending = {}, completed = {}, overdue = {}, chapters = {}, main = {};
+  const days = new Set(), labels = new Set(), castByChapter = {};
+  if (!Number.isFinite(first) || new Date(first).toISOString().slice(0,10) !== date)
+    return {pending, completed, overdue, chapters, main, days: [], labels: [], castByChapter};
+  const dayKey = day => day.slice(2).replaceAll('-', '');
+  const cutoff = new Date(first + 2*86400000).toISOString().slice(0,10);
+  const recent = new Date(first - 2*86400000).toISOString().slice(0,10);
+  const lines = snapshot?.篇章管理?.篇章 ?? {};
+  const focus = snapshot?.篇章管理?.焦点篇章;
+  const tracked = new Set(Object.values(snapshot?.世界线变动 ?? {}).flatMap(v => Array.isArray(v?.待核对事件) ? v.待核对事件 : []));
+  const late = [];
+  const add = (id, day, delayed = false) => {
+    const k = id.split('-')[0];
+    pending[id] = true; if (delayed) overdue[id] = true;
+    chapters[k] = true; if (!preEvents.has(id)) main[k] = true;
+    days.add(dayKey(day));
+    const cast = castByChapter[k] ??= new Set();
+    for (const label of eventCast[id] ?? []) { labels.add(label); cast.add(label); }
+  };
+  for (const [at, id, pre, span, key] of timeline) {
+    const day = at.slice(0,10), k = id.split('-')[0], status = chapterStates[k];
+    if (span) {
+      if (flags.next[id] || flags.blocked[id] || status === '已中止' || date < span[0]) continue;
+      const elapsed = date >= span[1];
+      if (tracked.has(id) || k === focus || status === '进行中' || (!elapsed && status === '前史')) {
+        late.push({id,day:key,at,k,ready:pre.every(p=>flags.next[p]&&!flags.blocked[p]),tracked:tracked.has(id),elapsed});
+      }
+      continue;
+    }
+    if (flags.next[id]) {
+      if (day === date) { completed[id] = true; days.add(dayKey(day)); }
+      continue;
+    }
+    if (flags.blocked[id] || status === '已中止') continue;
+    if (day >= date && day <= cutoff) add(id, day);
+    else if (day < date && (k === focus || tracked.has(id) || status === '进行中' || (day >= recent && status === '暂停'))) {
+      const ready = pre.every(p => flags.next[p] && !flags.blocked[p]);
+      late.push({id, day, at, k, ready, tracked: tracked.has(id)});
+    }
+  }
+  // Focus first, then ready events; per-chapter and total caps prevent backlog floods.
+  late.sort((a,b) => Number(b.k === focus)-Number(a.k === focus) || Number(b.tracked)-Number(a.tracked) || Number(b.ready)-Number(a.ready) || a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  const counts = {}; let total = 0;
+  for (const row of late) {
+    if (total >= 6) break;
+    if ((counts[row.k] ?? 0) >= 3) continue;
+    counts[row.k] = (counts[row.k] ?? 0) + 1; total++;
+    add(row.id, row.day, row.elapsed ?? true);
+  }
+  return {pending, completed, overdue, chapters, main, days: [...days].sort(), labels: [...labels].sort(), castByChapter: Object.fromEntries(Object.entries(castByChapter).map(([k,v])=>[k,[...v].sort()]))};
+}
+
+// Canon chapter names/statuses are projections; original chapters retain author-defined state.
+function deriveChapterStates(snapshot, flags, timeline, chapterMeta, preEvents) {
+  const date = snapshot?.时空?.日期 ?? '', lines = snapshot?.篇章管理?.篇章 ?? {};
+  const focus = snapshot?.篇章管理?.焦点篇章;
+  const result = {};
+  if (!date) return result;
+  const grouped = new Map();
+  for (const row of timeline) {
+    const k = row[1].split('-')[0];
+    if (!grouped.has(k)) grouped.set(k, []);
+    grouped.get(k).push(row);
+  }
+  for (const [k, meta] of Object.entries(chapterMeta)) {
+    const rows = grouped.get(k) ?? [], line = lines[k];
+    const matches = ([at,,,span]) => span ? span[0] <= date && date < span[1] : at.slice(0,10) === date;
+    const today = k === 'ACF' || meta.start === meta.end ? rows.some(row => !preEvents.has(row[1]) && matches(row)) : date >= meta.start && date <= meta.end;
+    const preToday = rows.some(row => preEvents.has(row[1]) && matches(row));
+    if (!line && !today && !preToday) continue;
+    const pending = rows.filter(([,id]) => !flags.next[id] && !flags.blocked[id]);
+    if (line?.中止 === true) result[k] = '已中止';
+    else if (!pending.length) result[k] = '已结束';
+    else if (today && pending.some(([,id]) => !preEvents.has(id))) result[k] = '进行中';
+    else if (preToday || (date < meta.start && rows.some(([,id]) => preEvents.has(id) && flags.next[id]))) result[k] = '前史';
+    else if (date < meta.start) result[k] = '未开始';
+    else if (date > meta.end && snapshot?.篇章管理?.焦点模式==='手动' && focus === k && pending.some(([at]) => at.slice(0,10) <= date)) result[k] = '进行中';
+    else result[k] = '暂停';
+  }
+  for (const [k,line] of Object.entries(lines)) if (!Object.hasOwn(chapterMeta,k)) result[k] = line.状态 ?? '暂停';
+  return result;
+}
+
+const referenceDate=id=>{const d=id.includes('-')?id.split('-')[1]:id;const yy=Number(d.slice(0,2));return (yy>=60?'19':'20')+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4,6)};
+const timeline=/*@DATA:TIMELINE@*/.map(([id,time='23:59',pre=[],span])=>{
+ const key=referenceDate(id);
+ return [span?span[1]+' 00:00':key+' '+time,id,pre,span,key];
+}).sort((a,b)=>a[0].localeCompare(b[0]));
+function restoreFounding(s){
+ const lines=s?.篇章管理?.篇章;if(!lines||!s.时空?.日期||s.时空.日期<'1962-10-10')return;
+ const l=lines['ACF']??={进展:'学园都市已经建立。',已完成:[],参与:'未参与'};
+ l.已完成??=[];if(!l.已完成.includes('ACF-621009-A'))l.已完成.unshift('ACF-621009-A');
+ if(l.排除?.includes('ACF-621009-A'))l.排除=l.排除.filter(id=>id!=='ACF-621009-A');
+}
+function chapterStates(s){return deriveChapterStates(s,eventFlags(s),timeline,ARC_META,PRE_EVENTS);}
+function updateHistoryLine(s){
+ const date=s?.时空?.日期,lines=s?.篇章管理?.篇章;if(!date||!lines)return;
+ restoreFounding(s);const {next,blocked}=eventFlags(s),states=chapterStates(s);
+ const active=Object.keys(states).filter(k=>states[k]==='进行中');
+ const focus=s.篇章管理.焦点篇章, focusState=states[focus];
+ const manual=s.篇章管理.焦点模式==='手动';
+ if(!manual||!focus || (!Object.hasOwn(ARC_META,focus)&&!Object.hasOwn(lines,focus)) || ['已结束','已中止'].includes(focusState)){
+  s.篇章管理.焦点模式='自动';
+  const nextAt=k=>timeline.find(([at,id])=>id.startsWith(k+'-')&&at.slice(0,10)>=date&&!next[id]&&!blocked[id])?.[0]??'9999';
+  s.篇章管理.焦点篇章=active.sort((a,b)=>nextAt(a).localeCompare(nextAt(b))||a.localeCompare(b))[0]??null;
+ }
+}
+function advance(v,old){
+ const s=v?.stat_data,a=old?.stat_data?.时空,b=s?.时空;
+ if(!a||!b||!s.篇章管理?.篇章)return;
+ restoreFounding(s);
+ const from=a.日期+' '+a.时间,to=b.日期+' '+b.时间;
+ const jump=b.跳时===true;
+ if(b.跳时)b.跳时=false;
+ if(!jump||to<=from||!validator.safeParse(s).success||!validator.safeParse(old.stat_data).success)return;
+ const lines=s.篇章管理.篇章;
+ const flags=eventFlags(s);
+ const done=new Set(Object.keys(flags.next));
+ const excluded=new Set(Object.keys(flags.excluded));
+ let pending=timeline.filter(([at,id,,span])=>(span?at>from:at>=from)&&at<=to&&!done.has(id)&&!excluded.has(id)&&lines[id.split('-')[0]]?.中止!==true);
+ while(pending.length){
+  const rest=[];
+  for(const row of pending){
+   const [,id,pre]=row;
+   if(!pre.every(p=>done.has(p)&&!excluded.has(p))){rest.push(row);continue}
+   const k=id.split('-')[0];
+   const l=lines[k]??={进展:'',参与:'未参与',已完成:[]};
+   (l.已完成??=[]).push(id);done.add(id);
+   if(!l.进展||l.进展.startsWith('跳时结算至'))l.进展='跳时结算至'+id;
+  }
+  if(rest.length===pending.length)break;
+  pending=rest;
+ }
+ updateHistoryLine(s);
+}
+const knownEvents=new Set(timeline.map(row=>row[1]));
+
+function computeEventFlags(snapshot){
+ const lines=snapshot?.篇章管理?.篇章;
+ const next={};
+ for(const [key,line] of Object.entries(lines??{})){
+  if(!Array.isArray(line?.已完成))continue;
+  for(const id of line.已完成)if(!line.排除?.includes(id)&&knownEvents.has(id)&&id.split('-')[0]===key)next[id]=true;
+ }
+ if(snapshot?.时空?.日期>='1962-10-10')next['ACF-621009-A']=true;
+ const excluded={};
+ for(const [key,line] of Object.entries(lines??{})){
+  for(const id of line?.排除??[])if(id!=='ACF-621009-A'&&knownEvents.has(id)&&id.split('-')[0]===key)excluded[id]=true;
+ }
+ const blocked={...excluded};
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const [,id,pre] of timeline){
+   if(!next[id]&&!blocked[id]&&pre.some(p=>blocked[p])){
+    blocked[id]=true;changed=true;
+   }
+  }
+ }
+ return {next,excluded,blocked};
+}
+let cachedEventKey=null,cachedEventFlags=null;
+function eventFlags(snapshot){
+ const lines=snapshot?.篇章管理?.篇章??{};
+ const key=JSON.stringify([snapshot?.时空?.日期??'',Object.entries(lines).map(([k,l])=>[k,l?.已完成??[],l?.排除??[]])]);
+ if(key!==cachedEventKey||!cachedEventFlags){
+  const result=computeEventFlags(snapshot);
+  cachedEventFlags=Object.freeze({next:Object.freeze(result.next),excluded:Object.freeze(result.excluded),blocked:Object.freeze(result.blocked)});
+  cachedEventKey=key;
+ }
+ return cachedEventFlags;
+}
+function invalidateEventCache(){cachedEventKey=null;cachedEventFlags=null;}
+const validator={safeParse(s){
+ const a=s?.时空;
+ return {success:!!a && a.日期>='1962-10-10' && /^\d{4}-\d{2}-\d{2}$/.test(a.日期) && Number.isFinite(Date.parse(a.日期)) && new Date(a.日期).toISOString().slice(0,10)===a.日期 && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.时间)};
+}};
+
+const ARC_META=/*@DATA:META@*/;
+const PRE_EVENTS=new Set(/*@DATA:PRE_EVENTS@*/);
+const WINDOW_MARK='【MJU·世界书修订：@@BOOK_REVISION@@】';
+const LEGACY_WINDOW_MARK='【MJU·时点证据】';
+const castLabel=x=>[x?.name,x?.comment].find(v=>typeof v==='string'&&v.startsWith('[人物]'))?.replace('[mvu_plot]','')||'';
+const EVENT_CAST=Object.freeze(/*@DATA:EVENT_CAST@*/);
+const EVENT_CAST_NAME_OVERRIDES=Object.freeze(/*@DATA:EVENT_CAST_NAME_OVERRIDES@*/);
+const EVENT_CAST_NAMES=Object.freeze(Object.fromEntries(Object.entries(EVENT_CAST).map(([id,labels])=>[id,EVENT_CAST_NAME_OVERRIDES[id]??labels.map(label=>label.slice(4))])));
+let lastSelectionFlags=null,lastSelectionKey='',lastSelection=null;
+function windowSelection(s){
+ const flags=eventFlags(s),lines=s?.篇章管理?.篇章??{};
+ const key=JSON.stringify([s?.时空?.日期,s?.篇章管理?.焦点篇章,s?.篇章管理?.焦点模式,Object.entries(lines).map(([k,l])=>[k,l?.中止,l?.状态]),Object.values(s?.世界线变动??{}).map(v=>v?.待核对事件??[])]);
+ if(flags!==lastSelectionFlags||key!==lastSelectionKey||!lastSelection){
+  const result=selectReferenceWindow(s,flags,timeline,EVENT_CAST,PRE_EVENTS,chapterStates(s));
+  for(const k of ['pending','completed','overdue','chapters','main','days','labels','castByChapter'])Object.freeze(result[k]);
+  for(const v of Object.values(result.castByChapter))Object.freeze(v);
+  lastSelection=Object.freeze(result);lastSelectionKey=key;lastSelectionFlags=flags;
+ }
+ return lastSelection;
+}
+function castNames(s){
+ if(!validator.safeParse(s).success)return [];
+ const {blocked}=eventFlags(s);
+ return [...new Set(Object.keys(windowSelection(s).pending).flatMap(id=>EVENT_CAST_NAMES[id]??[]).filter(Boolean))].filter(name=>name!=='鸣护艾丽莎'||!blocked['END-160101-B']);
+}
+const windowLabel=x=>[x?.name,x?.comment].find(v=>typeof v==='string'&&/^\[(?:\d{6}|篇章[A-Z]{3}|变量)\]/.test(v))||'';
+const windowOwned=rows=>rows.some(x=>windowLabel(x)==='[变量]变量列表'&&x.content?.includes(WINDOW_MARK));
+const legacyWindow=rows=>rows.some(x=>windowLabel(x)==='[变量]变量列表'&&x.content?.includes(LEGACY_WINDOW_MARK));
+const requiredProfiles=["[人物]菲布理","[人物]珍妮","[人物]派翠西亚·柏德蔚","[人物]投掷之锤","[人物]席薇娅"];
+const fullWindowOwned=rows=>windowOwned(rows)&&requiredProfiles.every(label=>rows.some(x=>castLabel(x)===label));
+function windowPick(rows,s){
+ if(!validator.safeParse(s).success)throw Error('剧情日期无效');
+ const selection=windowSelection(s),days=new Set(selection.days);
+ return x=>{const k=/^\[(\d{6}|篇章[A-Z]{3})\]/.exec(windowLabel(x))?.[1];return !k?null:k.startsWith('篇章')?!!selection.chapters[k.slice(2)]:days.has(k)};
+}
+function windowKey(scope,book,s){const w=windowSelection(s);return JSON.stringify([scope,book,w.days,Object.keys(w.chapters).sort()]);}
+const WINDOW_BOOK="魔禁宇宙";
+async function writeDateWindow(s,guard=()=>true){
+ const binding=getCharWorldbookNames('current');
+ let name=binding?.primary;
+ if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
+ // Prefer the card's distinct imported book, never overwrite an unrelated or older book.
+ let rows=null;
+ if(name){try{rows=await getWorldbook(name)}catch(_){}}
+ if(!Array.isArray(rows)||!fullWindowOwned(rows)){
+  const list=typeof getWorldbookNames==='function'?getWorldbookNames():[];
+  if(!list.includes(WINDOW_BOOK))throw Error('未导入本版随卡世界书，请在角色卡菜单选择「导入角色卡世界书」，再重试');
+  name=WINDOW_BOOK;rows=await getWorldbook(name);
+  if(!fullWindowOwned(rows))throw Error('世界书版本不符，请重新导入本版随卡世界书');
+  if(!guard()||getCharWorldbookNames('current')?.primary!==binding?.primary)throw Error('聊天已切换或世界书绑定已变化，取消剧情窗口同步');
+  await rebindCharWorldbooks('current',{primary:name,additional:(binding?.additional??[]).filter(x=>x!==name)});
+ }
+ if(!guard()||getCharWorldbookNames('current')?.primary!==name)throw Error('世界书绑定已变化，取消同步');
+ const pick=windowPick(rows,s);
+ const targets=rows.filter(x=>pick(x)===true);
+ const expectedDays=new Set(timeline.map(row=>row[4].slice(2).replaceAll('-','')).filter(key=>pick({name:'['+key+']'})));
+ if([...expectedDays].some(day=>!targets.some(x=>windowLabel(x).startsWith('['+day+']'))))throw Error('找不到对应日期剧情条目，请核对随卡世界书');
+ const needs=x=>{const on=pick(x);return on!==null&&(x.enabled!==on||(on&&x.strategy?.type!=='constant'));};
+ if(rows.some(needs)){
+  rows=await updateWorldbookWith(name,live=>{
+   if(!guard()||getCharWorldbookNames('current')?.primary!==name||!fullWindowOwned(live))throw Error('聊天或世界书已变化，取消同步');
+   const currentPick=windowPick(live,s);
+   return live.map(x=>{
+    const on=currentPick(x);if(on!==null)return {...x,enabled:on,strategy:{...x.strategy,type:'constant'}};
+    return x;
+   });
+  },{render:'immediate'});
+ }
+ if(!guard())throw Error('聊天已切换，取消剧情窗口同步');
+ const saved=await getWorldbook(name);if(!guard()||getCharWorldbookNames('current')?.primary!==name)throw Error('聊天已切换或世界书绑定已变化，取消剧情窗口同步');
+ const verify=windowPick(saved,s),verifyCast=windowSelection(s).labels;
+ if(!fullWindowOwned(saved)||saved.some(x=>{const on=verify(x);return on!==null&&(x.enabled!==on||(on&&x.strategy?.type!=='constant'));}))throw Error('剧情世界书开关读回校验失败');
+ const missingCast=[...verifyCast].filter(label=>!saved.some(x=>castLabel(x)===label));
+ if(missingCast.length)throw Error('随卡人物条目缺失：'+missingCast.join('、'));
+ return {name,date:s.时空.日期,days:targets.filter(x=>/^\[\d{6}\]/.test(windowLabel(x))).length,lines:targets.filter(x=>/^\[篇章/.test(windowLabel(x))).length,people:verifyCast.length};
+}
+
+const win=(()=>{try{return window.parent.document?window.parent:window}catch(_){return window}})();
+win.__MOJIN_PLOT_OWNER__?.destroy?.();
+const PLOT_CARD_VERSION="0.32.0";
+function activePlotContext(c){const card=c?.characters?.[c.characterId],versions=[card?.data?.character_version,card?.character_version].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim());if(c?.characterId==null||c.groupId||!versions.length||!versions.every(v=>v===PLOT_CARD_VERSION)||!String(c.chat?.[0]?.mes??'').includes('<MJU建档>'))return null;return JSON.stringify([c.characterId,card?.avatar??'',c.getCurrentChatId?.()??c.chatId??'']);}
+const chatIdentity=()=>activePlotContext(win.SillyTavern?.getContext?.()??{});
+let chatEpoch=0;
+function state(){
+ if(!chatIdentity())return null;
+ let last;try{last=getLastMessageId()}catch(_){return null}
+ for(let i=last;i>=0;i--){
+  let a=null,b=null;
+  try{a=getVariables({type:'message',message_id:i})?.stat_data}catch(_){}
+  if(validator.safeParse(a).success)return a;
+  try{if(typeof Mvu!=='undefined')b=Mvu.getMvuData?.({type:'message',message_id:i})?.stat_data}catch(_){}
+  if(validator.safeParse(b).success)return b;
+ }
+ return null;
+}
+let queue=Promise.resolve(),lastKey='',dead=false,syncTimer=null;
+const stops=[];
+function listen(type,fn){if(dead||!type)return;const guarded=(...args)=>{if(!dead)return fn(...args)};const r=eventOn(type,guarded);stops.push(()=>{if(typeof r==='function')r();else if(r?.stop)r.stop();else if(typeof eventRemoveListener==='function')eventRemoveListener(type,guarded)});}
+// Shared, read-only runtime facade. Never serialize derived event flags.
+const CHRONOLOGY=/*@DATA:CHRONOLOGY@*/;
+// Dates are reference evidence, not inferred birth/founding dates.
+function chronologyDateLabel(date, precision = 'day') {
+  if (precision === 'year') return date.slice(0, 4) + '年';
+  if (precision === 'month') return date.slice(0, 4) + '年' + Number(date.slice(5, 7)) + '月';
+  return date.replaceAll('-', '/');
+}
+function earliestEvidence(index, name) {
+  return Object.hasOwn(index, name) ? index[name] : null;
+}
+function evidenceStatus(index, name, date) {
+  const since = earliestEvidence(index, name);
+  return !since ? '未核实' : date >= since ? '已有依据' : '尚无同期依据';
+}
+function locationEvidence(index, text, date) {
+  const parts = text.split('-').filter(Boolean), detail = parts.at(-1) || '';
+  const matches = Object.keys(index).filter(name => detail.includes(name)).sort((a,b) => b.length-a.length);
+  return matches.length ? evidenceStatus(index, matches[0], date) : '未核实';
+}
+function initialRelationAllowed(name, date, knownCreation = {}) {
+  const since = earliestEvidence(knownCreation, name);
+  return !since || date >= since;
+}
+function openingMetadata(draft) {
+  return {version: 3, ready: true, preset: draft.preset, side: draft.side, avatar: draft.avatar || ''};
+}
+function deriveChronologyView(snapshot, chronology) {
+  const date = snapshot?.时空?.日期 ?? '';
+  const active = name => Object.hasOwn(snapshot?.在场人物 ?? {}, name) || Object.hasOwn(snapshot?.不在场人物 ?? {}, name) || Object.hasOwn(snapshot?.主角?.关系 ?? {}, name);
+  const profileReady = names => !!date && names.every(name => {
+    if (!initialRelationAllowed(name, date, chronology.knownCreation)) return false;
+    const main = earliestEvidence(chronology.mainPeople, name), first = earliestEvidence(chronology.people, name);
+    return main ? date >= main : active(name) && (!first || date >= first);
+  });
+  const placeReady = name => !!date && (evidenceStatus(chronology.places, name, date) === '已有依据' || String(snapshot?.时空?.地点 ?? '').includes(name));
+  const cityProfileReady = Object.keys(chronology.places).some(name => /^第[0-9一二三四五六七八九十]+学区$/.test(name) && evidenceStatus(chronology.places, name, date) === '已有依据');
+  const basicProfileReady = names => !!date && names.every(name => initialRelationAllowed(name,date,chronology.knownCreation) && ((earliestEvidence(chronology.people,name)||'9999') <= date || active(name)));
+  return {profileReady, basicProfileReady, placeReady, cityProfileReady};
+}
+
+const eventStateController=Object.freeze({
+ derive: snapshot=>eventFlags(snapshot),
+ chapterStates: snapshot=>chapterStates(snapshot),
+ snapshot: ()=>state(),
+ read: ()=>{const snapshot=state(), date=snapshot?.时空?.日期??'';
+  return {date,...eventFlags(snapshot),...windowSelection(snapshot),...deriveChronologyView(snapshot,CHRONOLOGY)};}
+
+});
+win.__MJU_EVENT_STATE__=eventStateController;
+win.dispatchEvent(new win.Event('mju-event-state-ready'));
+let castInjection=null,castKey='';
+function clearCast(){const old=castInjection;castInjection=null;castKey='';if(old)try{old.uninject()}catch(e){console.warn('[MoJin cast cleanup]',e)}}
+function syncCast(s){
+ if(dead||!chatIdentity()||!validator.safeParse(s).success){clearCast();return;}
+ const names=castNames(s),scope=chatIdentity(),epoch=chatEpoch,key=JSON.stringify([scope,epoch,names]);
+ if(key===castKey)return;
+ clearCast();if(!names.length)return;
+ // Scan-only injection: ordinary green-light matching, no message/history edits.
+ castInjection=injectPrompts([{id:'MJU-cast-keywords',position:'none',depth:0,role:'system',content:names.join('、'),should_scan:true,filter:()=>!dead&&chatEpoch===epoch&&chatIdentity()===scope}],{once:false});
+ castKey=key;
+}
+function syncWindow(snapshot,force=false){
+ const scope=chatIdentity(),epoch=chatEpoch;
+ const guard=()=>!dead&&scope!==null&&chatEpoch===epoch&&chatIdentity()===scope;
+ const job=queue.catch(()=>{}).then(async()=>{
+  if(!guard())return null;
+  const s=snapshot??state();if(!validator.safeParse(s).success){clearCast();return null;}
+  const key=windowKey(scope,getCharWorldbookNames('current')?.primary,s);
+  syncCast(s);
+  if(!force&&key===lastKey)return null;
+  const result=await writeDateWindow(s,guard);
+  if(guard())lastKey=windowKey(scope,result.name,s);
+  return result;
+ });queue=job;return job;
+}
+const controller={sync:(s)=>syncWindow(s,true)};
+win.__MJU_DATE_WINDOW__=controller;
+let warning='';
+function schedule(force=false){if(dead)return Promise.resolve();clearTimeout(syncTimer);syncTimer=null;return syncWindow(null,force).then(r=>{if(r)warning='';return r}).catch(e=>{
+ const msg=String(e?.message||e);if(msg!==warning){warning=msg;console.warn('[MJU 日期窗口]',msg);if(!msg.includes('聊天已切换'))win.toastr?.warning?.(msg)}
+ });}
+for(const e of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED','MESSAGE_UPDATED','MESSAGE_EDITED','GENERATION_ENDED']){
+ if(tavern_events[e])listen(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){chatEpoch++;lastKey='';clearCast();invalidateEventCache();return schedule(true)}if(syncTimer===null)syncTimer=setTimeout(()=>{syncTimer=null;void schedule()},50)});
+}
+// Defense in depth: still gate each actual scan, including when EJS or a cache changes entry shape.
+if(tavern_events.WORLDINFO_ENTRIES_LOADED)listen(tavern_events.WORLDINFO_ENTRIES_LOADED,lores=>{
+ if(!chatIdentity())return;
+ const name=getCharWorldbookNames('current')?.primary;if(!name)return;
+ const s=state();
+ const groups=Object.values(lores??{}).filter(Array.isArray);
+ const all=groups.flat();
+ for(const world of new Set(all.map(x=>x.world).filter(Boolean))){const group=all.filter(x=>x.world===world);if(legacyWindow(group)&&(world!==name||!windowOwned(group)))for(const x of group)x.disable=true;}
+ const rows=all.filter(x=>x.world===name);
+ if(!windowOwned(rows))return;
+ const pick=s?windowPick(rows,s):x=>/^\[(\d{6}|篇章[A-Z]{3})\]/.test(windowLabel(x))?false:null;
+ for(const x of rows){const on=pick(x);if(on===null)continue;
+  x.constant=true;x.disable=!on;
+  const date=/^\[(\d{6})\]/.exec(windowLabel(x))?.[1];
+  if(on&&date&&s)x.order=40;
+ }
+});
+if(tavern_events.GENERATION_STARTED)listen(tavern_events.GENERATION_STARTED,()=>schedule());
+// Documented pre-generation hook, before the world-info keyword scan.
+if(tavern_events.GENERATION_AFTER_COMMANDS)listen(tavern_events.GENERATION_AFTER_COMMANDS,()=>syncCast(state()));
+win.addEventListener('mojin-opening-ready',scheduleReady);
+function scheduleReady(){return schedule()}
+function destroy(){if(dead)return;dead=true;clearTimeout(syncTimer);syncTimer=null;for(const stop of stops.splice(0))try{stop()}catch(_){}clearCast();win.removeEventListener('mojin-opening-ready',scheduleReady);window.removeEventListener('pagehide',destroy);if(win.__MJU_DATE_WINDOW__===controller)delete win.__MJU_DATE_WINDOW__;if(win.__MJU_EVENT_STATE__===eventStateController)delete win.__MJU_EVENT_STATE__;if(win.__MOJIN_PLOT_OWNER__?.destroy===destroy)delete win.__MOJIN_PLOT_OWNER__;}
+win.__MOJIN_PLOT_OWNER__={destroy};window.addEventListener('pagehide',destroy,{once:true});
+schedule();
+waitGlobalInitialized('Mvu').then(()=>{
+ if(dead)return;
+ if(Mvu.events.VARIABLE_INITIALIZED)listen(Mvu.events.VARIABLE_INITIALIZED,()=>schedule());
+ listen(Mvu.events.VARIABLE_UPDATE_ENDED,(v,old)=>{
+  if(!chatIdentity())return;
+  if(v?.stat_data?.篇章管理){
+   const report=applyTurnOperations(v.stat_data,{knownEvents,chapterMeta:ARC_META});
+   if(report.rejected.length)console.warn('[MJU 本轮操作]',report.rejected);
+  }
+  advance(v,old);
+  if(v?.stat_data)updateHistoryLine(v.stat_data);
+  if(v?.stat_data){return syncWindow(v.stat_data).catch(e=>console.warn('[MJU 日期窗口]',e))}
+ });
+ schedule();
+}).catch(e=>{if(!dead)console.warn('[MoJin MVU initialization]',e)});

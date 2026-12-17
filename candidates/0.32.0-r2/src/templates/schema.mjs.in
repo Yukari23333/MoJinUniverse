@@ -1,0 +1,40 @@
+import { registerMvuSchema } from 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource@a796a5da2cc5993182d2ed44ddefac156e11af1c/dist/util/mvu_zod.js';
+const knownEvents=new Set(/*@DATA:EVENT_IDS@*/);
+const canonChapters=new Set(/*@DATA:CHAPTER_IDS@*/);
+export function createSchema(z) {
+ const str=z.string(), obj=x=>z.object(x).strict(), map=v=>z.record(str.min(1),v);
+ const day=str.regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>{const d=new Date(v+'T00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v});
+ const clock=str.regex(/^([01]\d|2[0-3]):[0-5]\d$/),id=str.regex(/^[A-Z]{3}$/);
+ const abilityName=str.refine(name=>name.trim().length>0&&!['constructor','prototype','__proto__'].includes(name.trim()),'能力名须为非空且有效的名称');
+ 
+ const abilityData={进度:z.number().int().nonnegative(),效果:str};
+ const ability=z.union([
+   obj({体系:z.literal('科学侧'),等级:z.number().int().min(0).max(6).nullable(),...abilityData}),
+   obj({体系:z.literal('魔法侧'),路径:str,层级:str,位阶:str,魔法名:str,...abilityData}),
+   obj({体系:z.literal('其他'),...abilityData})
+ ]);
+ const person=obj({姓名:str.min(1),性别:str.nullable(),年龄:z.number().int().nonnegative().nullable(),身份:str,外貌:str,状态:str,能力:z.record(abilityName,ability),关系:map(str)});
+ const eventList=z.array(str.refine(v=>knownEvents.has(v))).refine(a=>new Set(a).size===a.length);
+ const line=obj({排除:eventList.transform(ids=>ids.filter(id=>id!=='ACF-621009-A')).optional(),已完成:eventList.default([]),状态:z.enum(['进行中','暂停','已结束','已中止']).optional(),中止:z.boolean().optional(),进展:str,参与:z.enum(['直接','间接','未参与']).optional(),名称:str.optional()});
+ const change=obj({来源:str.min(1),事实:str.min(1),实际时间:str.optional(),待核对事件:eventList,适用范围:z.array(str).optional(),持续约束:str.optional()});
+
+ const eventId=str.refine(v=>knownEvents.has(v));
+ const operation=z.union([
+  obj({类型:z.enum(['完成','排除','恢复']),事件:eventId}),
+  obj({类型:z.literal('更新篇章'),篇章:id,名称:str.optional(),状态:z.enum(['进行中','暂停','已结束','已中止']).optional(),进展:str.optional(),参与:z.enum(['直接','间接','未参与']).optional(),中止:z.boolean().optional(),焦点:z.boolean().optional()}),
+  obj({类型:z.enum(['归档人物','恢复人物','入场','离场']),姓名:str.min(1)})
+ ]);
+ // MVU attaches these two transient views before patch validation and removes them after the update.
+ const transient=obj({display_data:z.unknown().optional(),delta_data:z.unknown().optional()});
+ return obj({$internal:transient.optional(),本轮操作:z.array(operation).max(100).default([]),时空:obj({跳时:z.boolean().optional(),日期:day.refine(date=>date>='1962-10-10','建档及剧情日期须在学园都市建立后'),时间:clock,地点:str}),
+ 篇章管理:obj({焦点篇章:id.nullable(),焦点模式:z.enum(['自动','手动']).optional(),篇章:z.record(id,line)}).strip(),
+ 世界线变动:z.record(str.regex(/^W\d{3,}$/),change),
+ 主角:person,在场人物:map(person),不在场人物:map(person),已归档人物:map(person)})
+ .refine(s=>Object.entries(s.篇章管理.篇章).every(([k,v])=>[...v.已完成,...(v.排除??[])].every(n=>n.split("-")[0]===k)&&!v.排除?.some(n=>v.已完成.includes(n))),"事件与篇章不符")
+ .refine(s=>Object.entries(s.篇章管理.篇章).every(([k,v])=>canonChapters.has(k)?v.名称===undefined&&v.状态===undefined:!!v.名称?.trim()&&v.状态!==undefined&&v.中止===undefined),'原作篇章仅保存中止标记；原创篇章须有名称与状态')
+ .refine(s=>!s.篇章管理.焦点篇章||canonChapters.has(s.篇章管理.焦点篇章)||Object.hasOwn(s.篇章管理.篇章,s.篇章管理.焦点篇章),'焦点篇章不存在')
+  .refine(s=>{const names=[s.在场人物,s.不在场人物,s.已归档人物].flatMap(Object.keys);return names.length===new Set(names).size},'人物重复');
+}
+
+export const Schema = createSchema(z).transform(data=>{const lines=data.篇章管理.篇章;const founding=lines.ACF??={进展:'学园都市已经建立。',已完成:[],参与:'未参与'};if(!founding.已完成.includes('ACF-621009-A'))founding.已完成.unshift('ACF-621009-A');return data;});
+$(()=>registerMvuSchema(Schema));

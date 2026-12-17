@@ -1,0 +1,142 @@
+// Stored names are keys. Derived science ranks and UI labels never enter the effect.
+function initialAbility(a){
+ const common={进度:Number(a.progress||0),效果:String(a.detail||'').trim()};
+ if(a.side==='science'){
+   const level=/^Level\s*([0-6])\b/i.exec(a.rank);
+   if(!level)throw Error('科学侧等级无效');
+   return {体系:'科学侧',等级:Number(level[1]),...common};
+ }
+ const [层级,...parts]=a.rank.split(/\s*·\s*/);
+ return {体系:'魔法侧',路径:a.path,层级,位阶:parts.join(' · '),魔法名:String(a.magicName||'').trim(),...common};
+}
+function abilityFields(name,value){
+ const data={...value};
+ if(data.体系==='科学侧' && Number.isInteger(data.等级)){
+   const titles=['无能力者','低能力者','异能力者','强能力者','大能力者','超能力者','绝对能力者'];
+   data.等级='Level '+data.等级+' · '+titles[data.等级];
+ }
+ return data;
+}
+
+// Read-only historical floors and conservative presentation. No writes to chat, MVU or prompts.
+const CARD_VERSION="0.32.0";
+const ARC_NAMES=/*@DATA:ARC_NAMES@*/;
+const EVENT_TITLES=/*@DATA:EVENT_TITLES@*/;
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+export function validSnapshot(s){return object(s)&&object(s.主角)&&object(s.时空)&&/^\d{4}-\d{2}-\d{2}$/.test(s.时空.日期)&&/^\d{2}:\d{2}$/.test(s.时空.时间)&&object(s.篇章管理)&&object(s.篇章管理.篇章);}
+export function floorIdentity(c,id){const m=c?.chat?.[id];if(!Number.isSafeInteger(id)||id<0||!m||m.is_user||m.is_system)return null;return JSON.stringify([c.characterId,c.getCurrentChatId?.()??c.chatId,id,m.swipe_id??0,m.mes??'']);}
+export function readFloor(c,id,read){const stamp=floorIdentity(c,id);if(!stamp)return null;try{const s=read(id)?.stat_data;return validSnapshot(s)?{stamp,s:JSON.parse(JSON.stringify(s))}:null;}catch(_){return null;}}
+// Only explicit, independently recognized labels; never guess the speaker from narration.
+export function dialogueLabel(text,names){
+ const m=String(text??'').trim().match(/^([^：:\n]{1,40})[：:]\s*([「『“"]).+?[」』”"]\s*$/u);
+ if(!m||!({'「':'」','『':'』','“':'”','\"':'\"'}[m[2]]===m[0].at(-1)))return null;const name=m[1].trim().replace(/^【(.+)】$/u,'$1');return names.has(name)?name:null;
+}
+export function abilityLabel(text,abilities){const m=String(text??'').trim().match(/^【(?:能力|术式)[：:]\s*([^】\n]{1,80})】$/u);return m&&Object.hasOwn(abilities,m[1].trim())?m[1].trim():null;}
+export function updateBlockState(raw){const text=String(raw??'');const start=/<UpdateVariable(?:\s[^<>]*)?>/gi,end=/<\/UpdateVariable\s*>/gi;const a=[...text.matchAll(start)],b=[...text.matchAll(end)];if(!a.length)return null;const last=a.at(-1);const close=b.find(x=>x.index>last.index);return {count:a.length,complete:!!close,body:close?text.slice(last.index+last[0].length,close.index):''};}
+export function createFloor(W,read,listen){const D=W.document;let dead=false,timer=null,observer=null,chat=null,dialog=null,opened=null,linked=null,mode='original';const stops=[],mounted=new Map(),decorations=new Map();const ctx=()=>W.SillyTavern?.getContext?.()??{};
+ try{const saved=W.localStorage.getItem('mojin:reading-mode');if(['original','novel','immersive'].includes(saved))mode=saved;}catch(_){}
+ const active=c=>{const card=c.characters?.[c.characterId],versions=[card?.data?.character_version,card?.character_version].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim());return c.characterId!=null&&!c.groupId&&String(c.chat?.[0]?.mes??'').includes('<MJU建档>')&&versions.length>0&&versions.every(v=>v===CARD_VERSION);};
+ const node=(tag,text,cls)=>{const e=D.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;};
+ const button=(text,fn)=>{const b=node('button',text);b.type='button';b.addEventListener('click',fn);return b;};
+ const css=node('style');css.textContent=`.mojin-floor-tools{--obs-accent:#6eadd6;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 5px;padding:9px 10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-inline-start:3px solid var(--obs-accent);border-radius:3px;background:color-mix(in srgb,var(--obs-accent) 5%,transparent);font-size:.8em}.mojin-floor-tools::before{content:'MJU / OBS '+attr(data-observation);flex:1 0 100%;font:600 10px/1.3 monospace;letter-spacing:.09em;color:var(--obs-accent)}.mojin-floor-tools[data-observation-theme=tokiwadai]{--obs-accent:#cd7d9b}.mojin-floor-tools[data-observation-theme=arcana]{--obs-accent:#b99a56}.mojin-floor-tools[data-observation-theme=dark]{--obs-accent:#a0a8c6}.mojin-floor-tools button,.mojin-floor-dialog button{font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;padding:5px 9px;cursor:pointer}.mojin-floor-novel .mes_text{line-height:1.9;letter-spacing:.025em}.mojin-floor-novel .mes_text p{margin-block:.8em}.mojin-floor-dialog{box-sizing:border-box;width:min(620px,94vw);max-height:86vh;max-height:86dvh;overflow:auto;background:var(--SmartThemeBlurTintColor,#152235);color:var(--SmartThemeBodyColor,#e5f4ff);border:1px solid #71849b;border-radius:12px;padding:16px;font:14px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}.mojin-floor-dialog::backdrop{background:#0009}.mojin-floor-dialog header{display:flex;justify-content:space-between;gap:8px;align-items:center;position:sticky;top:-16px;background:inherit;z-index:1;padding:8px 0}.mojin-floor-dialog h2{font-size:18px;margin:0}.mojin-floor-dialog h3{font-size:14px;margin:12px 0 4px}.mojin-floor-dialog details{margin:6px 0;padding:6px 8px;border:1px solid #71849b55;border-radius:6px}.mojin-floor-dialog summary{cursor:pointer}.mojin-floor-dialog dl{display:grid;grid-template-columns:minmax(65px,1fr) minmax(0,3fr);gap:4px 10px;margin:8px 0}.mojin-floor-dialog dd{margin:0;white-space:pre-wrap}.mojin-floor-dialog dt{opacity:.75}.mojin-floor-dialog .mojin-snapshot-note{opacity:.8;font-size:12px}.mojin-floor-immersive .mes_text{line-height:1.85;letter-spacing:.02em}.mojin-floor-immersive .mes_text p{margin-block:.7em}.mojin-floor-immersive{--mojin-floor-accent:#4d9de0;--mojin-floor-tint:#4d9de014}.mojin-floor-immersive[data-mojin-floor-theme="tokiwadai"]{--mojin-floor-accent:#cd7d9b;--mojin-floor-tint:#cd7d9b18}.mojin-floor-immersive[data-mojin-floor-theme="arcana"]{--mojin-floor-accent:#b99a56;--mojin-floor-tint:#b99a5618}.mojin-floor-immersive[data-mojin-floor-theme="dark"]{--mojin-floor-accent:#a0a8c6;--mojin-floor-tint:#a0a8c619}.mojin-floor-immersive p[data-mojin-dialogue]{box-sizing:border-box;display:block;padding:4px 8px 4px 13px;border-inline-start:2px solid var(--mojin-floor-accent);background:linear-gradient(90deg,var(--mojin-floor-tint),transparent 75%);border-radius:0;overflow-wrap:anywhere}.mojin-floor-speaker{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-end:8px;color:inherit;font-size:.77em;line-height:1.3;opacity:.9;user-select:none}.mojin-floor-avatar::before{content:attr(data-initial)}.mojin-floor-avatar{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:4px;overflow:hidden;background:var(--mojin-floor-tint);border:1px solid var(--mojin-floor-accent);position:relative}.mojin-floor-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mojin-floor-extra{flex:1 0 100%;min-width:0}.mojin-floor-extra details{border:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:5px 8px;border-radius:6px;margin-top:4px;overflow-wrap:anywhere}.mojin-floor-extra summary{cursor:pointer}.mojin-floor-extra pre{white-space:pre-wrap;max-height:180px;overflow:auto;font-size:12px;margin:6px 0}.mojin-floor-extra p{margin:4px 0;white-space:pre-wrap}.mojin-floor-tools select{font:inherit;max-width:100%;color:inherit;background:var(--SmartThemeBlurTintColor,#253040);border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;padding:5px}
+dialog.mojin-floor-dialog{width:min(570px,94vw);max-width:94vw;max-height:88dvh;box-sizing:border-box;padding:0 0 15px;margin:auto;overflow:auto;background:#f3f7fa;color:#14344c;border:1px solid #cedee8;border-radius:20px;box-shadow:0 24px 80px #091d3e55;font:14px/1.6 system-ui;overflow-wrap:anywhere;text-align:left;color-scheme:light}
+.mojin-floor-dialog::backdrop{background:#081e34a8;backdrop-filter:blur(5px)}
+.mojin-floor-dialog *{box-sizing:border-box}
+.mojin-floor-dialog header{top:0;padding:16px 19px;position:sticky;display:flex;align-items:center;justify-content:space-between;gap:9px;background:linear-gradient(115deg,#142f50,#185d70);color:white;z-index:2}
+.mojin-floor-dialog header small{font:700 10px/1.5 system-ui;color:#a7e7da;letter-spacing:2px}
+.mojin-floor-dialog header h2{margin:3px 0 0;font:700 20px/1.45 system-ui;color:#fff}
+.mojin-floor-dialog button{background:#ffffff18;color:#fff;border:1px solid #ffffff59;border-radius:10px;padding:8px 12px;min-height:40px;font:600 13px/1.4 system-ui;cursor:pointer}
+.mojin-floor-dialog button:hover{filter:brightness(.93)}
+.mojin-floor-dialog :is(button,summary):focus-visible{outline:3px solid #d6882a;outline-offset:2px}
+.mojin-floor-dialog .mj-time{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;padding:13px 17px;background:#e3eff5;margin:0 0 13px}
+.mojin-floor-dialog .mj-time div{flex:1 1 135px}
+.mojin-floor-dialog .mj-time b{font:700 15px/1.5 system-ui;color:#153c54;font-variant-numeric:tabular-nums}
+.mojin-floor-dialog .mj-time small{display:block;font-size:12px;color:#456078}
+.mojin-floor-dialog .mj-time button{background:white;color:#155472;border-color:#c1d7e2}
+.mojin-floor-dialog details{margin:8px 15px;padding:0;border-radius:13px;border:1px solid #d9e5ee;background:white;overflow:hidden;box-shadow:0 2px 4px #1e456006}
+.mojin-floor-dialog summary{cursor:pointer;padding:12px 14px;font:600 14px/1.5 system-ui;display:flex;align-items:center;gap:8px;list-style:none;color:#173d58}
+.mojin-floor-dialog summary::-webkit-details-marker{display:none}
+.mojin-floor-dialog summary:before{content:'';width:4px;height:15px;background:#419a98;border-radius:2px;flex-shrink:0}
+.mojin-floor-dialog summary:after{content:'＋';margin-left:auto;font-size:16px;color:#4b7188}
+.mojin-floor-dialog details[open]>summary:after{content:'−'}
+.mojin-floor-dialog details[open]>summary{border-bottom:1px solid #e3edf3}
+.mojin-floor-dialog details details{margin:8px 10px;box-shadow:none;background:#f5f9fc}
+.mojin-floor-dialog details details summary:before{display:none}
+.mojin-floor-dialog h3{color:#446680;font-size:12px;margin:10px 14px}
+.mojin-floor-dialog dl{display:grid;grid-template-columns:minmax(58px,25%) minmax(0,1fr);gap:9px 10px;padding:12px 14px;margin:0;font-size:13px}
+.mojin-floor-dialog dd{margin:0;white-space:pre-wrap;min-width:0;color:#17374d}
+.mojin-floor-dialog dt{color:#537185}
+.mojin-floor-dialog dd dl{padding:0;display:block}
+.mojin-floor-dialog dd dt{font-weight:600;color:#176e70}
+.mojin-floor-dialog dd dd+dt{margin-top:6px}
+.mojin-floor-dialog .mj-empty{color:#657f90;font-size:12px;padding:9px 14px;margin:0}
+.mojin-floor-tools button.mj-snap{border:1px solid color-mix(in srgb,var(--obs-accent) 55%,transparent);background:color-mix(in srgb,var(--obs-accent) 12%,transparent);border-radius:10px;min-height:36px;padding:6px 11px}
+@media(max-width:380px){.mojin-floor-dialog details{margin-inline:10px}.mojin-floor-dialog header{padding:12px}.mojin-floor-dialog header h2{font-size:17px}.mojin-floor-dialog .mj-time{padding:10px}.mojin-floor-dialog button{padding:7px 9px}}
+
+.mojin-floor-tools{padding:8px 0 0;border:0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);background:none;border-radius:0;gap:6px 8px;align-items:center;font:13px/1.5 system-ui}
+.mojin-floor-tools:before{content:'#' attr(data-observation);flex:1 0 auto;color:currentColor;opacity:.68;letter-spacing:.06em;font:600 12px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.mojin-floor-tools select,.mojin-floor-tools button.mj-snap{font:500 13px/1.4 system-ui;min-height:36px;margin:0;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background-color:color-mix(in srgb,currentColor 4%,transparent);border-radius:10px;color:inherit;cursor:pointer;padding:7px 11px;box-sizing:border-box}
+.mojin-floor-tools select{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 15px center,right 10px center;background-size:5px 5px;background-repeat:no-repeat;background-color:color-mix(in srgb,var(--obs-accent) 14%,transparent)}
+.mojin-floor-tools select option{background:Canvas;color:CanvasText}
+.mojin-floor-tools :is(button,select):hover{border-color:var(--obs-accent)}
+.mojin-floor-tools button:disabled{opacity:.45;cursor:default}
+.mojin-floor-extra:empty{display:none}
+.mojin-floor-extra dl{display:grid;grid-template-columns:4em minmax(0,1fr);gap:6px;margin:8px}.mojin-floor-extra dd{margin:0;white-space:pre-wrap}.mojin-floor-extra dt{opacity:.7}
+`;D.head.append(css);
+ function close(){dialog?.remove();dialog=null;opened=null;}
+ function exitHistory(){if(!linked)return;linked=null;W.dispatchEvent(new W.Event('mojin-floor-history-change'));}
+ function currentHistory(){if(!linked)return null;const c=ctx();if(!active(c))return null;const now=readFloor(c,linked.id,read);return now&&now.stamp===linked.stamp&&JSON.stringify(now.s)===linked.signature?{id:linked.id,stamp:linked.stamp,s:now.s}:null;}
+ function toStatus(id){const c=ctx(),snap=readFloor(c,id,read);if(!active(c)||!snap||!W.__MOJIN_STATUS_OWNER__?.showHistory)return;linked={id,stamp:snap.stamp,signature:JSON.stringify(snap.s)};close();let shown=false;try{shown=W.__MOJIN_STATUS_OWNER__.showHistory();}catch(_){}if(!shown){exitHistory();open(id);}}
+
+ function fields(parent,obj){
+  const dl=node('dl');
+  for(const [k,v] of Object.entries(obj??{})){
+    if(v==null||v===''||k==='$internal'||(typeof v==='object'&&!Object.keys(v).length))continue;
+    const dd=node('dd');
+    if(k==='能力' && typeof v==='object')fields(dd,Object.fromEntries(Object.entries(v).map(([name,data])=>[name,abilityFields(name,data)])));
+    else if(Array.isArray(v))for(const item of v){if(typeof item==='object')fields(dd,item);else dd.append(node('div','· '+item));}
+    else if(typeof v==='object')fields(dd,v);
+    else dd.textContent=typeof v==='boolean'?(v?'是':'否'):String(v);
+    dl.append(node('dt',k),dd);
+  }
+  if(dl.children.length)parent.append(dl);
+ }
+ function section(parent,title,obj){const d=node('details'),summary=node('summary',title);d.append(summary);fields(d,obj);parent.append(d);return d;}
+ function open(id){const c=ctx();if(!active(c))return;const snap=readFloor(c,id,read);if(!snap){W.toastr?.warning?.('该楼层没有可读取的独立快照');return;}close();exitHistory();const {s,stamp}=snap;const box=node('dialog',null,'mojin-floor-dialog');dialog=box;opened={id,stamp,signature:JSON.stringify(s)};const head=node('header'),title=node('div');
+ title.append(node('small','MJU   /   ARCHIVE'),node('h2','第 '+id+' 楼 · 只读快照'));
+ head.append(title,button('返回当前',close));
+ const meta=node('section',null,'mj-time'),where=node('div');
+ where.append(node('b',[s.时空.日期,s.时空.时间].filter(Boolean).join('  ')),node('small',s.时空.地点||'地点未记录'));
+ meta.append(where);if(W.__MOJIN_STATUS_OWNER__?.showHistory)meta.append(button('在状态栏查看',()=>toStatus(id)));
+ box.append(head,meta);
+ const {姓名,...profile}=s.主角;
+ const p=section(box,'主角 · '+(姓名||'未命名'),profile);p.open=true;
+ const people=node('details');people.append(node('summary','人物与归档'));for(const [group,rows] of [['在场',s.在场人物],['不在场',s.不在场人物],['已归档',s.已归档人物]]){if(!Object.keys(rows??{}).length)continue;people.append(node('h3',group));for(const [k,v] of Object.entries(rows??{}))section(people,v?.姓名||k,v);}box.append(people);
+ const story=node('details');story.append(node('summary','篇章与事件进度'));let states={},flags={};try{states=W.__MJU_EVENT_STATE__?.chapterStates(s)??{};flags=W.__MJU_EVENT_STATE__?.derive(s)??{};}catch(_){}fields(story,{'焦点篇章':ARC_NAMES[s.篇章管理.焦点篇章]??s.篇章管理.焦点篇章});for(const k of new Set([...Object.keys(s.篇章管理.篇章),...Object.keys(states)])){const v=s.篇章管理.篇章[k]??{};const ids=Array.isArray(v.已完成)?v.已完成:[];const blocked=Object.keys(flags.blocked??{}).filter(id=>id.startsWith(k+'-'));section(story,v.名称||ARC_NAMES[k]||k,{状态:states[k]??v.状态,进展:v.进展,参与:v.参与,已完成:ids.map(id=>EVENT_TITLES[id]??id),受阻:blocked.map(id=>EVENT_TITLES[id]??id)});}box.append(story);
+ const changes=node('details');changes.append(node('summary','世界线变动'));for(const [k,v] of Object.entries(s.世界线变动??{}))section(changes,k,v);box.append(changes); for(const group of box.querySelectorAll('details'))if(group.childElementCount===1)group.append(node('p','暂无记录','mj-empty'));
+ box.addEventListener('cancel',e=>{e.preventDefault();close();});D.body.append(box);if(box.showModal)box.showModal();else box.setAttribute('open','');}
+ function undecorate(el){const old=decorations.get(el);if(old){for(const p of old.paragraphs){p.querySelector(':scope > .mojin-floor-speaker')?.remove();p.removeAttribute('data-mojin-dialogue');}decorations.delete(el);}el.classList.remove('mojin-floor-immersive');el.removeAttribute('data-mojin-floor-theme');}
+ function clear(){for(const [el,bar] of mounted){bar.remove();el.classList.remove('mojin-floor-novel');undecorate(el);}mounted.clear();}
+ function setMode(value){if(!['original','novel','immersive'].includes(value)||mode===value)return;mode=value;try{W.localStorage.setItem('mojin:reading-mode',mode);}catch(_){}schedule();}
+ function speakerChip(name,person){const chip=node('span',null,'mojin-floor-speaker'),face=node('span',null,'mojin-floor-avatar');chip.setAttribute('aria-hidden','true');chip.title=name;face.dataset.initial=Array.from(name)[0]||'◇';const urls=W.__MOJIN_STATUS_OWNER__?.portraitUrls?.(name,person)??[];if(urls.length){const img=node('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';let i=0;img.addEventListener('error',()=>{i++;if(i<urls.length)img.src=urls[i];else img.remove();});img.src=urls[0];face.append(img);}chip.append(face);return chip;}
+ function decorate(el,target,data,bar,m){const extra=bar.querySelector('.mojin-floor-extra');if(mode==='original'){if(decorations.has(el)){undecorate(el);extra.replaceChildren();}return;}const state=updateBlockState(m.mes);const theme=W.__MOJIN_STATUS_OWNER__?.appearance?.()?.theme??'academy';const revision=W.__MOJIN_STATUS_OWNER__?.appearance?.()?.revision??'';
+ // Do not decorate an actively streaming paragraph. Keep its native host DOM intact.
+ const generating=!!(ctx().isGenerating||D.body.classList.contains('generating')); // host events also set the streaming guard
+ const isLast=Number(el.getAttribute('mesid'))===ctx().chat?.length-1;const use=mode==='immersive'&&!(isLast&&(streaming||generating));const old=decorations.get(el);const signature=JSON.stringify([mode,use,m.mes,data?.主角?.姓名,Object.entries({...data?.在场人物,...data?.不在场人物}).map(([k,v])=>[k,v?.姓名]),Object.entries(data?.已归档人物??{}).map(([k,v])=>[k,v?.姓名]),data?.主角?.能力,theme,revision,state?.complete]);
+ if(old?.signature===signature&&old.target===target&&old.extra===extra&&old.paragraphs.every(p=>target.contains(p)&&p.querySelector(':scope > .mojin-floor-speaker'))&&old.children===target.children.length&&old.text===target.textContent)return;
+ undecorate(el);extra.replaceChildren();const paragraphs=[];const record={signature,target,extra,paragraphs,children:target.children.length,text:target.textContent};decorations.set(el,record);
+ if(state){const d=node('details'),q=node('summary',state.complete?'变量更新 · 观测记录（共 '+state.count+' 块）':'变量更新中');d.append(q);if(state.complete)d.append(node('pre',state.body.slice(0,16000)+(state.body.length>16000?'\n…（仅显示前16000字符）':'')));else d.append(node('p','尚未完成的变量块不展开。'));extra.append(d);}
+ if(!use||!data)return;el.classList.add('mojin-floor-immersive');el.dataset.mojinFloorTheme=theme;
+ const people=new Set([data.主角?.姓名,...Object.entries({...data.在场人物,...data.不在场人物}).flatMap(([k,v])=>[k,v?.姓名]),...Object.entries(data.已归档人物??{}).flatMap(([k,v])=>[k,v?.姓名])].filter(Boolean));const abilities=data.主角?.能力??{};
+ for(const p of target.querySelectorAll(':scope > p')){if(p.querySelector('pre,code,blockquote,table,input,button,script,style,a,img,video,audio'))continue;const name=dialogueLabel(p.textContent,people);if(name){p.dataset.mojinDialogue='1';p.prepend(speakerChip(name,name===data.主角?.姓名));paragraphs.push(p);}const ability=abilityLabel(p.textContent,abilities);if(ability){const d=node('details');d.append(node('summary','能力资料 · '+ability));const value=abilities[ability];fields(d,abilityFields(ability,value));extra.append(d);}}record.text=target.textContent;
+ }
+
+ let streaming=false;
+ function sync(){if(dead)return;const c=ctx(),next=D.querySelector('#chat');if(next!==chat){observer?.disconnect();clear();close();exitHistory();chat=next;if(chat){observer=new W.MutationObserver(records=>{if(records.some(r=>r.type==='characterData'?!!r.target.parentElement?.closest('.mes_text')&&!r.target.parentElement?.closest('.mojin-floor-speaker'):!r.target.closest?.('.mojin-floor-tools,.mojin-floor-speaker')&&[...r.addedNodes,...r.removedNodes].some(n=>(n.nodeType===1&&!n.matches?.('.mojin-floor-tools,.mojin-floor-speaker'))||(n.nodeType===3&&!!r.target.closest?.('.mes_text')))))schedule();});observer.observe(chat,{childList:true,subtree:true,characterData:true});}}
+ if(!active(c)||!chat){clear();close();exitHistory();return;}if(linked&&!currentHistory())exitHistory();if(opened){const now=readFloor(c,opened.id,read);if(!now||now.stamp!==opened.stamp||JSON.stringify(now.s)!==opened.signature)close();}
+ for(const [el,bar] of mounted)if(!chat.contains(el)||!el.contains(bar)){bar.remove();el.classList.remove('mojin-floor-novel');undecorate(el);mounted.delete(el);}
+ for(const el of chat.querySelectorAll('.mes[mesid]')){const raw=el.getAttribute('mesid');if(!/^\d+$/.test(raw))continue;const id=Number(raw),m=c.chat?.[id];if(!m||m.is_user||m.is_system||id===0){const old=mounted.get(el);old?.remove();mounted.delete(el);el.classList.remove('mojin-floor-novel');undecorate(el);continue;}const target=el.querySelector('.mes_text');if(!target){mounted.get(el)?.remove();mounted.delete(el);el.classList.remove('mojin-floor-novel');undecorate(el);continue;}let bar=mounted.get(el);if(bar&&target.nextElementSibling!==bar)target.after(bar);if(!bar){bar=node('div',null,'mojin-floor-tools');bar.dataset.observation=String(id).padStart(3,'0');const snap=Object.assign(button('历史快照',()=>open(Number(el.getAttribute('mesid')))),{className:'mj-snap'}),selector=node('select');selector.setAttribute('aria-label','阅读模式');for(const [value,label] of [['original','原始模式'],['novel','小说模式'],['immersive','沉浸模式']]){const op=node('option',label);op.value=value;selector.append(op);}selector.addEventListener('change',()=>setMode(selector.value));bar.append(snap,selector,node('div',null,'mojin-floor-extra'));target.after(bar);mounted.set(el,bar);}bar.dataset.observation=String(id).padStart(3,'0');bar.dataset.observationTheme=W.__MOJIN_STATUS_OWNER__?.appearance?.()?.theme??'academy';let data=null;try{const s=read(id)?.stat_data;if(validSnapshot(s))data=s;}catch(_){}const b=bar.children[0],t=bar.children[1];b.disabled=!data;if(t.value!==mode)t.value=mode;el.classList.toggle('mojin-floor-novel',mode==='novel');decorate(el,target,data,bar,m);}}
+ function schedule(){if(dead||timer!==null)return;timer=W.setTimeout(()=>{timer=null;sync();},80);}
+ for(const k of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','MESSAGE_UPDATED','MESSAGE_SENT','CHARACTER_MESSAGE_RENDERED','GENERATION_STARTED','GENERATION_ENDED','GENERATION_STOPPED']){const stop=listen(k,()=>{if(k==='CHAT_CHANGED'){close();exitHistory();streaming=false;}if(k==='GENERATION_STARTED')streaming=true;if(k==='GENERATION_ENDED'||k==='GENERATION_STOPPED')streaming=false;schedule();});if(stop)stops.push(stop);}
+ W.addEventListener('mojin-status-appearance-change',schedule);schedule();return {open,close,history:currentHistory,exitHistory,refresh:schedule,getMode:()=>mode,setMode(value){if(!dead&&active(ctx())&&!currentHistory())setMode(value);},destroy(){if(dead)return;dead=true;W.clearTimeout(timer);observer?.disconnect();for(const stop of stops)try{stop();}catch(_){}close();exitHistory();clear();W.removeEventListener('mojin-status-appearance-change',schedule);css.remove();}};}
+if(typeof window!=='undefined'&&window.parent?.document){const W=window.parent;W.__MOJIN_FLOOR_UI__?.destroy?.();const ui=createFloor(W,id=>typeof getVariables==='function'?getVariables({type:'message',message_id:id}):null,(k,fn)=>{const t=typeof tavern_events!=='undefined'?tavern_events[k]:null;if(!t||typeof eventOn!=='function')return;const r=eventOn(t,fn);return ()=>{if(typeof r==='function')r();else if(r?.stop)r.stop();else if(typeof eventRemoveListener==='function')eventRemoveListener(t,fn);};});W.__MOJIN_FLOOR_UI__=ui;let stopMvu=null;let ended=false;if(typeof waitGlobalInitialized==='function')Promise.resolve(waitGlobalInitialized('Mvu')).then(()=>{if(ended||W.__MOJIN_FLOOR_UI__!==ui||typeof Mvu==='undefined'||!Mvu.events?.VARIABLE_UPDATE_ENDED)return;const r=eventOn(Mvu.events.VARIABLE_UPDATE_ENDED,ui.refresh);stopMvu=()=>{if(typeof r==='function')r();else if(r?.stop)r.stop();else if(typeof eventRemoveListener==='function')eventRemoveListener(Mvu.events.VARIABLE_UPDATE_ENDED,ui.refresh);};ui.refresh();}).catch(()=>{});const originalDestroy=ui.destroy;ui.destroy=()=>{ended=true;try{stopMvu?.();}finally{originalDestroy();}};window.addEventListener('pagehide',()=>{ui.destroy();if(W.__MOJIN_FLOOR_UI__===ui)delete W.__MOJIN_FLOOR_UI__;},{once:true});}
