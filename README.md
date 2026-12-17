@@ -1,5 +1,7 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
+最新测试版 **0.32.0-r18** · [下载远程卡](cards/0.32.0/MoJinUniverse-0.32.0-r18-remote.json)。
+
 稳定版 **0.31.6** · 499 条世界书，54 篇章，471 事件。统一使用 MJU 建档与剧情标识，移除两个停用的人物条目。世界书协议升级至 2。请从 [cards/0.31.6](cards/0.31.6) 选择 remote 远程卡或 inline 内嵌卡，重新导入并绑定随卡世界书，关闭旧版脚本和旧世界书，新开聊天。旧版卡不会自动切换到新协议。
 
 ## 运行与更新
@@ -127,3 +129,14 @@ python tools/build_book.py local-output/inline.json 0.27.0 local-output/book-pac
 - [独立世界书更新包](cards/0.31.5/MoJinUniverse-0.31.5-worldbook.json)
 
 角色卡与世界书已授权公开；自动化校验与真实酒馆实机验证应分别记录。
+
+## 0.32.0-r18 远程测试版
+
+- [远程测试角色卡](cards/0.32.0/MoJinUniverse-0.32.0-r18-remote.json)（默认测试频道）。
+- [配套内嵌备用卡](cards/0.32.0/MoJinUniverse-0.32.0-r18-inline.json)。
+- [配套世界书包](cards/0.32.0/MoJinUniverse-0.32.0-r18-worldbook.json)（508 条、54 篇章、471 事件）。
+- 运行时 0.32.0 包含 11 个模块（新增时序演算），修正 r18 角色卡版本识别。保留原 r18 快照；测试版世界书使用独立指针 `book-testing-release.json`，不覆盖稳定版。旧版角色卡须重新导入配套卡并新开聊天，不支持无缝跨版本升级。测试版引导器修复请重新导入配套卡，正则同步仍可独立使用。
+- 已通过模块语法、固定提交校验、远程加载模拟、完整世界书校验与稳定版回归；实际酒馆联调仍待确认。稳定版保留 0.31.6。
+
+可通过 `python tools/assemble_release.py --manifest release-testing.json --output output` 重建配套文件。
+

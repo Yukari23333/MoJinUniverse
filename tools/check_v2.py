@@ -22,7 +22,29 @@ if __name__=='__main__':
     stable=json.loads((ROOT/'release-v2.json').read_text(encoding='utf-8'));testing=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'));legacy=json.loads((ROOT/'release.json').read_text(encoding='utf-8'))
     for m in [stable,testing,legacy]:verify_files(m)
     # The checked-out source tracks the highest released channel, not historical builds.
-    m=max([stable,testing],key=lambda v:tuple(map(int,v['version'].split('.'))));target=stable if a.channel=='stable' else testing
+    target=stable if a.channel=='stable' else testing
+    # The r18 test snapshot has its own reproducible extraction pipeline; keep
+    # the existing template regression suite on the unchanged stable release.
+    if testing['cardVersion']=='0.32.0-r18':
+        from build_r18 import build as build_r18, pack as pack_r18
+        from book_pointer import pointer
+        with tempfile.TemporaryDirectory() as td:
+            tmp=Path(td);built,book=build_r18(tmp/'runtime',tmp/'book')
+            assert built=={k:v for k,v in testing.items() if k!='ref'}
+            for n,f in testing['files'].items():
+                assert (tmp/'runtime'/(n+'.js')).read_bytes()==(ROOT/f['path']).read_bytes()
+            for file in (tmp/'book').iterdir():
+                local=ROOT/'dist/book'/testing['version']/file.name
+                assert local.read_bytes()==file.read_bytes()
+                assert subprocess.check_output(['git','show',testing['ref']+':'+str(local.relative_to(ROOT))],cwd=ROOT)==file.read_bytes()
+            assert pointer(tmp/'book',testing['ref'])==json.loads((ROOT/'book-testing-release.json').read_text(encoding='utf-8'))
+            pack_r18(testing,book,tmp/'cards')
+            for file in (tmp/'cards').iterdir():
+                assert file.read_bytes()==(ROOT/'cards/0.32.0'/file.name).read_bytes()
+        subprocess.run(['node',str(ROOT/'tests/test-r18-release.mjs')],check=True,cwd=ROOT)
+        m=stable;target=stable
+    else:
+        m=max([stable,testing],key=lambda v:tuple(map(int,v['version'].split('.'))))
     with tempfile.TemporaryDirectory() as d:
         result=build_v2(m['version'],Path(d));assert result=={k:v for k,v in m.items() if k!='ref'},'release does not match current source'
         for n,f in m['files'].items():assert (Path(d)/(n+'.js')).read_bytes()==(ROOT/f['path']).read_bytes(),f'rebuild mismatch: {n}'
