@@ -5,7 +5,7 @@ HEADING = re.compile(r'^###\s+([A-Z]{3}-\d{6}-[A-Z]+)\s*·\s*([^\n]+)', re.M)
 TAG = re.compile(r'(<%[\s\S]*?%>)')
 DAILY = re.compile(r'^\[(\d{6})\]')
 CHAPTER = re.compile(r'^\[篇章([A-Z]{3})\]')
-READ = 'globalThis.__IF24_EVENT_STATE__.read()'
+READ = 'globalThis.__MJU24_EVENT_STATE__.read()'
 
 
 def derive_cast(entries, db):
@@ -90,18 +90,18 @@ def chapter_view(code, content):
     start = content.index('核心人物:')
     bg = content.index('剧情背景:', start)
     events = content.index('主要事件:', bg)
-    cast = (f'核心人物（本窗口涉及）:\n<%_ for (const label of (__ifEvent.castByChapter["{code}"] || [])) {{ _%>\n'
+    cast = (f'核心人物（本窗口涉及）:\n<%_ for (const label of (__mjuEvent.castByChapter["{code}"] || [])) {{ _%>\n'
             '  - <%- label.slice(4).split("&").join("、") %>\n<%_ } _%>\n\n')
     back = content[bg:events]
-    content = (content[:start]+cast+f'<%_ if (__ifEvent.main["{code}"]) {{ _%>\n'+back+
+    content = (content[:start]+cast+f'<%_ if (__mjuEvent.main["{code}"]) {{ _%>\n'+back+
         '<%_ } else { _%>\n剧情背景:\n  当前仅涉及本篇的前史事件，背景以当期事件及已确立事实为准。\n\n'
         '核心矛盾:\n  只处理当前前史的实际目标与冲突，不提前展开主体故事。\n<%_ } _%>\n\n'+content[events:])
-    content, n = re.subn(r"if \(!indexBlocked\('([A-Z]{3}-\d{6}-[A-Z]+)'\)\)", r"if (__ifEvent.pending['\1'])", content)
+    content, n = re.subn(r"if \(!indexBlocked\('([A-Z]{3}-\d{6}-[A-Z]+)'\)\)", r"if (__mjuEvent.pending['\1'])", content)
     assert n
     # Related arcs not currently selected are not needed by the model.
     if '关联篇章:' in content:
         i=content.index('关联篇章:')
-        content=content[:i]+re.sub(r'(?m)^  ([A-Z]{3}): ([^\n]+)$',r'<%_ if (__ifEvent.chapters["\1"]) { _%>\n  \1: \2\n<%_ } _%>',content[i:])
+        content=content[:i]+re.sub(r'(?m)^  ([A-Z]{3}): ([^\n]+)$',r'<%_ if (__mjuEvent.chapters["\1"]) { _%>\n  \1: \2\n<%_ } _%>',content[i:])
     return content
 
 

@@ -2,7 +2,7 @@
   "protocols": {
     "loader": 2,
     "save": 1,
-    "book": 1,
+    "book": 2,
     "extension": 1
   },
   "modules": [

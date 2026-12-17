@@ -38,7 +38,7 @@ def contract_for(book,db):
     chapters={m[1] for title in names if (m:=re.match(r'^\[篇章([A-Z]{3})\]',title))}
     assert chapters==set(db['chapters']),'book/runtime chapters mismatch'
     rules=sorted(e['comment'] for e in rows if category(e['comment'])=='rules')
-    assert '[变量]变量列表' in rules and any(e['comment']=='[变量]变量列表' and '【IF25·时点证据】' in e['content'] for e in rows)
+    assert '[变量]变量列表' in rules and any(e['comment']=='[变量]变量列表' and '【MJU25·时点证据】' in e['content'] for e in rows)
     return {'events':dict(sorted(expected.items())),'chapters':sorted(chapters),'rules':rules}
 
 def build_package(card,version,previous=(),root=ROOT):

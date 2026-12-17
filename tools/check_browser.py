@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Run public mock-host UI tests against the latest immutable testing bundle."""
+"""Run public mock-host UI tests against the stable bundle."""
 import json,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-m=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'))
+m=json.loads((ROOT/'release-v2.json').read_text(encoding='utf-8'))
 version=m['version']
 tests=[('test-browser-v2.py',[])]
 for module,test in [('card-manager','test-card-ui.py'),('floor','test-floor-ui.py'),('module-hub','test-module-ui.py'),('save-migration','test-save-ui.py')]:

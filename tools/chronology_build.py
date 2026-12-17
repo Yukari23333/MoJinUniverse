@@ -58,23 +58,23 @@ def chronology(db, entries):
 def apply_worldbook(entries, facts):
     for e in entries:
         label=e['comment'];content=e['content']
-        if label.startswith('[人物]') and "histDateIF<'2019-07-11'" in content:
+        if label.startswith('[人物]') and "histDateMJU<'2019-07-11'" in content:
             names=label[4:].split('&')
             # For undated characters use the actual save (including explicit initial relations) as evidence.
             names_js=__import__('json').dumps(names,ensure_ascii=False)
-            gate=f"!__ifEvent.profileReady({names_js})"
-            content=content.replace("histDateIF && histDateIF<'2019-07-11'",gate,1)
+            gate=f"!__mjuEvent.profileReady({names_js})"
+            content=content.replace("histDateMJU && histDateMJU<'2019-07-11'",gate,1)
             content=content.replace('<历史时期人物参考>','<同期人物参考>\n- 下列仅为已确认的原作前情；未确定的年龄、身份、能力与关系以本局为准。',1).replace('</历史时期人物参考>','</同期人物参考>',1)
             if '<%_ } else { _%>' in content:
                 # Add a caution only outside the early historical branch, without touching event predicates.
                 marker='</同期人物参考>\n<%_ } else { _%>'
                 content=content.replace(marker,marker+'\n<人物资料约束>以下为原作参考档案，当前年龄、身份、关系和能力以本局实际已确立事实为准；未发生的原作结果不得提前成立。</人物资料约束>',1)
         elif label=='[世界观]学园都市':
-            content=content.replace("(d && d<'2019-07-11')", "!__ifEvent.cityProfileReady",1)
+            content=content.replace("(d && d<'2019-07-11')", "!__mjuEvent.cityProfileReady",1)
             content=content.replace('# 城市概况','# 城市概况\n以下为原作成熟阶段的城市参考，未确认建成的设施和技术不得提前视为存在。',1)
         elif re.search(r"d=>!d\|\|d>='2019-07-11'",content):
             name=label.split(']',1)[1] if ']' in label else '暗部组织'
             name='雾秋女子学院' if name in ('雾丘女学院','雾丘女子学院') else name
-            content=re.sub(r"\(d=>!d\|\|d>='2019-07-11'\|\|d>='\d{4}-\d{2}-\d{2}'\)\(__ifEvent.date\|\|''\)",f'__ifEvent.placeReady({__import__("json").dumps(name,ensure_ascii=False)})',content)
+            content=re.sub(r"\(d=>!d\|\|d>='2019-07-11'\|\|d>='\d{4}-\d{2}-\d{2}'\)\(__mjuEvent.date\|\|''\)",f'__mjuEvent.placeReady({__import__("json").dumps(name,ensure_ascii=False)})',content)
         if '雾丘女学院' in label:e['comment']=label.replace('雾丘女学院','雾秋女子学院')
         e['content']=content.replace('雾丘女学院','雾秋女子学院').replace('雾丘女子学院','雾秋女子学院')

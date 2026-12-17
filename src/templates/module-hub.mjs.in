@@ -43,7 +43,7 @@ export function createModuleRegistry({context,notify=()=>{},timers=globalThis,pr
  return Object.freeze({apiVersion:1,register,enable,retry,resetPreferences,list,panels,sync,destroy(){if(dead)return;dead=true;stopSet(new Set(modules.keys()));modules.clear();}});
 }
 export function createModuleHub(W,listen){const D=W.document;let dialog=null,surface='status',dead=false,identity=null;const stops=[],preferences=createModulePreferences(()=>W.localStorage);
- function context(){const c=W.SillyTavern?.getContext?.()||{},card=c.characters?.[c.characterId],v=[card?.data?.character_version,card?.character_version].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());if(c.characterId==null||c.groupId||!v.length||!v.every(x=>x===CARD_VERSION)||!String(c.chat?.[0]?.mes??'').includes('<IF建档>'))return null;return JSON.stringify([c.characterId,card?.avatar??'',c.getCurrentChatId?.()??c.chatId??'']);}
+ function context(){const c=W.SillyTavern?.getContext?.()||{},card=c.characters?.[c.characterId],v=[card?.data?.character_version,card?.character_version].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());if(c.characterId==null||c.groupId||!v.length||!v.every(x=>x===CARD_VERSION)||!String(c.chat?.[0]?.mes??'').includes('<MJU建档>'))return null;return JSON.stringify([c.characterId,card?.avatar??'',c.getCurrentChatId?.()??c.chatId??'']);}
  function close(){dialog?.remove();dialog=null;}
  function node(tag,text){const e=D.createElement(tag);if(text!=null)e.textContent=text;return e;}
  function render(){if(!dialog||dead)return;const box=dialog;if(!context()||context()!==identity||W.__MOJIN_FLOOR_UI__?.history?.()){close();return;}

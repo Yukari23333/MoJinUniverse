@@ -1,4 +1,4 @@
-// Index IF: stateless turn operations. The caller owns validation and persistence.
+// Index MJU: stateless turn operations. The caller owns validation and persistence.
 export function applyTurnOperations(stat, { knownEvents, chapterMeta }) {
   const operations = Array.isArray(stat.本轮操作) ? stat.本轮操作 : [];
   const lines = stat.篇章管理.篇章;

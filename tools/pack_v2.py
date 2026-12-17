@@ -36,7 +36,7 @@ def pack(source,manifest):
     for s,title in zip(scripts,titles,strict=False):s['name']=title
     for s,n in zip(scripts,modules,strict=True):
         f=manifest['files'][n];b=(ROOT/f['path']).read_bytes();assert hashlib.sha256(b).hexdigest()==f['sha256'] and len(b)==f['bytes'];s['content']=b.decode('utf-8')
-    data['creator_notes']+=' 运行时版本 '+manifest['version']+'；世界书随卡提供，也可从仓库取得分类包，通过世界书管理器预览并绑定。角色卡兼容标识及世界书协议不变。'
+    data['creator_notes']+=' 运行时版本 '+manifest['version']+'；世界书随卡提供，也可从仓库取得分类包，通过世界书管理器预览并绑定。世界书协议 2，请重新导入随卡世界书并新开聊天。'
     remote=copy.deepcopy(source);d=remote['data'];s=scripts[0].copy();bootstrap=re.sub(r'(?m)^export ', '',(ROOT/'loaders/bootstrap-v2.mjs').read_text(encoding='utf-8'))
     s.update(name='MJU · 远程加载',info='整包校验、缓存优先、双渠道及诊断',content=bootstrap+'\nvoid bootstrap('+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+');\n')
     d['extensions']['tavern_helper']['scripts']=[s];d['creator_notes']+=' 首次启用 V2 需导入本卡，远程脚本不可用时可使用内嵌版。'

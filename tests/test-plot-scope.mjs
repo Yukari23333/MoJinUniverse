@@ -4,7 +4,7 @@ const code=readFileSync(process.argv[2],'utf8');
 const start=code.indexOf('const PLOT_CARD_VERSION='),end=code.indexOf('const chatIdentity=',start);
 assert.ok(start>=0&&end>start);
 const active=new Function(code.slice(start,end)+'return activePlotContext;')();
-const valid={characterId:0,chatId:'a',characters:[{avatar:'a.png',data:{character_version:'0.25-phase5'}}],chat:[{mes:'<IF建档>'}]};
+const valid={characterId:0,chatId:'a',characters:[{avatar:'a.png',data:{character_version:'0.25-phase5'}}],chat:[{mes:'<MJU建档>'}]};
 assert.equal(active(valid),JSON.stringify([0,'a.png','a']));
 assert.equal(active({...valid,groupId:'group'}),null);
 assert.equal(active({...valid,chat:[{mes:'unrelated'}]}),null);

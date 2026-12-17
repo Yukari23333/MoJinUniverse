@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 const source=readFileSync(process.argv[2]||'src/templates/save-migration.mjs.in','utf8');
 const {PORTABLE_KEY,validatePortraits,readPortable,mergePortraits,createNativeChat,saveFilename}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const image='data:image/png;base64,AAAA', image2='data:image/png;base64,BBBB';
-const chat=[{mes:'<IF建档>',extra:{variables:{stat_data:{foo:1}}}},{mes:'选中版本',swipes:['另一个版本','选中版本'],swipe_id:1,swipe_info:[{extra:{variables:{stat_data:{foo:2}}}},{extra:{variables:{stat_data:{foo:3}}}}],unknown:{keep:true}}];
+const chat=[{mes:'<MJU建档>',extra:{variables:{stat_data:{foo:1}}}},{mes:'选中版本',swipes:['另一个版本','选中版本'],swipe_id:1,swipe_info:[{extra:{variables:{stat_data:{foo:2}}}},{extra:{variables:{stat_data:{foo:3}}}}],unknown:{keep:true}}];
 const metadata={variables:{plot:{finished:['a']}},other:['x']};
 const snapshot=JSON.stringify({chat,metadata});
 const parsed=createNativeChat({chat,metadata,portraits:{'@player':image,'npc:御坂美琴':image2}}).trimEnd().split('\n').map(JSON.parse);

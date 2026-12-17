@@ -92,7 +92,7 @@ const validator={safeParse(s){
 
 const ARC_META=/*@DATA:META@*/;
 const PRE_EVENTS=new Set(/*@DATA:PRE_EVENTS@*/);
-const WINDOW_MARK='【IF25·时点证据】';
+const WINDOW_MARK='【MJU25·时点证据】';
 const castLabel=x=>[x?.name,x?.comment].find(v=>typeof v==='string'&&v.startsWith('[人物]'))||'';
 const EVENT_CAST=Object.freeze(/*@DATA:EVENT_CAST@*/);
 let lastSelectionFlags=null,lastSelectionKey='',lastSelection=null;
@@ -120,7 +120,7 @@ function windowPick(rows,s){
  return x=>{const k=/^\[(\d{6}|篇章[A-Z]{3})\]/.exec(windowLabel(x))?.[1];return !k?null:k.startsWith('篇章')?!!selection.chapters[k.slice(2)]:days.has(k)};
 }
 function windowKey(scope,book,s){const w=windowSelection(s);return JSON.stringify([scope,book,w.days,Object.keys(w.chapters).sort()]);}
-const WINDOW_BOOK="学园都市 IF · 原点档案 0.25 世界书（架构重构四期）";
+const WINDOW_BOOK="学园都市 MJU · 原点档案 0.25 世界书（架构重构四期）";
 async function writeDateWindow(s,guard=()=>true){
  const binding=getCharWorldbookNames('current');
  let name=binding?.primary;
@@ -164,7 +164,7 @@ async function writeDateWindow(s,guard=()=>true){
 const win=(()=>{try{return window.parent.document?window.parent:window}catch(_){return window}})();
 win.__MOJIN_PLOT_OWNER__?.destroy?.();
 const PLOT_CARD_VERSION=/*@DATA:CARD_VERSION@*/;
-function activePlotContext(c){const card=c?.characters?.[c.characterId],versions=[card?.data?.character_version,card?.character_version].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim());if(c?.characterId==null||c.groupId||!versions.length||!versions.every(v=>v===PLOT_CARD_VERSION)||!String(c.chat?.[0]?.mes??'').includes('<IF建档>'))return null;return JSON.stringify([c.characterId,card?.avatar??'',c.getCurrentChatId?.()??c.chatId??'']);}
+function activePlotContext(c){const card=c?.characters?.[c.characterId],versions=[card?.data?.character_version,card?.character_version].filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim());if(c?.characterId==null||c.groupId||!versions.length||!versions.every(v=>v===PLOT_CARD_VERSION)||!String(c.chat?.[0]?.mes??'').includes('<MJU建档>'))return null;return JSON.stringify([c.characterId,card?.avatar??'',c.getCurrentChatId?.()??c.chatId??'']);}
 const chatIdentity=()=>activePlotContext(win.SillyTavern?.getContext?.()??{});
 let chatEpoch=0;
 function state(){
@@ -193,8 +193,8 @@ const eventStateController=Object.freeze({
   return {date,...eventFlags(snapshot),...windowSelection(snapshot),...deriveChronologyView(snapshot,CHRONOLOGY)};}
 
 });
-win.__IF24_EVENT_STATE__=eventStateController;
-win.dispatchEvent(new win.Event('if24-event-state-ready'));
+win.__MJU24_EVENT_STATE__=eventStateController;
+win.dispatchEvent(new win.Event('mju24-event-state-ready'));
 let castInjection=null,castKey='';
 function clearCast(){const old=castInjection;castInjection=null;castKey='';if(old)try{old.uninject()}catch(e){console.warn('[MoJin cast cleanup]',e)}}
 function syncCast(s){
@@ -203,7 +203,7 @@ function syncCast(s){
  if(key===castKey)return;
  clearCast();if(!names.length)return;
  // Scan-only injection: ordinary green-light matching, no message/history edits.
- castInjection=injectPrompts([{id:'IF24-cast-keywords',position:'none',depth:0,role:'system',content:names.join('、'),should_scan:true,filter:()=>!dead&&chatEpoch===epoch&&chatIdentity()===scope}],{once:false});
+ castInjection=injectPrompts([{id:'MJU24-cast-keywords',position:'none',depth:0,role:'system',content:names.join('、'),should_scan:true,filter:()=>!dead&&chatEpoch===epoch&&chatIdentity()===scope}],{once:false});
  castKey=key;
 }
 function syncWindow(snapshot,force=false){
@@ -221,10 +221,10 @@ function syncWindow(snapshot,force=false){
  });queue=job;return job;
 }
 const controller={sync:(s)=>syncWindow(s,true)};
-win.__IF24_DATE_WINDOW__=controller;
+win.__MJU24_DATE_WINDOW__=controller;
 let warning='';
 function schedule(force=false){if(dead)return Promise.resolve();clearTimeout(syncTimer);syncTimer=null;return syncWindow(null,force).then(r=>{if(r)warning='';return r}).catch(e=>{
- const msg=String(e?.message||e);if(msg!==warning){warning=msg;console.warn('[IF24 日期窗口]',msg);if(!msg.includes('聊天已切换'))win.toastr?.warning?.(msg)}
+ const msg=String(e?.message||e);if(msg!==warning){warning=msg;console.warn('[MJU24 日期窗口]',msg);if(!msg.includes('聊天已切换'))win.toastr?.warning?.(msg)}
  });}
 for(const e of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED','MESSAGE_UPDATED','MESSAGE_EDITED','GENERATION_ENDED']){
  if(tavern_events[e])listen(tavern_events[e],()=>{if(e==='CHAT_CHANGED'){chatEpoch++;lastKey='';clearCast();invalidateEventCache();return schedule(true)}if(syncTimer===null)syncTimer=setTimeout(()=>{syncTimer=null;void schedule()},50)});
@@ -249,7 +249,7 @@ if(tavern_events.GENERATION_STARTED)listen(tavern_events.GENERATION_STARTED,()=>
 if(tavern_events.GENERATION_AFTER_COMMANDS)listen(tavern_events.GENERATION_AFTER_COMMANDS,()=>syncCast(state()));
 win.addEventListener('mojin-opening-ready',scheduleReady);
 function scheduleReady(){return schedule()}
-function destroy(){if(dead)return;dead=true;clearTimeout(syncTimer);syncTimer=null;for(const stop of stops.splice(0))try{stop()}catch(_){}clearCast();win.removeEventListener('mojin-opening-ready',scheduleReady);window.removeEventListener('pagehide',destroy);if(win.__IF24_DATE_WINDOW__===controller)delete win.__IF24_DATE_WINDOW__;if(win.__IF24_EVENT_STATE__===eventStateController)delete win.__IF24_EVENT_STATE__;if(win.__MOJIN_PLOT_OWNER__?.destroy===destroy)delete win.__MOJIN_PLOT_OWNER__;}
+function destroy(){if(dead)return;dead=true;clearTimeout(syncTimer);syncTimer=null;for(const stop of stops.splice(0))try{stop()}catch(_){}clearCast();win.removeEventListener('mojin-opening-ready',scheduleReady);window.removeEventListener('pagehide',destroy);if(win.__MJU24_DATE_WINDOW__===controller)delete win.__MJU24_DATE_WINDOW__;if(win.__MJU24_EVENT_STATE__===eventStateController)delete win.__MJU24_EVENT_STATE__;if(win.__MOJIN_PLOT_OWNER__?.destroy===destroy)delete win.__MOJIN_PLOT_OWNER__;}
 win.__MOJIN_PLOT_OWNER__={destroy};window.addEventListener('pagehide',destroy,{once:true});
 schedule();
 waitGlobalInitialized('Mvu').then(()=>{
@@ -259,11 +259,11 @@ waitGlobalInitialized('Mvu').then(()=>{
   if(!chatIdentity())return;
   if(v?.stat_data?.篇章管理){
    const report=applyTurnOperations(v.stat_data,{knownEvents,chapterMeta:ARC_META});
-   if(report.rejected.length)console.warn('[IF24 本轮操作]',report.rejected);
+   if(report.rejected.length)console.warn('[MJU24 本轮操作]',report.rejected);
   }
   advance(v,old);
   if(v?.stat_data)updateHistoryLine(v.stat_data);
-  if(v?.stat_data){return syncWindow(v.stat_data).catch(e=>console.warn('[IF24 日期窗口]',e))}
+  if(v?.stat_data){return syncWindow(v.stat_data).catch(e=>console.warn('[MJU24 日期窗口]',e))}
  });
  schedule();
 }).catch(e=>{if(!dead)console.warn('[MoJin MVU initialization]',e)});

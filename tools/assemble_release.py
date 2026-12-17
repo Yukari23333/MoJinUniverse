@@ -20,6 +20,6 @@ def assemble(manifest,output):
     base.unlink()
     return package
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,default=ROOT/'release-testing.json');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,default=ROOT/'release-v2.json');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     m=json.loads(a.manifest.read_text(encoding='utf-8'));pkg=assemble(m,a.output)
     print('Assembled cards and worldbook:',m['version'],pkg['manifest']['count'])
