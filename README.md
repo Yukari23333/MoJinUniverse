@@ -116,3 +116,14 @@ python tools/build_book.py local-output/inline.json 0.27.0 local-output/book-pac
 ### 世界书 0.31.5 文案复审
 
 仅调整模型可见文本，清理旧开发术语与已取消功能相关说明，统一使用世界线变动；保留全部 501 条目、触发配置、事件编号、EJS 逻辑及内部兼容标识。最新分类包为 `worldbook/0.31.5/`；运行时版本不变，不导出或发布角色卡。新增 AI 可见文字回归校验。
+
+### 0.31.5 正式发布
+
+稳定与测试渠道统一至 0.31.5，旧版协议 1 保底入口不变。世界书 0.31.5 已通过独立远程指针提供，保留 501 条目与兼容协议。
+
+导入文件：
+- [完整远程角色卡](cards/0.31.5/MoJinUniverse-0.31.5-remote.json)
+- [完整内嵌角色卡](cards/0.31.5/MoJinUniverse-0.31.5-inline.json)
+- [独立世界书更新包](cards/0.31.5/MoJinUniverse-0.31.5-worldbook.json)
+
+角色卡与世界书已授权公开；自动化校验与真实酒馆实机验证应分别记录。
