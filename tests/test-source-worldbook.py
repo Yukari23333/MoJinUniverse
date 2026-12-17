@@ -1,12 +1,15 @@
 """Official book source, generated package and card assembly are the same data."""
-import json,sys,tempfile
+import json,sys,tempfile,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from assemble_release import assemble
 book=json.loads((ROOT/'worldbook/source.json').read_text(encoding='utf-8'))
-published=ROOT/'worldbook/0.31.4'
+published=ROOT/'worldbook/0.31.5'
 m=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'))
+for entry in book['entries']:
+    visible=re.sub(r'<%[\s\S]*?%>', '', entry['content'])
+    assert not re.search(r'取消的功能|本卡|永久改写|开发者|开发阶段|测试阶段|TODO|FIXME|GitHub|源代码|重构版|技术结算|技术边界|待补|占位符',visible),entry['comment']
 with tempfile.TemporaryDirectory() as d:
     out=Path(d);pkg=assemble(m,out)
     assert pkg['manifest']['count']==len(book['entries'])==501
