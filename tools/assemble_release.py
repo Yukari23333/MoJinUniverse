@@ -6,6 +6,14 @@ from build_runtime import ROOT
 from build_book import build_package,dump
 from pack_v2 import pack
 def assemble(manifest,output):
+    if manifest['cardVersion']=='0.32.0-r18':
+        import tempfile
+        from build_r18 import build,pack as pack_r18
+        with tempfile.TemporaryDirectory() as d:
+            tmp=Path(d);built,package=build(tmp/'runtime',tmp/'book')
+            assert built=={k:v for k,v in manifest.items() if k!='ref'}
+            pack_r18(manifest,package,output)
+            return package
     source=json.loads((ROOT/'card/source.json').read_text(encoding='utf-8'))
     source['data']['character_book']=json.loads((ROOT/'worldbook/source.json').read_text(encoding='utf-8'))
     output.mkdir(parents=True,exist_ok=True)
