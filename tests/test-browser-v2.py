@@ -2,7 +2,9 @@ import json,hashlib,base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
-base=json.loads((root/'release-v2.json').read_text())
+# This suite executes bootstrap-v2.mjs. The live channel now requires loader v3.
+base=json.loads((root/'loaders/stable-0330.json').read_text(encoding='utf-8'))
+assert base['protocols']['loader']==2
 def fixture(ver):
  sources={n:'window.parent.executed.push('+json.dumps(ver+':'+n)+');\n' for n in base['modules']}
  m={**base,'version':ver,'ref':hashlib.sha1(ver.encode()).hexdigest(),'files':{n:{'path':f'dist/{ver}/{n}.js','sha256':hashlib.sha256(s.encode()).hexdigest(),'bytes':len(s.encode())} for n,s in sources.items()}}
