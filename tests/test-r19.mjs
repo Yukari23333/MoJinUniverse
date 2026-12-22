@@ -51,7 +51,7 @@ const fetch=async url=>{
  count++;return new Response(read(f.path));
 };
 const S=service(remote,{localStorage,fetch,crypto:{}});
-if(published)assert.deepEqual(m,json('release-v2.json'));
+if(published)assert.deepEqual(m,json(terminal&&json('release-v2.json').version!==rev?'loaders/stable-0330.json':'release-v2.json'));
 const {bundle}=await S.select(m,S.channel());
 assert.equal(count,m.modules.length);assert.ok(await S.verified(bundle,m));
 for(const [i,n] of m.modules.entries()){

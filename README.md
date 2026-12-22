@@ -1,6 +1,16 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
-## 正式版 0.33.0
+## 正式远程版 0.33.1
+
+[下载新版远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.1/MoJinUniverse-0.33.1-remote.json) · [内嵌备用卡 0.33.0](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-inline.json) · [配套世界书 0.33.0](cards/0.33.0/MoJinUniverse-0.33.0-worldbook.json)
+
+**升级需要重新导入远程卡。** 请先备份聊天，停用旧卡脚本，启用新版随卡脚本和正则，绑定「魔禁宇宙 0.33.0」世界书。角色数据和世界书版本仍为 0.33.0，维护终端显示运行版本 0.33.1。请勿同时启用两张卡。
+
+首次打开需要联网。建档和状态栏先启动，地图、日历和手机共用的终端资源在后台准备。刷新时优先复用已校验的浏览器缓存。维护终端支持切换线路、查看诊断及清空下载缓存。清空缓存后需重新下载，外部依赖也可能需要联网。
+
+已在 SillyTavern 1.19.1 独立测试数据目录中验证首次联网加载、刷新复用及首次地图展开。未测试真实模型生成。
+
+## 0.33.0 角色数据与内嵌版
 
 [下载内嵌卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-inline.json) · [下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-remote.json) · [配套世界书包](cards/0.33.0/MoJinUniverse-0.33.0-worldbook.json)
 
