@@ -22,7 +22,13 @@ if __name__=='__main__':
     subprocess.run([sys.executable,str(ROOT/'tools/check_local_cards.py')],check=True,cwd=ROOT)
     stable=json.loads((ROOT/'release-v2.json').read_text(encoding='utf-8'));testing=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'));legacy=json.loads((ROOT/'release.json').read_text(encoding='utf-8'))
     for m in [stable,testing,legacy]:verify_files(m)
-    if stable['cardVersion']=='0.32.1':
+    if stable['cardVersion']=='0.33.0':
+        from stable_0330 import export, OUT
+        export(stable,OUT,verify=True)
+        subprocess.run(['node','tests/test-r19.mjs','0.33.0'],cwd=ROOT,check=True)
+        stable=json.loads((ROOT/'loaders/legacy-0316.json').read_text(encoding='utf-8'))
+        verify_files(stable)
+    elif stable['cardVersion']=='0.32.1':
         from stable_0321 import verify
         verify(stable)
         # The historical template and fixtures describe 0.31.6, not 0.32.1.

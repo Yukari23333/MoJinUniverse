@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash,webcrypto} from 'node:crypto';
 import ejs from 'ejs';
 const rev=process.argv[2]||'r19';
-const published=rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
+const terminal=rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
 const runtime=published?'dist/'+rev+'/':'local-output/'+rev+'/runtime/';
 const {createBookManager,verifyPackage}=await import('../'+runtime+'book-manager.js');
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
@@ -16,11 +16,11 @@ const code=d=>scripts(d)[0].content;
 const m=JSON.parse(code(remote).match(/void bootstrap\((.*)\);\n$/)[1]);
 const mod=n=>read(runtime+n+'.js');
 assert.equal(m.cardVersion,version);assert.equal(scripts(remote).length,1);
-assert.equal(m.modules.length,11);
+assert.equal(m.modules.length,terminal?12:11);
 for(const d of [remote,inline]){
  assert.equal(d.character_version,m.cardVersion);
- assert.deepEqual(d.character_book,r18.character_book);
- assert.deepEqual(d.extensions.regex_scripts,r18.extensions.regex_scripts);
+ assert.deepEqual(d.character_book,terminal?inline.character_book:r18.character_book);
+ assert.deepEqual(d.extensions.regex_scripts,terminal?inline.extensions.regex_scripts:r18.extensions.regex_scripts);
 }
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)}};
 function service(d,w){
@@ -53,7 +53,7 @@ const fetch=async url=>{
 const S=service(remote,{localStorage,fetch,crypto:{}});
 if(published)assert.deepEqual(m,json('release-v2.json'));
 const {bundle}=await S.select(m,S.channel());
-assert.equal(count,11);assert.ok(await S.verified(bundle,m));
+assert.equal(count,m.modules.length);assert.ok(await S.verified(bundle,m));
 for(const [i,n] of m.modules.entries()){
  assert.equal(hash(bundle.sources[n]),hash(mod(n)),n);
  assert.equal(hash(scripts(inline)[i].content),hash(mod(n)),n);
@@ -63,8 +63,8 @@ assert.equal((await offline.select(m,S.channel())).mode,'本地缓存');
 await assert.rejects(service(remote,{localStorage:storage(),fetch:async()=>new Response('wrong')}).select(m,'testing'),/没有可用完整版本/);
 assert.doesNotMatch(mod('card-manager'),/预览脚本同步|预览引导器补装/);
 assert.match(mod('card-manager'),/预览正则同步/);
-console.log('PASS pinned base, corrupt mirror fallback, 11-module parity, cache, tamper rejection');
-const pack=published?json('cards/0.32.1/MoJinUniverse-0.32.1-worldbook.json'):json('cards/0.32.0/MoJinUniverse-0.32.0-r18-worldbook.json');
+console.log('PASS pinned base, corrupt mirror fallback, module parity, cache, tamper rejection');
+const pack=published?json(root+'MoJinUniverse-'+version+'-worldbook.json'):json('cards/0.32.0/MoJinUniverse-0.32.0-r18-worldbook.json');
 const verified=await verifyPackage(pack,hash);
 assert.deepEqual(verified.current.toSorted((a,b)=>a.id-b.id),remote.character_book.entries.toSorted((a,b)=>a.id-b.id));
 const broken=structuredClone(pack);broken.parts['rules.json']+=' ';
@@ -72,7 +72,7 @@ await assert.rejects(verifyPackage(broken,hash),/校验失败/);
 const cp=structuredClone;
 
 function convert(book){return {entries:Object.fromEntries(book.entries.map(e=>[e.id,{uid:e.id,comment:e.comment,content:e.content,key:e.keys,keysecondary:e.secondary_keys??[],constant:e.constant,disable:!e.enabled,order:e.insertion_order,position:1,displayIndex:e.extensions?.display_index??e.id,extensions:e.extensions??{},selective:!!e.selective}]))};}
-function host(initial=base,{failSave=false}={}){const books=new Map(initial?[['old',cp(initial)]]:[]);let binding={primary:initial?'old':null,additional:['other']},chat='a',generating=false,writes=0;const c={characters:[{avatar:'test.png'}],characterId:0,getCurrentChatId:()=>chat,get isGenerating(){return generating;},convertCharacterBook:convert,loadWorldInfo:async n=>books.has(n)?cp(books.get(n)):null,saveWorldInfo:async(n,b)=>{writes++;if(!failSave)books.set(n,cp(b));},updateWorldInfoList:async()=>{}};const storage=new Map(),W={document:{body:{dataset:{}}},SillyTavern:{getContext:()=>c},crypto:webcrypto,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};const api=n=>({getCharWorldbookNames:()=>cp(binding),getWorldbookNames:()=>[...books.keys()],rebindCharWorldbooks:async(_,b)=>{binding=cp(b)}})[n];return {books,W,api,get binding(){return cp(binding)},get writes(){return writes},switchChat:()=>{chat='b'},generate:()=>{generating=true}};}
+function host(initial=base,{failSave=false}={}){const books=new Map(initial?[['old',cp(initial)]]:[]);let binding={primary:initial?'old':null,additional:['other']},chat='a',generating=false,writes=0;const c={characters:[{avatar:'test.png',character_version:version}],characterId:0,chat:[{mes:'<MJU建档>'}],getCurrentChatId:()=>chat,get isGenerating(){return generating;},convertCharacterBook:convert,loadWorldInfo:async n=>books.has(n)?cp(books.get(n)):null,saveWorldInfo:async(n,b)=>{writes++;if(!failSave)books.set(n,cp(b));},updateWorldInfoList:async()=>{}};const storage=new Map(),W={document:{body:{dataset:{}}},SillyTavern:{getContext:()=>c},crypto:webcrypto,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};const api=n=>({getCharWorldbookNames:()=>cp(binding),getWorldbookNames:()=>[...books.keys()],rebindCharWorldbooks:async(_,b)=>{binding=cp(b)}})[n];return {books,W,api,get binding(){return cp(binding)},get writes(){return writes},switchChat:()=>{chat='b'},generate:()=>{generating=true}};}
 
 for(const mode of ['apply','switchChat','generate']){
  const h=host(null);
@@ -102,7 +102,7 @@ for(const ready of [true,false])for(const narrativeMode of ['story','sandbox']){
 const view=Function('snapshot',p.slice(0,p.indexOf('const win='))+p.slice(p.indexOf('const CHRONOLOGY='),p.indexOf('const GEN_PREP_MS='))+
  'return {date:snapshot.时空.日期,...eventFlags(snapshot),...windowSelection(snapshot),...deriveChronologyView(snapshot,CHRONOLOGY)}');
 const templates=entries.filter(x=>x.content.includes('<%')).map(x=>ejs.compile(x.content));
-assert.equal(templates.length,451);
+assert.equal(templates.length,terminal?455:451);
 for(const date of ['1962-10-10','2019-07-11','2019-08-15','2020-01-10']){
  const s=cp(initial);s.时空.日期=date;
  const before=cp(s),r=view(s);
@@ -111,14 +111,14 @@ for(const date of ['1962-10-10','2019-07-11','2019-08-15','2020-01-10']){
  assert.deepEqual(s,before);
 }
 delete globalThis.__MJU_EVENT_STATE__;
-console.log('PASS custom + A/B/C preset constraints, narrative switches, 1804 template renders');
+console.log('PASS custom + A/B/C preset constraints, narrative switches, ',templates.length*4,'template renders');
 const events={},chat=[{mes:'<MJU建档>'},{mes:'opening'}],old={stat_data:initial};
 let scope='one',pending=null,injected=0,reply={},analysis=false,request,triggered=0,lock;
 const gate={assertIdle:()=>{},acquire:()=>lock={},owns:t=>lock===t,release:()=>lock=null,reason:()=>null};
-const source={identity:()=>scope,state:()=>initial,validate:()=>true,flags:()=>({next:{},blocked:{},excluded:{}}),
+const source={identity:()=>scope,state:()=>initial,validate:()=>true,facts:()=>({}),flags:()=>({next:{},blocked:{},excluded:{}}),
  timeline:()=>[['2019-07-11 01:00','AAA-190711-A',[],null,'2019-07-11'],['2019-07-11 02:00','AAA-190711-B',['AAA-190711-A'],null,'2019-07-11'],['2019-07-12 00:00','AAA-190712-A',[],null,'2019-07-12']],
  chapters:()=>({}),resolveBook:()=>pending??{rows:[]}};
-const win={document:{},SillyTavern:{getContext:()=>({chat})},__MJU_DATE_WINDOW__:{jumpSource:source},__MJU_EVENT_STATE__:{operationGate:gate},Event,addEventListener(){},removeEventListener(){},dispatchEvent(){}};
+const win={document:{},SillyTavern:{getContext:()=>({chat})},__MJU_DATE_WINDOW__:{jumpSource:source},__MJU_EVENT_STATE__:{operationGate:gate,chapterStates:()=>({})},Event,addEventListener(){},removeEventListener(){},dispatchEvent(){}};
 win.parent=win;
 const mocks={window:win,tavern_events:new Proxy({},{get:(_,k)=>k}),eventOn:(k,f)=>{events[k]=f},
  Mvu:{getMvuData:({message_id})=>message_id===1?old:reply,isDuringExtraAnalysis:()=>analysis},
@@ -142,7 +142,13 @@ assert.ok(j.settlementContext());
 const done=id=>({类型:'完成',事件:id});
 function settle(ops){
  const v=cp(old);v.stat_data.本轮操作=ops;
- const receipt=j.applyTarget(v,old);assert.ok(receipt);j.markSettled(v,receipt);reply=v;
+ const receipt=j.applyTarget(v,old);assert.ok(receipt);
+ if(terminal){
+   // 0.33.0 resolves jump operations in the shared plot reducer.
+   const resolve=Function('timeline','eventFlags',p.slice(p.indexOf('function canSettleAt'),p.indexOf('function applyTurnOperations'))+'return resolveOperations')(source.timeline(),source.flags);
+   v.stat_data.本轮操作=resolve(v.stat_data.本轮操作,v.stat_data,true,()=>{});
+ }
+ j.markSettled(v,receipt);reply=v;
  assert.equal(v.stat_data.时空.日期,target[0]);assert.equal(j.settlementContext(),null);
  return v.stat_data.本轮操作;
 }

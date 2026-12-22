@@ -4,6 +4,10 @@ import {createHash} from 'node:crypto';
 import {createService} from '../loaders/bootstrap-v2.mjs';
 const real=JSON.parse(readFileSync(new URL('../release-v2.json',import.meta.url),'utf8'));
 const sources=Object.fromEntries(real.modules.map(n=>[n,readFileSync(new URL('../'+real.files[n].path,import.meta.url),'utf8')]));
+// Use the shipped loader for the current bundle, keep the historical loader for fixtures.
+const remote=JSON.parse(readFileSync(new URL('../cards/'+real.version+'/MoJinUniverse-'+real.version+'-remote.json',import.meta.url),'utf8'));
+const source=remote.data.extensions.tavern_helper.scripts[0].content;
+const shipped=Function(source.slice(0,source.indexOf('const escapeHTML'))+';return createService')();
 const realBundle={manifest:real,sources};const make=(version,extra=false)=>{const modules=[...real.modules,...(extra?['extra']:[])],sources=Object.fromEntries(modules.map(n=>[n,'// '+version+' '+n+' 学园都市\n']));const files=Object.fromEntries(modules.map(n=>[n,{path:`dist/${version}/${n}.js`,sha256:createHash('sha256').update(sources[n]).digest('hex'),bytes:Buffer.byteLength(sources[n])}]));return {manifest:{...real,version,modules,files,ref:createHash('sha1').update(version).digest('hex')},sources}};
 const base=make('0.26.0'),higher=make('0.26.1',true),stale=make('0.25.9'),unrelated={...make('0.27.0').manifest,protocols:{...higher.manifest.protocols,save:99}};
 const response=text=>({ok:true,text:async()=>text});
@@ -11,7 +15,7 @@ function host(fetcher=async()=>{throw Error('offline')}){const store=new Map(),h
 const sourceResponse=(u,bundles)=>{for(const b of bundles){if(u.includes(b.manifest.ref)){const n=b.manifest.modules.find(n=>u.endsWith('/'+b.manifest.files[n].path));if(n)return response(b.sources[n])}}throw Error('unknown file')};
 const cache=(w,b,c='stable')=>{const p=b.manifest.protocols;w.store.set(`mojin:runtime:v2:${c}:${p.loader}/${p.save}/${p.book}/${p.extension}/${b.manifest.cardVersion}/${b.manifest.worldbook}`,JSON.stringify(b))};
 let count=0;async function test(name,f){await f();console.log('PASS',name);count++}
-await test('real release SHA-256 checks',async()=>{assert.ok(await createService(host()).verified(realBundle,real));assert.ok(!await createService(host()).verified({...realBundle,sources:{...sources,opening:sources.opening+'!'}},real))});
+await test('real release SHA-256 checks',async()=>{assert.ok(await shipped(host()).verified(realBundle,real));assert.ok(!await shipped(host()).verified({...realBundle,sources:{...sources,opening:sources.opening+'!'}},real))});
 await test('protocols independent; extra module allowed; order/duplicate invalid',()=>{const s=createService(host());assert.ok(s.compatible(higher.manifest,base.manifest));assert.ok(!s.compatible(unrelated,base.manifest));assert.ok(!s.valid({...higher.manifest,modules:[...higher.manifest.modules,'extra']}));assert.ok(!s.valid({...higher.manifest,modules:[...higher.manifest.modules].reverse()}))});
 await test('verified cache starts without any network request and is reused',async()=>{const w=host(),s=createService(w);cache(w,base);const a=s.select(base.manifest,'stable'),b=s.select(base.manifest,'stable');assert.equal(a,b);const x=await a;assert.equal(x.mode,'本地缓存');assert.equal(w.hits.length,0);assert.ok(Object.isFrozen(x.bundle.sources));assert.equal(await s.select(base.manifest,'stable'),x)});
 await test('parallel mirrors choose highest compatible release',async()=>{let release;const gate=new Promise(r=>release=r);const w=host(async u=>{await gate;return response(JSON.stringify(u.includes('raw.githubusercontent')?stale.manifest:u.includes('testingcf')?unrelated:higher.manifest))});const s=createService(w),p=s.latest(base.manifest,'stable');assert.equal(w.hits.length,3);assert.equal(p,s.latest(base.manifest,'stable'));release();assert.equal((await p).version,higher.manifest.version)});

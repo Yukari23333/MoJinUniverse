@@ -1,6 +1,16 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
-最新测试版 **0.32.0-r18** · [下载远程卡](cards/0.32.0/MoJinUniverse-0.32.0-r18-remote.json)。
+## 正式版 0.33.0
+
+[下载内嵌卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-inline.json) · [下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-remote.json) · [配套世界书包](cards/0.33.0/MoJinUniverse-0.33.0-worldbook.json)
+
+**请新开聊天，旧存档不受支持。** 两张卡选一张导入，启用随卡脚本与正则，绑定随卡世界书「魔禁宇宙 0.33.0」，停用旧卡脚本和重复世界书。远程卡启动时需下载 12 个模块，浏览器缓存空间不足时可能重复下载。内嵌卡自带模块，两版均需外部依赖。
+
+新版整合地图导航、剧情日历、手机消息、动态与学都新闻，包含 508 条世界书和 471 个事件。三项自动刷新独立设置，默认关闭。开启后同轮最多额外请求三次，可能计费。修复了删楼、隐藏回复、保存设置和重抽或编辑时的刷新计数问题。已通过离线模拟测试，真实酒馆与在线模型待验证。
+
+## 历史版本
+
+测试版 **0.32.0-r18** · [下载远程卡](cards/0.32.0/MoJinUniverse-0.32.0-r18-remote.json)。
 
 **正式版 0.32.1** · 508 条世界书，54 篇章，471 事件，11 个运行模块。包含 r20 的跳时中断、延迟结算、跨版本界面、依赖加载和频道切换修复。
 

@@ -6,6 +6,9 @@ from build_runtime import ROOT
 from build_book import build_package,dump
 from pack_v2 import pack
 def assemble(manifest,output):
+    if manifest['cardVersion']=='0.33.0':
+        from stable_0330 import export
+        return export(manifest,output)
     if manifest['cardVersion']=='0.32.1':
         from stable_0321 import make
         import tempfile

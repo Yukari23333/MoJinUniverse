@@ -1,64 +1,69 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.32.1",
-  "cardVersion": "0.32.1",
-  "worldbook": "魔禁宇宙",
+  "version": "0.33.0",
+  "cardVersion": "0.33.0",
+  "worldbook": "魔禁宇宙 0.33.0",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.32.1/mvu-loader.js",
+      "path": "dist/0.33.0/mvu-loader.js",
       "bytes": 4759,
       "sha256": "309b530c0f1294d4c8e3419d29d033a6fccc10c9ead2373dc0d47eaa518f6dd6"
     },
     "schema": {
-      "path": "dist/0.32.1/schema.js",
-      "bytes": 16290,
-      "sha256": "55070a7516c3f7b8ed278d398bc1fb017aa0911d9729e9a2cd679a0d3561b309"
+      "path": "dist/0.33.0/schema.js",
+      "bytes": 16507,
+      "sha256": "2978498e5d36d28440ccb11775699746238cfdbecdecb40fa4de5fe784a84011"
     },
     "plot-window": {
-      "path": "dist/0.32.1/plot-window.js",
-      "bytes": 144652,
-      "sha256": "09520d853fd783abbafff8184bb4feb41511dd1397566f1ef30b6cbad80682cf"
+      "path": "dist/0.33.0/plot-window.js",
+      "bytes": 155915,
+      "sha256": "322d9958cc0e93aea131f915b114156e1b30bd7550c4de13b025b3cf5abc8e16"
     },
     "opening": {
-      "path": "dist/0.32.1/opening.js",
-      "bytes": 601942,
-      "sha256": "f540fc573a2f07d38e0b164d867b18ddcd0a56895e52063c7dcf62524fb0131f"
+      "path": "dist/0.33.0/opening.js",
+      "bytes": 604916,
+      "sha256": "c3e0189cfa0ae5ba7b1bdd7a7da0bbafd91ebfb4216da473e3addbcff8857c1c"
     },
     "status-bar": {
-      "path": "dist/0.32.1/status-bar.js",
-      "bytes": 146909,
-      "sha256": "1825fc759e8328742ef0872a65d04191267723516b1332b0474ce67437ce237e"
+      "path": "dist/0.33.0/status-bar.js",
+      "bytes": 5727299,
+      "sha256": "0382ffcdd4a1371b3ec5efeca173dbb6f8a61db7f955653ab620ee4c4d0d1dc8"
     },
     "book-manager": {
-      "path": "dist/0.32.1/book-manager.js",
-      "bytes": 36301,
-      "sha256": "6f05b6adc404155f52225d6d31f315527598c78c41d9ad104ca1c4f990c85d2a"
+      "path": "dist/0.33.0/book-manager.js",
+      "bytes": 39853,
+      "sha256": "ff8f33f06d3220032c3b79031e808cc58d48372c7bdc29ac086663ee4b37b155"
     },
     "card-manager": {
-      "path": "dist/0.32.1/card-manager.js",
-      "bytes": 23411,
-      "sha256": "ded2151e2263f8b3525e25dcfecb30d7d091e8ffa87522204477fca5b3367a5d"
+      "path": "dist/0.33.0/card-manager.js",
+      "bytes": 25655,
+      "sha256": "dc0db635f7b3585f0110ff184c8f358acc8ecc6ae4d170a3f51e47340efeafda"
     },
     "floor": {
-      "path": "dist/0.32.1/floor.js",
-      "bytes": 57630,
-      "sha256": "dc44fd5d1f2b0eae23bc65723c39c5e77fdb8e48a370bb00703d5a001453536a"
+      "path": "dist/0.33.0/floor.js",
+      "bytes": 59793,
+      "sha256": "50aaf169d29c5aef061e13d09b5a54932b9e41a2661efeea589527868888e708"
     },
     "module-hub": {
-      "path": "dist/0.32.1/module-hub.js",
-      "bytes": 20436,
-      "sha256": "323c336ca4ea7fd183be04575669a4533831584a12b371d990a099f9d2352e34"
+      "path": "dist/0.33.0/module-hub.js",
+      "bytes": 20867,
+      "sha256": "515947e42e893c4e09c6abdb602d66844844fbbee24414e8b780a3b8a010622c"
     },
     "save-migration": {
-      "path": "dist/0.32.1/save-migration.js",
-      "bytes": 6917,
-      "sha256": "36e60d945a698a87fd318662c49b909f0ed825fcd28589212288c74d0698d69f"
+      "path": "dist/0.33.0/save-migration.js",
+      "bytes": 9108,
+      "sha256": "03107430edfcee53ae46400b40acde375df3399e12b7dc0a66d4c8f944a3c2ff"
     },
     "time-jump": {
-      "path": "dist/0.32.1/time-jump.js",
-      "bytes": 24237,
-      "sha256": "dc2e38ebd4e7dba2289e7a5e3e6e3ac6b143756fd7e25b74391f9e8d06024346"
+      "path": "dist/0.33.0/time-jump.js",
+      "bytes": 62083,
+      "sha256": "6259db58a2ee83de0729ee8a47602aacc61ec974610faf87d9db01c659009a7d"
+    },
+    "phone": {
+      "path": "dist/0.33.0/phone.js",
+      "bytes": 94199,
+      "sha256": "1913be8b02c5757a1118d26df57fad0731203e2d72a75fa76b8aad72dbad03a4"
     }
   },
   "protocols": {
@@ -78,7 +83,8 @@
     "floor",
     "module-hub",
     "save-migration",
-    "time-jump"
+    "time-jump",
+    "phone"
   ],
-  "ref": "c30de1af23f753757ee30a42655d41bfeb602d07"
+  "ref": "9a33a9dff39d9203df9ae04047ad37afb1d6f742"
 }
