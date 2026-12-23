@@ -1,5 +1,11 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
+## 开发预览 01
+
+[下载综合预览卡（含同名世界书）](cards/preview/MoJinUniverse-preview-01.json) · [改动与验证范围](cards/preview/README.md)
+
+请新建聊天，启用随卡脚本和正则，绑定新卡内的「魔禁宇宙 0.33.0 综合预览 01」世界书。首次加载需要联网。正式版更新渠道保持不变。
+
 ## 正式远程版 0.33.1
 
 [下载新版远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.1/MoJinUniverse-0.33.1-remote.json) · [内嵌备用卡 0.33.0](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-inline.json) · [配套世界书 0.33.0](cards/0.33.0/MoJinUniverse-0.33.0-worldbook.json)

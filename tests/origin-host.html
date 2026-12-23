@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline'; connect-src 'none'; img-src data: blob:; frame-src 'self' about:">
+<title>魔禁宇宙 · 放学后的商店街</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#e0ecfb 0,transparent 360px),#f5f8fd;color:#263957;font:16px/1.9 system-ui,"Microsoft YaHei",sans-serif}
+main,footer{width:min(880px,96%);margin:auto}
+main{padding:clamp(22px,7vh,78px) 4% 30px;min-height:calc(100dvh - 110px)}
+.head{display:flex;align-items:center;gap:12px;color:#315887;font-size:13px;letter-spacing:.12em}
+.head b{font:900 19px system-ui;color:#104893;letter-spacing:-.035em}
+.head time{margin-left:auto;letter-spacing:.07em;font:600 13px monospace}
+h1{font-size:clamp(24px,4vw,37px);letter-spacing:.07em;margin:clamp(20px,5vh,50px) 0 6px;color:#183962}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 24px}
+nav button{font:inherit;font-size:13px;background:transparent;border:1px solid #bccde3;padding:4px 14px;border-radius:25px;color:#36547b;cursor:pointer}
+nav button[aria-pressed=true]{background:#24579f;border-color:#24579f;color:white}
+#chat{font-size:17px;line-height:2}
+footer{position:sticky;bottom:0;padding:6px 0;background:linear-gradient(transparent,#f5f8fd 24%);z-index:12}
+#send_form{text-align:center;color:#5f7390;font-size:12px;margin-top:8px}
+@media(max-width:580px){#chat{font-size:15px}nav button{padding:4px 10px}.head{letter-spacing:0}main{min-height:calc(100dvh - 86px)}}
+@media(max-width:380px){.head{gap:8px;font-size:12px}.head time{font-size:11px;white-space:nowrap}}
+</style>
+<style>body{background:linear-gradient(#e2eeff,#f5f8fe 58%);min-height:100dvh;color:#1d3049}
+main,footer{width:min(780px,100%);margin:auto;background:#fbfcff}
+main{padding:0 clamp(16px,5vw,52px) 12px;min-height:calc(100dvh - 168px);position:relative}
+.ac-street{position:relative;display:block;width:calc(100% + 2 * clamp(16px,5vw,52px));height:clamp(84px,21vw,132px);margin:0 calc(-1 * clamp(16px,5vw,52px)) -14px;mask-image:linear-gradient(black 65%,transparent)}
+main .head{position:relative;color:#1161d6;letter-spacing:.04em;font-size:12px}
+main .head b{font:italic 950 17px "Segoe UI",system-ui;letter-spacing:-.06em;color:#1161d6}
+main h1{font:700 clamp(23px,4vw,34px)/1.55 "Noto Serif SC","Songti SC",serif;letter-spacing:.04em;margin:5px 0 14px}
+#chat{font:500 clamp(15px,2.7vw,18px)/1.9 "Noto Serif SC","Songti SC",serif;letter-spacing:.025em}
+#chat p:not([data-mojin-dialogue]){margin:0 0 .9em}
+#chat .mojin-floor-avatar{border-radius:50%}
+#chat .mojin-floor-speaker[title="御坂美琴"] .mojin-floor-avatar:empty{background:var(--ac-face) center 18%/cover;color:transparent}
+#chat .mojin-floor-speaker[title="御坂美琴"] .mojin-floor-avatar:empty:before{display:none}
+footer{background:linear-gradient(transparent,#fbfcff 11%);padding:16px clamp(10px,3vw,30px) max(10px,env(safe-area-inset-bottom));z-index:9}
+#send_form{display:block;text-align:left;font:12px/1.5 system-ui;color:#526b88;margin:5px}
+#send_textarea{width:100%!important;min-height:44px!important;height:46px;background:#f0f5fc;color:#1d3049;margin:3px 0 0!important;border:1px solid #dde7f4!important;padding:10px 14px!important;font:16px/1.45 system-ui!important;resize:vertical}
+#send_textarea::placeholder{font-size:13px;color:#5b6f8c}
+details.ac-demo{margin:8px 0 0;font:13px/1.6 system-ui;color:#43658a}
+.ac-demo summary{cursor:pointer;min-height:36px;padding:8px 0}
+.ac-demo button{min-height:40px}
+@media(min-width:820px){main{min-height:calc(100dvh - 172px)}body{padding:0 max(0px,calc((100vw - 780px)/2))}}
+@media(max-height:640px){.ac-street{height:102px}footer{padding-top:8px}main h1{margin:1px 0 8px}#chat p{margin-bottom:.58em}}
+</style>
+<main>
+<svg class="ac-street" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+<linearGradient id="mj-sky" x1="0" x2=".24" y1="0" y2="1">
+      <stop stop-color="#65b0eb"/><stop offset=".54" stop-color="#a4dafe"/><stop offset="1" stop-color="#fff2d5"/>
+    </linearGradient>
+    <linearGradient id="mj-house" x1=".35" x2=".65" y1="0" y2="1">
+      <stop stop-color="#548dd0"/><stop offset=".65" stop-color="#91c1e3"/><stop offset="1" stop-color="#bccfda"/>
+    </linearGradient>
+    <linearGradient id="mj-glass"><stop stop-color="#2278bc"/><stop offset=".65" stop-color="#adddf8"/><stop offset="1" stop-color="#70aed7"/></linearGradient>
+    <pattern id="mj-lights" width="7" height="6" patternUnits="userSpaceOnUse">
+     <rect width="5.5" height="3.6" fill="#eeffff" opacity=".65"/>
+    </pattern>
+    <g id="mj-tower">
+     <path d="M0 60V3h4V0h15v3h6v57" fill="url(#mj-house)"/>
+     <path d="M1 6h19v47H1z" fill="url(#mj-lights)"/><path d="M20 3h6v53h-6z" fill="#5698cb"/>
+    </g>
+    <g id="mj-mill">
+     <path d="M-1 0l-2.4 80h7L1 0" fill="#6ba1c6"/><path d="M0 0l-1.5 80H4L1 0" fill="#fbffff"/>
+     <g id="mj-blade"><path d="M-1 0Q-3 -33 -1 -45Q3 -18 1 0" fill="#fff"/><path d="M-1 0Q-3 -33 -1 -45L0 0" fill="#649cc8" opacity=".6"/><path d="M-1 -44l-.6 8h1.7z" fill="#ff9270"/></g>
+     <use href="#mj-blade" transform="rotate(120)"/><use href="#mj-blade" transform="rotate(240)"/>
+     <circle r="3.5" fill="#78aace"/><circle r="2.9" cx="1" cy="-.4" fill="#fff"/>
+    </g>
+    <g id="mj-train">
+     <path d="M0 0h93v14H0z" fill="#eaf7fd"/><path d="M0 9h93v2H0z" fill="#1e77d2"/>
+     <path d="M2 2h9v11H2zm77 0h10v11H79z" stroke="#9dbacc" fill="#cddfed" stroke-width=".7"/>
+     <path d="M3 3h3v5H3zm4 0h3v5H7zm6 0h12v5H13zm14 0h12v5H27zm14 0h9v5H41zm11 0h11v5H52zm13 0h12v5H65zm15 0h3v5h-3zm5 0h3v5h-3z" fill="#437499"/>
+     <path d="M18 0h14l-9 12H9zM44 0h24L55 14H31z" fill="#fff" opacity=".32"/>
+    </g>
+    <symbol id="mj-air" viewBox="0 0 360 130">
+     <path fill="url(#mj-sky)" d="M0 0h360v130H0z"/>
+     <g fill="#f9feff">
+      <path d="M-8 52q7-12 21-7 9-11 21-6 10-15 21-10 9-15 27-8 7 1 9 12 10-2 14 5 7-2 13 6 19-11 34 0l23 3-37 4-147 9z" opacity=".85"/>
+      <path d="M116 65q8-7 18-6 3-7 15-6 5-6 14-5 9-13 20-8 4-12 18-9 8 0 11 13 12-3 16 6l21 4zM266 48q10-15 24-13 8-8 14-8 2-10 12-10 10-15 22-8 6-18 30-12v55z"/>
+      <path d="M20 27l60-9-33 7zM165 25l51-11-27 8zM24 11l35-4-24 5z" opacity=".55"/>
+     </g>
+     <path d="M0 50l40-3 21-6 15 3 11-4 35 5-44 3-6 5 48-3 22 3 15-2 14 3 24-8 47 7-15 4 73-9 17-9 19 1 24-7v52H0" fill="#cfebfa"/>
+     <path d="M9 57L216 -3M96 44L252 -2" stroke="white" stroke-width="1.2" opacity=".7"/>
+     <path d="M101 22l4 1 8-6 3 .5-5 6 5 1 3-2 1 .4-1.4 3 1.4 2-3-1-7-.5-3 5h-2l1-6-7-1z" fill="#6599c0" transform="rotate(-14 110 24) scale(.75)"/>
+     <path fill="#aecde4" d="M0 74v-9h19v-8h13v16h13V58h5v-8h9v13h31V51h8v10h6v14h8V63h11v2h4V54h8v11h42V54h26v6h7V47h4v12h20v-3h15v-3h17v3h20v-4h14v6h30V46h12v19h20v62H0z"/>
+     <g opacity=".8">
+      <use href="#mj-tower" transform="translate(4 59) scale(.66)"/><use href="#mj-tower" x="22" y="62"/><use href="#mj-tower" transform="translate(49 68) scale(.7)"/>
+      <use href="#mj-tower" x="86" y="72"/><use href="#mj-tower" x="116" y="61"/><use href="#mj-tower" transform="translate(146 65) scale(.72)"/>
+      <use href="#mj-tower" x="190" y="59"/><use href="#mj-tower" x="231" y="70"/><use href="#mj-tower" transform="translate(275 60) scale(.75)"/><use href="#mj-tower" x="292" y="65"/>
+     </g>
+     <g transform="translate(155 44) scale(.66)"><use href="#mj-mill" transform="rotate(0)"/></g>
+     <g transform="translate(249 33)"><path d="M-1 0l-2 82h7L1 0" fill="#679ac5"/><path d="M0 0l-1 82h5L1 0" fill="white"/>
+       <g transform="rotate(41)"><use href="#mj-blade"/><use href="#mj-blade" transform="rotate(120)"/><use href="#mj-blade" transform="rotate(240)"/></g>
+       <circle r="4" fill="#77a5c9"/><circle r="3.1" cx="1" cy="-.5" fill="#fff"/>
+     </g>
+     <path d="M170 100V54l12-5 9 4v47" fill="url(#mj-glass)"/><path d="M181 49v48M175 52v50M186 52v50" stroke="#f0ffff"/>
+     <g transform="translate(314 44)"><path d="M0 70V7L28 0l16 4v80" fill="#588ac0"/><path d="M0 7l28-7v69H0z" fill="url(#mj-glass)"/><path d="M0 14l28-7 16 4M0 21l28-7 16 4M0 28l28-7 16 4M0 35l28-7 16 4" stroke="#daefff" stroke-width="1.8" fill="none"/><path d="M6 6v-9h13v5m-8-5v-14" fill="#759ec1" stroke="#7498ba"/></g>
+     <path d="M65 94V46l9-4 13 4v51" fill="url(#mj-glass)"/><path d="M74 42v48" stroke="white"/><path d="M65 48l9-4 13 4M65 53l9-4 13 4M65 58l9-4 13 4M65 63l9-4 13 4" stroke="#d4e7f6" fill="none" stroke-width="2"/>
+     <g transform="translate(-21 80) skewY(-3)">
+      <path d="M0 14h410v11H0z" fill="#537caa"/><path d="M0 14h410v3H0z" fill="#f9fcff"/>
+      <path d="M0 21h410" stroke="#accbda" stroke-width="4"/><path d="M105 20l9 12v39h18V32l11-11M265 22l9 12v39h18V34l11-13" fill="#7897b4"/>
+      <use href="#mj-train" x="115"/><use href="#mj-train" x="210"/><use href="#mj-train" x="305"/>
+     </g>
+     <g fill="none" stroke="#3c6891">
+       <path d="M-1 20Q161 92 368 37M-1 14Q135 88 365 29" opacity=".6" stroke-width=".65"/>
+       <path d="M33 7v113M300 34v91" stroke-width="2.6"/><path d="M14 25h41M24 14h19m-20 10l10 12 11-12M288 47h27m-24-1 9 8 11-8" stroke-width="1.6"/>
+       <path d="M0 5Q13 12 33 13Q143 53 300 43L360 13M0 34l33 9q184 51 267 17l73-35M0 16l33 7q125 67 267 24l71-38" stroke-width=".8"/>
+     </g>
+     <path d="M-1 67h56v63H-1z" fill="#497ab2"/><path d="M0 68h54v15H0z" fill="#3361ad"/><path d="M0 67h56M0 82h56" stroke="#ecfaff" stroke-width="2"/>
+     <text x="4" y="78.5" font-family="Microsoft YaHei,sans-serif" font-weight="600" font-size="9" fill="#fff">七福神通り</text>
+     <path d="M0 86h60l10 18H0" fill="#edb183"/><path d="M3 87h7l4 14H4zm17 0h7l6 14H24zm19 0h7l6 14h-9z" fill="#fff5d5"/>
+     <g fill="#539a9e"><circle cx="334" cy="92" r="16"/><circle cx="364" cy="82" r="20"/><circle cx="303" cy="104" r="11"/><circle cx="76" cy="96" r="12"/></g>
+     <g fill="#86c5a1"><circle cx="327" cy="84" r="9"/><circle cx="356" cy="72" r="12"/><circle cx="345" cy="81" r="9"/><circle cx="69" cy="90" r="7"/></g>
+    </symbol>
+ </defs><use href="#mj-air"/>
+</svg>
+
+ <div class="head"><b>MJU</b>学园都市　/　第七学区<time>07.19　FRI</time></div>
+ <h1>放学后的商店街</h1>
+ <nav aria-label="试用情景"><button>同行</button><button>离场</button><button>归档</button><button>地点不明</button></nav>
+ <div id="chat"><div class="mes" mesid="1"><div class="mes_text"></div></div></div>
+</main>
+<footer><div id="send_form">本机试用　·　本机模拟 · 日历跳时及设置中的存档管理</div></footer>
+<script>
+{
+  const version="0.33.0";
+  const ctx={characterId:0,chatId:'stage7',characters:[{character_version:version}],chat:[{mes:'<MJU建档>'},{mes:''}]};
+  const sample={
+  "本轮操作": [],
+  "时空": {
+    "日期": "2019-07-11",
+    "时间": "00:00",
+    "地点": ""
+  },
+  "篇章管理": {
+    "焦点篇章": null,
+    "篇章": {
+      "ACF": {
+        "进展": "学园都市已经建立。",
+        "已完成": [
+          "ACF-621009-A"
+        ],
+        "参与": "未参与"
+      }
+    },
+    "焦点模式": "自动"
+  },
+  "主角": {
+    "姓名": "{{user}}",
+    "性别": null,
+    "年龄": null,
+    "身份": "",
+    "外貌": "",
+    "能力": {},
+    "关系": {}
+  },
+  "世界线变动": {},
+  "人物": {}
+};
+  const ability=(等级,进度,效果)=>({体系:'科学侧',等级,进度,效果});
+  const person=(身份,分组,地点='',主角知情=false)=>({分组,地点,主角知情,性别:null,年龄:null,外貌:'',身份,能力:{},关系:{}});
+  sample.主角={姓名:'浅野澪',性别:'女',年龄:16,身份:'高中一年级 · 广播部',
+    外貌:'深蓝色短发，左耳挂着一只白色耳机，书包侧袋里露出一截录音笔。',
+    能力:{声场干涉:ability(4,62,'在一小片区域内控制声音的传播方向，放大或抵消特定频率的声音。')},
+    关系:{佐天泪子:'一起收集校园传闻的朋友',初春饰利:'曾帮广播部修好电脑'}};
+  sample.时空={日期:'2019-07-19',时间:'16:32',地点:'第七学区-七福神商店街'};
+  sample.人物={
+    佐天泪子:{...person('栅川中学一年级','在场'),关系:{主角:'放学后一起逛街的朋友',初春饰利:'同班好友'},外貌:'长直黑发，耳边别着白色花饰。'},
+    御坂美琴:{...person('常盘台中学二年级','在场'),能力:{电击使:ability(5,0,'操纵电流与磁场。')}},
+    初春饰利:{...person('风纪委员 · 第177支部','不在场','街心小公园',true),关系:{佐天泪子:'同班好友'}},
+    白井黑子:{...person('常盘台中学一年级','不在场','常盘台校外宿舍'),能力:{空间移动:ability(4,0,'将接触到的物体移动到指定位置。')}},
+    上条当麻:person('某高中一年级','已归档')
+  };
+  // Include a previous-day reference, two actual changes on the same day and one without a known date.
+  Object.assign(sample.篇章管理,{焦点篇章:'LEM',焦点模式:'自动'});
+  Object.assign(sample.篇章管理.篇章,{
+    LEM:{进展:'广播部收到一份停电前的录音。',已完成:['LEM-190718-D','LEM-190719-A','LEM-190719-B'],参与:'直接'},
+    IDX:{进展:'商店街的目击者提供了新线索。',已完成:['IDX-190719-A'],参与:'间接'}
+  });
+  sample.世界线变动={
+    W001:{实际时间:'2019-07-19 14:20',来源:'LEM-190719-B',事实:'广播部提前收到一份电流杂音的录音。',待核对事件:['LEM-190719-C'],持续约束:'核对录音来源后再决定是否播出。',适用范围:['广播部']},
+    W002:{实际时间:'2019-07-19 16:05',来源:'W001',事实:'小号独奏与录音中失真的片段重合。',待核对事件:[]},
+    W003:{来源:'广播部的旧记录',事实:'唱片内页留有一张没有日期的便签。',待核对事件:[]}
+  };
+  let data;
+  const cases=[
+    '佐天泪子拉着你在一家旧唱片店门前停下脚步。御坂美琴刚投下一枚硬币，自动贩卖机便响了两声，滚出了三罐汽水。',
+    '佐天泪子看了眼手表，朝你挥了挥手。十分钟后，手机亮了一下。她发来一张二手书店的照片，画面中央是你找了很久的那张唱片。',
+    '翻到相册末尾，你看见一张褪色的票根。那次和佐天泪子一起找唱片的经历，已经收进了旧档案。',
+    '你们拐进一条陌生的街道。路牌被常春藤盖住大半，地图也没法确定你们到底在哪儿。'
+  ];
+  const tabs=[...document.querySelectorAll('nav button')];
+  const choose=i=>{
+    data=structuredClone(sample);
+    if(i===1)Object.assign(data.人物.佐天泪子,{分组:'不在场',地点:'二手书店',主角知情:true});
+    if(i===2)data.人物.佐天泪子.分组='已归档';
+    if(i===3)data.时空.地点='街道';
+    tabs.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
+    const lines=['雨刚停。商店街的遮阳棚还在滴水，积水里倒映着一排慢慢转动的白色风车。',cases[i],
+      '浅野澪：「等一下，听见了吗？」','【能力：声场干涉】',
+      '你摘下一边耳机。人群的脚步声渐渐淡去，隔着玻璃橱窗，传来一段略带沙哑的小号独奏。'];
+    if(i===0)lines.splice(0,lines.length,
+      '电车从头顶驶过，车窗的反光一格一格掠过你和美琴的鞋尖。',
+      '御坂美琴：「这首歌，你也听过吧？」',
+      '她把一只耳机递过来。你刚接住，口袋里的手机就振了一下。','是佐天发来的消息。');
+    if(i===0)lines.push(
+      '【私信｜佐天泪子｜2019-07-19 16:22】那就五点在东江奶茶见，我把唱片带上！〔地点｜东江奶茶（第7学区分店）〕',
+      '【通知｜第177支部｜2019-07-19 16:25】雨后路面湿滑，经过商店街请注意脚下。〔地点｜七福神商店街〕',
+      '【群聊｜放学后｜初春饰利｜2019-07-19 16:28】明天早上九点半见。〔地点｜街心小公园〕',
+      '【群聊｜放学后｜御坂美琴｜2019-07-19 16:30】我也会去，记得带伞。',
+'【动态｜佐天泪子｜2019-07-19 16:13】挑了半小时唱片，出来才发现雨停了。今天的运气还没用完嘛！〔地点｜宿舍街二手书店〕',
+      '【论坛｜失物招领｜雨伞收藏家｜2019-07-19 16:15】捡到一把透明伞，伞柄上有个呱太挂件。已经交给店员啦。〔地点｜东江奶茶（第7学区分店）〕',
+      '【论坛｜都市传说｜电车末班生｜2019-07-19 16:20】有人说铁桥底下能听见一小段钢琴声。我去听了十分钟，只有头顶的巴士响。〔地点｜自动巴士检查场北侧铁桥〕',
+      '【新闻｜学区生活报｜2019-07-19 09:40】清扫机器人有了自己的斑马线。第七学区一条小巷里画出了半米宽的斑马线，供清扫机器人往返充电站。',
+      '【新闻｜学园都市通讯｜2019-07-19 16:27】旧唱片市集开进七福神商店街。高架桥下摆出了二十多箱旧唱片，每当电车经过，摊主就得把唱针抬起来几秒。〔地点｜七福神商店街〕',
+      '【新闻｜校园广播站｜2019-07-19 16:21】学都中央站前的周末旧书交换会移到一楼长廊，凭一本旧书就能参加。〔地点｜学都中央站前购物广场〕',
+      '【动态｜佐天泪子｜2019-07-19 16:28】店员问我奶茶要几分糖，我说和平时一样。然后想起来，今天是第一次来这家店……〔地点｜东江奶茶（第7学区分店）〕');
+    ctx.chat[1].mes=lines.join('\n\n');
+    document.querySelector('.mes_text').replaceChildren(...lines.filter(t=>!/^【(?:私信|群聊|通知|动态|论坛|新闻)｜/.test(t)).map(t=>Object.assign(document.createElement('p'),{textContent:t})));
+    window.dispatchEvent(new Event('mju-focus-change'));
+  };
+  tabs.forEach((el,i)=>el.onclick=()=>choose(i));
+  choose(0);
+  Object.assign(window,{
+    SillyTavern:{getContext:()=>ctx},Mvu:{events:{}},tavern_events:{},waitGlobalInitialized:async()=>{},
+    getVariables:opt=>opt?.type==='message'?{stat_data:data}:{MoJin建档:{ready:true,readingLayout:true,speakerAvatars:true,abilityBeautify:true,variableRecord:false}},
+    __MJU_EVENT_STATE__:{snapshot:()=>data,derive:eventFlags,chapterStates},
+    toastr:{warning:text=>document.querySelector('#send_form').textContent=text}
+  });
+  function chooseFocus(active, timeline, date, preEvents, flags, preferred) {
+  const scores = new Map(active.map(k => [k, {k, next: '9999-12-31 23:59', today: 0}]));
+  for (const [at, id] of timeline) {
+    const row = scores.get(id.split('-')[0]);
+    if (!row || flags.next[id] || flags.blocked[id]) continue;
+    const day = at.slice(0, 10);
+    if (day === date) row.today++;
+    if (day >= date && !preEvents.has(id) && at < row.next) row.next = at;
+  }
+  if (preferred && scores.has(preferred)) return preferred;
+  return [...scores.values()].sort((a,b) =>
+    a.next.localeCompare(b.next) || b.today - a.today || a.k.localeCompare(b.k)
+  )[0]?.k ?? null;
+}
+function deriveChapterStates(snapshot, flags, timeline, chapterMeta, preEvents) {
+  const date = snapshot?.时空?.日期 ?? '', lines = snapshot?.篇章管理?.篇章 ?? {};
+  const focus = snapshot?.篇章管理?.焦点篇章;
+  const result = {};
+  if (!date) return result;
+  const grouped = new Map();
+  for (const row of timeline) {
+    const k = row[1].split('-')[0];
+    if (!grouped.has(k)) grouped.set(k, []);
+    grouped.get(k).push(row);
+  }
+  for (const [k, meta] of Object.entries(chapterMeta)) {
+    const rows = grouped.get(k) ?? [], line = lines[k];
+    const matches = ([at,,,span]) => span ? span[0] <= date && date < span[1] : at.slice(0,10) === date;
+    const today = k === 'ACF' || meta.start === meta.end ? rows.some(row => !preEvents.has(row[1]) && matches(row)) : date >= meta.start && date <= meta.end;
+    const preToday = rows.some(row => preEvents.has(row[1]) && matches(row));
+    if (!line && !today && !preToday) continue;
+    const pending = rows.filter(([,id]) => !flags.next[id] && !flags.blocked[id]);
+    if (line?.中止 === true) result[k] = '已中止';
+    else if (!pending.length) result[k] = '已结束';
+    else if (today && pending.some(([,id]) => !preEvents.has(id))) result[k] = '进行中';
+    else if (preToday || (date < meta.start && rows.some(([,id]) => preEvents.has(id) && flags.next[id]))) result[k] = '前史';
+    else if (date < meta.start) result[k] = '未开始';
+    else if (date > meta.end && snapshot?.篇章管理?.焦点模式==='手动' && focus === k && pending.some(([at]) => at.slice(0,10) <= date)) result[k] = '进行中';
+    else result[k] = '暂停';
+  }
+  for (const [k,line] of Object.entries(lines)) if (!Object.hasOwn(chapterMeta,k)) result[k] = line.状态 ?? '暂停';
+  return result;
+}
+
+const referenceDate=id=>{const d=id.includes('-')?id.split('-')[1]:id;const yy=Number(d.slice(0,2));return (yy>=60?'19':'20')+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4,6)};
+const timeline=[["ACF-621009-A","23:59",[],null],["ACF-911231-A","23:59",[],["1991-01-01","1992-01-01"]],["ACF-911231-B","23:59",[],["1991-01-01","1992-01-01"]],["SIS-130101-A","23:59",["ACF-621009-A"],["2013-01-01","2014-01-01"]],["SIS-130101-B","23:59",["ACF-621009-A"],["2013-01-01","2014-01-01"]],["LAW-150101-A","23:59",[],["2015-01-01","2016-01-01"]],["END-160101-A","23:59",[],["2016-01-01","2017-01-01"]],["END-160101-B","23:59",["END-160101-A"],["2016-01-01","2017-01-01"]],["END-160101-C","23:59",["END-160101-B"],["2016-01-01","2017-01-01"]],["END-160101-D","23:59",["END-160101-B","END-160101-C"],["2016-01-01","2017-01-01"]],["IDX-170101-A","23:59",[],["2017-01-01","2018-01-01"]],["TRE-170101-A","23:59",[],["2017-01-01","2018-01-01"]],["DAI-170101-A","23:59",[],["2017-01-01","2018-01-01"]],["DAI-170101-B","23:59",["DAI-170101-A"],["2017-01-01","2018-01-01"]],["MEN-170101-A","23:59",["DAI-170101-A"],["2017-01-01","2018-01-01"]],["LEM-180101-A","23:59",[],["2018-01-01","2019-01-01"]],["LEM-180101-B","23:59",["LEM-180101-A"],["2018-01-01","2019-01-01"]],["LEM-180101-C","23:59",["LEM-180101-B"],["2018-01-01","2019-01-01"]],["ANG-180401-A","23:59",["ACF-621009-A"],["2018-04-01","2018-05-01"]],["ANG-180401-B","23:59",["ANG-180401-A"],["2018-04-01","2018-05-01"]],["DAI-180401-A","23:59",["SIS-130101-B"],["2018-04-01","2018-05-01"]],["DAI-180401-B","23:59",["DAI-180401-A"],["2018-04-01","2018-05-01"]],["DAI-180401-C","23:59",["DAI-170101-A","SIS-130101-B"],["2018-04-01","2018-05-01"]],["DAI-180401-D","23:59",["SIS-130101-B"],["2018-04-01","2018-05-01"]],["DAI-180401-E","23:59",["DAI-170101-A"],["2018-04-01","2018-05-01"]],["DAI-180401-F","23:59",["DAI-170101-B"],["2018-04-01","2018-05-01"]],["DAI-180401-G","23:59",["DAI-180401-F","DAI-180401-E"],["2018-04-01","2018-05-01"]],["DAI-180401-H","23:59",[],["2018-04-01","2018-05-01"]],["MAY-180601-A","23:59",[],["2018-06-01","2018-07-01"]],["MAY-180601-B","23:59",["MAY-180601-A"],["2018-06-01","2018-07-01"]],["IDX-180701-A","23:59",[],["2018-07-01","2018-08-01"]],["MEN-180701-A","23:59",["MEN-170101-A"],["2018-07-01","2018-08-01"]],["MEN-180801-A","23:59",[],["2018-08-01","2018-09-01"]],["MEN-180801-B","23:59",["MEN-180701-A","MEN-180801-A"],["2018-08-01","2018-09-01"]],["MEN-180801-C","23:59",["MEN-180801-B"],["2018-08-01","2018-09-01"]],["MEN-180801-D","23:59",["MEN-180801-A"],["2018-08-01","2018-09-01"]],["MEN-180801-E","23:59",["DAI-170101-A"],["2018-08-01","2018-09-01"]],["MEN-180801-F","23:59",["MEN-180801-E","MEN-180801-D"],["2018-08-01","2018-09-01"]],["MEN-180801-G","23:59",["MEN-180801-E"],["2018-08-01","2018-09-01"]],["MEN-180801-H","23:59",["MEN-180801-F"],["2018-08-01","2018-09-01"]],["MEN-180801-I","23:59",["MEN-180801-H"],["2018-08-01","2018-09-01"]],["LEM-181001-A","23:59",[],["2018-10-01","2018-11-01"]],["LEM-181001-B","23:59",["LEM-181001-A"],["2018-10-01","2018-11-01"]],["SIS-181201-A","23:59",["SIS-130101-B","SIS-130101-A"],["2018-12-01","2019-01-01"]],["SIS-181201-B","23:59",["SIS-181201-A"],["2018-12-01","2019-01-01"]],["LEM-190401-A","23:59",[],["2019-04-01","2019-05-01"]],["LEM-190401-B","23:59",["LEM-190401-A"],["2019-04-01","2019-05-01"]],["SIS-190511-A","23:59",["SIS-130101-B"],null],["SIS-190511-B","23:59",["SIS-190511-A","SIS-181201-A"],null],["IDX-190617-A","23:59",[],null],["IDX-190617-B","23:59",["IDX-190617-A"],null],["LEM-190623-A","23:59",["LEM-190401-A"],null],["ABL-190701-A","23:59",[],null],["ABL-190705-A","23:59",["ABL-190701-A"],null],["BLD-190708-A","23:59",[],null],["LEM-190711-A","23:59",[],null],["LEM-190711-B","23:59",[],null],["LEM-190711-C","23:59",[],null],["IDX-190711-A","23:59",[],null],["LEM-190712-A","23:59",[],null],["LEM-190712-B","23:59",[],null],["LEM-190712-C","23:59",[],null],["LEM-190712-D","23:59",[],null],["IDX-190712-A","23:59",[],null],["LEM-190713-A","23:59",[],null],["LEM-190713-B","23:59",[],null],["IDX-190713-A","23:59",[],null],["LEM-190714-A","23:59",[],null],["LEM-190714-B","23:59",["LEM-190713-A"],null],["IDX-190714-A","23:59",[],null],["LEM-190715-A","23:59",[],null],["LEM-190715-B","23:59",[],null],["IDX-190715-A","23:59",[],null],["IDX-190715-B","23:59",[],null],["IDX-190716-A","23:59",[],null],["LEM-190716-A","23:59",[],null],["LEM-190716-B","23:59",["LEM-190716-A"],null],["LEM-190717-A","23:59",[],null],["LEM-190717-B","23:59",[],null],["LEM-190717-C","23:59",[],null],["LEM-190718-A","23:59",[],null],["LEM-190718-B","23:59",[],null],["LEM-190718-C","23:59",[],null],["LEM-190718-D","23:59",[],null],["LEM-190719-A","23:59",["LEM-190718-D"],null],["LEM-190719-B","23:59",[],null],["LEM-190719-C","23:59",[],null],["LEM-190719-D","23:59",[],null],["IDX-190719-A","23:59",[],null],["IDX-190720-A","08:00",["IDX-190719-A"],null],["LEM-190720-A","23:59",[],null],["LEM-190720-B","23:59",[],null],["LEM-190720-C","23:59",[],null],["IDX-190720-B","23:59",["IDX-190720-A"],null],["IDX-190720-C","23:59",["IDX-190720-B"],null],["LEM-190721-A","16:00",["LEM-190719-D"],null],["LEM-190721-B","23:59",[],null],["LEM-190722-A","23:59",["LEM-190721-B"],null],["LEM-190722-B","23:59",["LEM-190721-A"],null],["LEM-190722-C","23:59",[],null],["LEM-190722-D","23:59",["LEM-190722-C"],null],["LEM-190723-A","23:59",[],null],["LEM-190723-B","23:59",[],null],["LEM-190723-C","23:59",["LEM-190722-D"],null],["LEM-190723-D","23:59",["LEM-190723-B","LEM-190723-C"],null],["LEM-190723-E","23:59",["LEM-190723-A"],null],["LEM-190723-F","23:59",["LEM-190722-B","LEM-190723-C"],null],["LEM-190723-G","23:59",[],null],["IDX-190724-A","23:59",["IDX-190720-C"],null],["IDX-190724-B","23:59",["IDX-190724-A"],null],["LEM-190725-A","23:59",[],null],["LEM-190725-B","23:59",[],null],["IDX-190725-A","23:59",["IDX-190724-B"],null],["LEM-190726-A","23:59",[],null],["IDX-190726-A","23:59",["IDX-190725-A"],null],["IDX-190727-A","23:59",[],null],["IDX-190727-B","23:59",[],null],["IDX-190728-A","01:00",["IDX-190727-B"],null],["LEM-190728-A","23:59",[],null],["IDX-190728-B","23:59",["IDX-190728-A"],null],["IDX-190728-C","23:59",["IDX-190728-A"],null],["LEM-190729-A","23:59",["LEM-190721-A"],null],["LEM-190729-B","23:59",[],null],["BSP-190730-A","23:59",[],null],["BSP-190730-B","23:59",[],null],["BSP-190730-C","23:59",[],null],["BSP-190731-A","23:59",[],null],["BSP-190731-B","23:59",[],null],["BSP-190731-C","23:59",[],null],["BSP-190801-A","23:59",[],null],["BSP-190801-B","23:59",[],null],["SIV-190801-A","23:59",[],null],["SIV-190801-B","23:59",["SIV-190801-A"],null],["BSP-190802-A","23:59",[],null],["BSP-190802-B","23:59",[],null],["BSP-190802-C","23:59",[],null],["BSP-190802-D","23:59",[],null],["ENG-190803-A","23:59",[],null],["ENG-190803-B","23:59",[],null],["ENG-190803-C","23:59",["ENG-190803-B"],null],["POL-190804-A","23:59",[],null],["POL-190804-B","23:59",[],null],["ENG-190804-A","23:59",[],null],["ENG-190804-B","23:59",["ENG-190803-C"],null],["POL-190805-B","23:59",[],null],["POL-190805-C","23:59",[],null],["POL-190805-A","23:59",[],null],["POL-190806-A","23:59",[],null],["POL-190806-B","23:59",[],null],["POL-190806-C","23:59",[],null],["BLD-190806-A","23:59",[],null],["POL-190807-A","23:59",[],null],["POL-190807-B","23:59",["LEM-190722-C"],null],["POL-190807-C","23:59",[],null],["POL-190807-D","23:59",[],null],["BLD-190807-A","23:59",[],null],["BLD-190807-B","23:59",[],null],["BLD-190807-C","23:59",[],null],["POL-190808-A","23:59",[],null],["POL-190808-B","23:59",[],null],["POL-190808-C","23:59",["POL-190807-D"],null],["BLD-190808-B","23:59",[],null],["BLD-190808-A","23:59",[],null],["POL-190809-B","23:59",[],null],["POL-190809-A","23:59",["POL-190808-C"],null],["SIS-190810-A","23:59",["SIS-130101-B"],null],["SIS-190810-B","23:59",["SIS-130101-B"],null],["SIS-190811-A","23:59",["SIS-130101-B"],null],["SIS-190812-A","23:59",["SIS-130101-B"],null],["SIS-190813-A","23:59",[],null],["SIS-190813-B","23:59",[],null],["SIS-190814-A","23:59",[],null],["SIS-190815-A","19:59",["SIS-190511-A"],null],["SIS-190815-B","20:00",["SIS-190815-A","SIS-181201-A"],null],["SIS-190816-A","01:00",["SIS-181201-A"],null],["SIS-190817-A","23:59",["SIS-181201-A"],null],["SIS-190818-A","23:59",["SIS-181201-A"],null],["SIS-190819-A","23:59",["SIS-181201-A"],null],["SIS-190819-B","23:59",["SIS-181201-A"],null],["SIS-190820-A","23:59",["SIS-181201-A"],null],["SIS-190820-B","23:59",["SIS-181201-A"],null],["SIS-190821-A","23:59",["IDX-190728-C","SIS-181201-A"],null],["SIS-190821-B","23:59",["SIS-181201-A"],null],["SIS-190821-C","23:59",[],null],["SIS-190822-A","01:00",["SIS-190821-B","SIS-181201-A"],null],["SIS-190822-B","23:59",["SIS-190822-A","SIS-181201-A"],null],["SIS-190822-C","23:59",["SIS-190822-B","SIS-181201-A"],null],["SIS-190823-A","23:59",["SIS-181201-A","SIS-190822-B"],null],["SIS-190824-A","23:59",[],null],["SIS-190825-A","23:59",[],null],["POL-190826-A","23:59",[],null],["REV-190826-A","23:59",[],null],["ANG-190826-A","23:59",[],null],["REV-190827-A","23:59",[],null],["REV-190827-B","23:59",[],null],["REV-190827-C","23:59",[],null],["ANG-190827-A","23:59",[],null],["AUG-190827-A","23:59",[],null],["REV-190828-A","23:59",[],null],["ANG-190828-A","23:59",[],null],["AUG-190828-A","23:59",[],null],["REV-190829-A","23:59",[],null],["ANG-190829-A","23:59",[],null],["AUG-190829-A","23:59",[],null],["REV-190830-A","23:59",[],null],["REV-190830-B","23:59",[],null],["ANG-190830-A","23:59",[],null],["AUG-190830-A","23:59",["AUG-190829-A"],null],["AUG-190831-C","23:59",[],null],["AUG-190831-A","23:59",[],null],["AUG-190831-B","23:59",[],null],["DAI-190901-A","23:59",[],null],["HYO-190901-A","23:59",["BLD-190808-A"],null],["HYO-190901-B","23:59",[],null],["NEC-190901-A","23:59",[],null],["RIN-190902-A","23:59",[],null],["NEC-190902-A","23:59",[],null],["ART-190902-A","23:59",[],null],["RIN-190903-A","23:59",[],null],["NEC-190903-A","23:59",[],null],["ART-190903-A","23:59",[],null],["NEC-190904-A","23:59",["NEC-190903-A"],null],["ART-190904-A","23:59",["ART-190903-A"],null],["RIN-190905-A","23:59",["RIN-190903-A"],null],["DAI-190905-A","23:59",[],null],["NEC-190905-A","23:59",["NEC-190904-A"],null],["ART-190905-A","23:59",["ART-190904-A"],null],["MAR-190906-A","23:59",[],null],["LAW-190906-A","23:59",[],null],["MAR-190907-A","01:00",["MAR-190906-A"],null],["LAW-190907-A","23:59",[],null],["LAW-190908-A","23:59",[],null],["LAW-190909-A","23:59",[],null],["LAW-190910-A","23:59",["LAW-190909-A"],null],["END-190911-A","23:59",["END-160101-B"],null],["END-190911-B","23:59",[],null],["END-190912-A","23:59",["END-160101-B"],null],["TRE-190913-A","23:59",[],null],["END-190913-A","23:59",["END-160101-B"],null],["DAI-190914-A","23:59",[],null],["TRE-190914-A","23:59",["IDX-190728-C"],null],["TRE-190914-B","23:59",["IDX-190728-C","TRE-190913-A"],null],["TRE-190914-C","23:59",["IDX-190728-C"],null],["TRE-190914-D","23:59",["TRE-190914-A"],null],["END-190914-A","23:59",["END-160101-B"],null],["TRE-190915-A","23:59",[],null],["END-190915-A","23:59",["END-160101-B"],null],["TRE-190916-A","23:59",[],null],["END-190916-A","23:59",["END-160101-B"],null],["END-190917-A","23:59",["END-160101-B"],null],["END-190917-B","23:59",["END-160101-B"],null],["END-190917-C","23:59",["END-190917-B","END-160101-A","END-160101-B","END-160101-D"],null],["END-190918-A","23:59",["END-160101-B"],null],["END-190918-B","23:59",["END-190917-C","END-190918-A","END-160101-B"],null],["END-190918-C","23:59",["END-190918-B","END-160101-B"],null],["END-190918-D","23:59",["END-190917-C","END-190918-B","END-160101-B"],null],["END-190918-E","23:59",["END-190918-B","END-190918-D","END-160101-B"],null],["CRS-190919-A","18:30",[],null],["DAI-190919-A","23:59",[],null],["DAI-190920-A","23:59",["SIS-130101-B"],null],["DAI-190920-B","23:59",[],null],["CRS-190920-A","23:59",[],null],["DAI-190921-A","23:59",["DAI-190920-A"],null],["DAI-190921-B","23:59",[],null],["DAI-190922-A","23:59",[],null],["DAI-190922-B","23:59",["DAI-190922-A"],null],["DAI-190922-C","23:59",["DAI-190920-A"],null],["DAI-190922-D","23:59",["DAI-190922-C","DAI-190922-A"],null],["DAI-190922-E","23:59",["DAI-190922-G"],null],["DAI-190922-F","23:59",["DAI-190922-B","DAI-190922-E","DAI-180401-D"],null],["DAI-190922-G","23:59",[],null],["DAI-190923-A","23:59",[],null],["DAI-190924-A","23:59",[],null],["DAI-190925-A","23:59",[],null],["DRM-190926-A","23:59",[],null],["QUE-190926-A","23:59",[],null],["DRM-190927-A","23:59",[],null],["DRM-190927-B","23:59",[],null],["QUE-190927-A","23:59",[],null],["DRM-190928-A","23:59",[],null],["DRM-190928-B","23:59",[],null],["QUE-190928-A","23:59",["QUE-190927-A"],null],["DRM-190929-A","23:59",[],null],["SEP-190929-A","23:59",[],null],["SEP-190929-B","23:59",[],null],["SEP-190930-A","18:33",[],null],["DRM-190930-A","23:59",[],null],["SEP-190930-B","23:59",[],null],["SEP-190930-C","23:59",[],null],["DRM-191001-A","23:59",[],null],["BAT-191001-A","23:59",[],null],["SEP-191001-A","23:59",[],null],["DRM-191002-A","23:59",[],null],["BAT-191002-A","23:59",[],null],["DRM-191003-A","23:59",[],null],["BAT-191003-A","23:59",[],null],["DRM-191004-A","23:59",[],null],["DRM-191005-A","23:59",["BAT-191005-A"],null],["DRM-191005-B","23:59",["DRM-191005-A"],null],["BAT-191005-A","23:59",[],null],["BAT-191006-A","23:59",["DRM-191005-B"],null],["CWD-191006-A","23:59",[],null],["CWD-191007-A","23:59",["CWD-191006-A"],null],["CWD-191007-B","23:59",[],null],["BAT-191008-A","23:59",[],null],["CWD-191008-A","23:59",[],null],["BAT-191009-A","23:59",[],null],["BAT-191009-B","23:59",["BAT-191009-F","BAT-191009-A"],null],["BAT-191009-C","23:59",[],null],["BAT-191009-D","23:59",["BAT-191009-C"],null],["BAT-191009-E","23:59",["BAT-191009-D"],null],["BAT-191009-F","23:59",["BAT-191009-E"],null],["BAT-191009-G","23:59",["BAT-191009-D"],null],["BAT-191009-H","23:59",[],null],["DRM-191010-A","23:59",[],null],["WAT-191010-A","23:59",[],null],["DRM-191011-A","23:59",[],null],["WAT-191011-A","23:59",[],null],["DRM-191012-A","23:59",[],null],["WAT-191012-A","23:59",[],null],["DRM-191013-A","23:59",[],null],["WAT-191013-A","23:59",["WAT-191012-A"],null],["GEM-191014-A","23:59",[],null],["HAL-191014-A","23:59",[],null],["GEM-191015-A","23:59",[],null],["HAL-191015-A","23:59",[],null],["HAL-191016-A","00:30",[],null],["GEM-191016-A","23:59",[],null],["HAL-191016-B","23:59",[],null],["ESC-191017-A","23:59",[],null],["ESC-191017-B","23:59",[],null],["ESC-191018-A","23:59",[],null],["ESC-191018-B","23:59",[],null],["WWT-191019-A","14:00",[],null],["WWT-191020-A","23:59",[],null],["WWT-191020-B","23:59",[],null],["WWT-191021-A","23:59",[],null],["WWT-191022-A","23:59",[],null],["WWT-191023-A","23:59",[],null],["WWT-191024-A","23:59",[],null],["WWT-191025-A","23:59",[],null],["WWT-191025-B","23:59",[],null],["WWT-191026-A","23:59",["BAT-191009-G"],null],["WWT-191026-B","23:59",[],null],["WWT-191027-A","23:59",[],null],["WWT-191028-A","23:59",[],null],["WWT-191028-B","23:59",[],null],["WWT-191029-A","23:59",[],null],["WWT-191029-B","23:59",[],null],["WWT-191030-A","23:59",[],null],["WWT-191030-B","23:59",[],null],["WWT-191030-C","23:59",[],null],["NEW-191031-A","23:59",[],null],["ESC-191031-A","23:59",[],null],["NEW-191031-B","23:59",[],null],["NEW-191101-A","23:59",[],null],["NEW-191101-B","23:59",["BAT-191009-F"],null],["NEW-191102-A","23:59",[],null],["NEW-191103-A","23:59",[],null],["NEW-191103-B","23:59",[],null],["NEW-191104-A","23:59",["NEW-191103-A"],null],["NEW-191105-A","23:59",[],null],["NEW-191105-B","23:59",[],null],["RAD-191106-A","02:00",[],null],["RAD-191106-B","23:59",[],null],["RAD-191107-A","23:59",[],null],["RAD-191107-B","23:59",["BAT-191009-F","RAD-191107-A"],null],["RAD-191107-C","23:59",[],null],["RAD-191108-A","23:59",[],null],["HAW-191109-A","23:59",[],null],["HAW-191110-A","23:59",[],null],["HAW-191110-B","23:59",[],null],["HAW-191111-A","23:59",[],null],["HAW-191111-B","23:59",[],null],["BAG-191112-A","23:59",[],null],["BAG-191113-A","23:59",[],null],["BAG-191113-B","23:59",[],null],["BAG-191114-A","23:59",[],null],["BAG-191114-B","23:59",[],null],["ICH-191115-A","23:59",[],null],["ICH-191115-B","23:59",[],null],["ICH-191115-C","23:59",[],null],["ICH-191116-A","23:59",[],null],["ICH-191116-B","23:59",[],null],["ICH-191116-C","23:59",[],null],["ICH-191117-A","23:59",[],null],["ICH-191117-B","23:59",[],null],["OTH-191118-A","23:59",[],null],["OTH-191118-B","23:59",[],null],["OTH-191118-C","23:59",[],null],["OTH-191119-A","23:59",["OTH-191118-C"],null],["OTH-191119-B","23:59",["OTH-191119-A"],null],["OTH-191119-C","23:59",["OTH-191119-B"],null],["OTH-191120-A","23:59",["OTH-191119-C"],null],["OTH-191120-B","23:59",["OTH-191120-A"],null],["OTH-191121-A","23:59",[],null],["MEN-191122-A","23:59",[],null],["OTH-191122-A","23:59",[],null],["HRS-191123-A","23:59",[],null],["HRS-191123-B","23:59",[],null],["HRS-191124-A","02:00",[],null],["HRS-191124-B","23:59",[],null],["RES-191125-B","23:59",[],null],["RES-191125-A","23:59",[],null],["RES-191126-A","23:59",[],null],["RES-191126-B","23:59",["BAT-191009-F","RES-191126-A"],null],["RES-191127-A","23:59",[],null],["RES-191127-B","23:59",["RES-191126-B","RES-191127-A"],null],["RES-191128-A","23:59",[],null],["RES-191129-A","23:59",[],null],["RES-191129-B","23:59",["RES-191127-B","RES-191129-A"],null],["MON-191130-A","23:59",[],null],["RES-191130-A","23:59",[],null],["MON-191201-A","23:59",[],null],["GER-191201-A","23:59",[],null],["GER-191201-B","23:59",["BAT-191009-F","GER-191201-A"],null],["MON-191202-A","23:59",[],null],["KAM-191202-A","23:59",[],null],["KAM-191202-B","23:59",[],null],["MON-191203-A","23:59",[],null],["KAM-191203-A","23:59",["KAM-191202-A"],null],["KAM-191204-A","23:59",[],null],["KAM-191204-B","23:59",["KAM-191202-B"],null],["KAM-191205-A","23:59",[],null],["KAM-191205-B","23:59",["KAM-191204-B"],null],["KAM-191206-A","23:59",[],null],["KAM-191206-B","23:59",[],null],["HOT-191207-A","03:00",[],null],["HOT-191207-B","23:59",["HOT-191207-A"],null],["RET-191208-A","23:59",[],null],["HOT-191208-A","23:59",["HOT-191207-A"],null],["RET-191209-A","01:00",["RET-191208-A"],null],["RET-191210-A","23:59",["RET-191208-A"],null],["HOT-191210-A","23:59",["HOT-191207-A"],null],["ALE-191210-A","23:59",[],null],["ALE-191211-A","23:59",[],null],["ALE-191211-B","23:59",["ALE-191211-A"],null],["CRO-191212-A","23:59",["ALE-191212-A"],null],["ALE-191212-A","23:59",["ALE-191211-B"],null],["ALE-191212-B","23:59",[],null],["CRO-191213-A","23:59",["CRO-191212-A"],null],["ARM-191213-A","23:59",[],null],["CRO-191214-A","23:59",["CRO-191213-A"],null],["CRO-191214-B","23:59",["CRO-191214-A"],null],["ARM-191214-A","23:59",["ARM-191213-A"],null],["CRO-191215-A","23:59",[],null],["CRO-191215-B","23:59",["CRO-191214-B"],null],["CRO-191216-A","23:59",["CRO-191215-A"],null],["CRO-191216-B","23:59",["CRO-191215-B"],null],["CRO-191216-C","23:59",["CRO-191216-B"],null],["CRO-191217-A","23:59",[],null],["CRO-191217-B","23:59",[],null],["CRO-191217-C","23:59",[],null],["CRO-191217-D","23:59",["CRO-191216-C"],null],["GOL-191218-A","23:59",[],null],["GOL-191218-B","23:59",[],null],["DEM-191219-A","23:59",[],null],["GOL-191219-A","23:59",["GOL-191218-A"],null],["DEM-191219-B","23:59",[],null],["DEM-191219-C","23:59",["GOL-191218-B","GOL-191219-A"],null],["DEM-191220-A","01:00",[],null],["DEM-191220-B","23:59",["DEM-191220-A","GOL-191219-A"],null],["DEM-191221-A","23:59",["DEM-191219-C","DEM-191220-A"],null],["DEM-191221-B","23:59",["CRO-191216-C","DEM-191220-A","DEM-191220-B"],null],["DIV-191221-A","23:59",["DEM-191221-B"],null],["DEM-191221-C","23:59",["DEM-191221-B"],null],["DIV-191222-A","23:59",["DIV-191221-A"],null],["DIV-191222-B","23:59",["DIV-191222-A"],null],["DIV-191223-A","23:59",["DIV-191222-A"],null],["DIV-191223-B","23:59",["DIV-191223-A"],null],["DIV-191223-C","23:59",["DIV-191223-B"],null]].map(([id,time='23:59',pre=[],span])=>{
+ const key=referenceDate(id);
+ return [span?span[1]+' 00:00':key+' '+time,id,pre,span,key];
+}).sort((a,b)=>a[0].localeCompare(b[0]));
+function restoreFounding(s){
+ const lines=s?.篇章管理?.篇章;if(!lines||!s.时空?.日期||s.时空.日期<'1962-10-10')return;
+ const l=lines['ACF']??={进展:'学园都市已经建立。',已完成:[],参与:'未参与'};
+ l.已完成??=[];if(!l.已完成.includes('ACF-621009-A'))l.已完成.unshift('ACF-621009-A');
+ if(l.排除?.includes('ACF-621009-A'))l.排除=l.排除.filter(id=>id!=='ACF-621009-A');
+}
+function chapterStates(s){return deriveChapterStates(s,eventFlags(s),timeline,ARC_META,PRE_EVENTS);}
+function updateHistoryLine(s,before){
+ const date=s?.时空?.日期,lines=s?.篇章管理?.篇章;if(!date||!lines)return;
+ restoreFounding(s);const {next,blocked}=eventFlags(s),states=chapterStates(s);
+ const active=Object.keys(states).filter(k=>states[k]==='进行中');
+ const focus=s.篇章管理.焦点篇章, focusState=states[focus];
+ const manual=s.篇章管理.焦点模式==='手动';
+ if(!manual||!focus || (!Object.hasOwn(ARC_META,focus)&&!Object.hasOwn(lines,focus)) || ['已结束','已中止'].includes(focusState)){
+  s.篇章管理.焦点模式='自动';
+  const unchanged=before?.时空?.日期===date && before.篇章管理.焦点模式==='自动' &&
+    before.篇章管理.焦点篇章===focus && JSON.stringify(before.篇章管理.篇章)===JSON.stringify(lines);
+  s.篇章管理.焦点篇章=chooseFocus(active,timeline,date,PRE_EVENTS,{next,blocked},unchanged?focus:null);
+ }
+}
+const knownEvents=new Set(timeline.map(row=>row[1]));
+
+function computeEventFlags(snapshot){
+ const lines=snapshot?.篇章管理?.篇章;
+ const next={};
+ for(const [key,line] of Object.entries(lines??{})){
+  if(!Array.isArray(line?.已完成))continue;
+  for(const id of line.已完成)if(!line.排除?.includes(id)&&knownEvents.has(id)&&id.split('-')[0]===key)next[id]=true;
+ }
+ if(snapshot?.时空?.日期>='1962-10-10')next['ACF-621009-A']=true;
+ const excluded={};
+ for(const [key,line] of Object.entries(lines??{})){
+  for(const id of line?.排除??[])if(id!=='ACF-621009-A'&&knownEvents.has(id)&&id.split('-')[0]===key)excluded[id]=true;
+ }
+ const blocked={...excluded};
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const [,id,pre] of timeline){
+   if(!next[id]&&!blocked[id]&&pre.some(p=>blocked[p])){
+    blocked[id]=true;changed=true;
+   }
+  }
+ }
+ return {next,excluded,blocked};
+}
+let cachedEventKey=null,cachedEventFlags=null;
+function eventFlags(snapshot){
+ const lines=snapshot?.篇章管理?.篇章??{};
+ const key=JSON.stringify([snapshot?.时空?.日期??'',Object.entries(lines).map(([k,l])=>[k,l?.已完成??[],l?.排除??[]])]);
+ if(key!==cachedEventKey||!cachedEventFlags){
+  const result=computeEventFlags(snapshot);
+  cachedEventFlags=Object.freeze({next:Object.freeze(result.next),excluded:Object.freeze(result.excluded),blocked:Object.freeze(result.blocked)});
+  cachedEventKey=key;
+ }
+ return cachedEventFlags;
+}
+function invalidateEventCache(){cachedEventKey=null;cachedEventFlags=null;}
+const validator={safeParse(s){
+ const a=s?.时空;
+ return {success:!!a && !!s.主角 && !!s.篇章管理?.篇章 &&
+   !!s.人物 && typeof s.人物==='object' && !Array.isArray(s.人物) && a.日期>='1962-10-10' && /^\d{4}-\d{2}-\d{2}$/.test(a.日期) && Number.isFinite(Date.parse(a.日期)) && new Date(a.日期).toISOString().slice(0,10)===a.日期 && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.时间)};
+}};
+
+const ARC_META={"ACF":{"name":"学园都市创立篇","start":"1962-10-09","end":"1991-12-31","first":"1962-10-09","last":"1991-12-31"},"LEM":{"name":"幻想御手篇","start":"2019-07-11","end":"2019-07-29","first":"2018-01-01","last":"2019-07-29"},"IDX":{"name":"禁书目录篇","start":"2019-07-19","end":"2019-07-28","first":"2017-01-01","last":"2019-07-28"},"BSP":{"name":"大蜘蛛篇","start":"2019-07-30","end":"2019-08-02","first":"2019-07-30","last":"2019-08-02"},"SIV":{"name":"卫星诱导车篇","start":"2019-08-01","end":"2019-08-01","first":"2019-08-01","last":"2019-08-01"},"ENG":{"name":"工科标本篇","start":"2019-08-03","end":"2019-08-04","first":"2019-08-03","last":"2019-08-04"},"POL":{"name":"乱杂开放篇","start":"2019-08-04","end":"2019-08-26","first":"2019-08-04","last":"2019-08-26"},"BLD":{"name":"吸血杀手篇","start":"2019-08-06","end":"2019-08-08","first":"2019-07-08","last":"2019-08-08"},"SIS":{"name":"妹妹篇","start":"2019-08-10","end":"2019-08-25","first":"2013-01-01","last":"2019-08-25"},"REV":{"name":"革命未明篇","start":"2019-08-26","end":"2019-08-30","first":"2019-08-26","last":"2019-08-30"},"ANG":{"name":"天使坠落篇","start":"2019-08-26","end":"2019-08-30","first":"2018-04-01","last":"2019-08-30"},"AUG":{"name":"8月31日篇","start":"2019-08-27","end":"2019-08-31","first":"2019-08-27","last":"2019-08-31"},"HYO":{"name":"风斩冰华篇","start":"2019-09-01","end":"2019-09-01","first":"2019-09-01","last":"2019-09-01"},"DAI":{"name":"大霸星祭篇","start":"2019-09-01","end":"2019-09-25","first":"2017-01-01","last":"2019-09-25"},"NEC":{"name":"死灵术师篇","start":"2019-09-01","end":"2019-09-05","first":"2019-09-01","last":"2019-09-05"},"ART":{"name":"学艺都市篇","start":"2019-09-02","end":"2019-09-05","first":"2019-09-02","last":"2019-09-05"},"RIN":{"name":"杠林檎篇","start":"2019-09-02","end":"2019-09-05","first":"2019-09-02","last":"2019-09-05"},"MAR":{"name":"火星生物篇","start":"2019-09-06","end":"2019-09-07","first":"2019-09-06","last":"2019-09-07"},"LAW":{"name":"法之书篇","start":"2019-09-06","end":"2019-09-10","first":"2015-01-01","last":"2019-09-10"},"END":{"name":"恩底弥翁篇","start":"2019-09-11","end":"2019-09-18","first":"2016-01-01","last":"2019-09-18"},"TRE":{"name":"树状图残骸篇","start":"2019-09-13","end":"2019-09-16","first":"2017-01-01","last":"2019-09-16"},"CRS":{"name":"使徒十字篇","start":"2019-09-19","end":"2019-09-20","first":"2019-09-19","last":"2019-09-20"},"QUE":{"name":"女王舰队篇","start":"2019-09-26","end":"2019-09-28","first":"2019-09-26","last":"2019-09-28"},"DRM":{"name":"天赋梦路篇","start":"2019-09-26","end":"2019-10-13","first":"2019-09-26","last":"2019-10-13"},"SEP":{"name":"九三〇篇","start":"2019-09-29","end":"2019-10-01","first":"2019-09-29","last":"2019-10-01"},"BAT":{"name":"暗部大战篇","start":"2019-10-01","end":"2019-10-09","first":"2019-10-01","last":"2019-10-09"},"CWD":{"name":"C文书篇","start":"2019-10-06","end":"2019-10-08","first":"2019-10-06","last":"2019-10-08"},"WAT":{"name":"后方之水入侵篇","start":"2019-10-10","end":"2019-10-13","first":"2019-10-10","last":"2019-10-13"},"GEM":{"name":"原石拯救篇","start":"2019-10-14","end":"2019-10-16","first":"2019-10-14","last":"2019-10-16"},"HAL":{"name":"不列颠万圣夜篇","start":"2019-10-14","end":"2019-10-16","first":"2019-10-14","last":"2019-10-16"},"ESC":{"name":"暗部脱逃篇","start":"2019-10-17","end":"2019-10-31","first":"2019-10-17","last":"2019-10-31"},"WWT":{"name":"第三次世界大战篇","start":"2019-10-19","end":"2019-10-30","first":"2019-10-19","last":"2019-10-30"},"NEW":{"name":"新入生篇","start":"2019-10-31","end":"2019-11-05","first":"2019-10-31","last":"2019-11-05"},"RAD":{"name":"探空仪要塞篇","start":"2019-11-06","end":"2019-11-08","first":"2019-11-06","last":"2019-11-08"},"HAW":{"name":"夏威夷篇","start":"2019-11-09","end":"2019-11-11","first":"2019-11-09","last":"2019-11-11"},"BAG":{"name":"巴格吉城篇","start":"2019-11-12","end":"2019-11-14","first":"2019-11-12","last":"2019-11-14"},"ICH":{"name":"一端览祭篇","start":"2019-11-15","end":"2019-11-17","first":"2019-11-15","last":"2019-11-17"},"OTH":{"name":"欧提努斯篇","start":"2019-11-18","end":"2019-11-22","first":"2019-11-18","last":"2019-11-22"},"MEN":{"name":"心理掌握篇","start":"2019-11-22","end":"2019-11-22","first":"2017-01-01","last":"2019-11-22"},"HRS":{"name":"人力资源篇","start":"2019-11-23","end":"2019-11-24","first":"2019-11-23","last":"2019-11-24"},"RES":{"name":"回生者篇","start":"2019-11-25","end":"2019-11-30","first":"2019-11-25","last":"2019-11-30"},"MON":{"name":"魔神僧正篇","start":"2019-11-30","end":"2019-12-03","first":"2019-11-30","last":"2019-12-03"},"GER":{"name":"圣日耳曼篇","start":"2019-12-01","end":"2019-12-01","first":"2019-12-01","last":"2019-12-01"},"KAM":{"name":"上里翔流篇","start":"2019-12-02","end":"2019-12-06","first":"2019-12-02","last":"2019-12-06"},"HOT":{"name":"大热浪篇","start":"2019-12-07","end":"2019-12-10","first":"2019-12-07","last":"2019-12-10"},"RET":{"name":"上里归来篇","start":"2019-12-08","end":"2019-12-10","first":"2019-12-08","last":"2019-12-10"},"ALE":{"name":"亚雷斯塔篇","start":"2019-12-10","end":"2019-12-12","first":"2019-12-10","last":"2019-12-12"},"CRO":{"name":"克劳利灾潮篇","start":"2019-12-12","end":"2019-12-17","first":"2019-12-12","last":"2019-12-17"},"ARM":{"name":"演算战斗服篇","start":"2019-12-13","end":"2019-12-14","first":"2019-12-13","last":"2019-12-14"},"GOL":{"name":"黄金黎明篇","start":"2019-12-18","end":"2019-12-19","first":"2019-12-18","last":"2019-12-19"},"DEM":{"name":"大恶魔篇","start":"2019-12-19","end":"2019-12-21","first":"2019-12-19","last":"2019-12-21"},"DIV":{"name":"神净篇","start":"2019-12-21","end":"2019-12-23","first":"2019-12-21","last":"2019-12-23"},"MAY":{"name":"黑暗的五月篇","start":"2018-06-01","end":"2018-06-01","first":"2018-06-01","last":"2018-06-01"},"ABL":{"name":"能力实演篇","start":"2019-07-01","end":"2019-07-05","first":"2019-07-01","last":"2019-07-05"}};
+const PRE_EVENTS=new Set(["SIS-130101-A","SIS-130101-B","LAW-150101-A","END-160101-A","END-160101-B","END-160101-C","END-160101-D","IDX-170101-A","TRE-170101-A","DAI-170101-A","DAI-170101-B","MEN-170101-A","LEM-180101-A","LEM-180101-B","LEM-180101-C","ANG-180401-A","ANG-180401-B","DAI-180401-A","DAI-180401-B","DAI-180401-C","DAI-180401-D","DAI-180401-E","DAI-180401-F","DAI-180401-G","DAI-180401-H","IDX-180701-A","MEN-180701-A","MEN-180801-A","MEN-180801-B","MEN-180801-C","MEN-180801-D","MEN-180801-E","MEN-180801-F","MEN-180801-G","MEN-180801-H","MEN-180801-I","LEM-181001-A","LEM-181001-B","SIS-181201-A","SIS-181201-B","LEM-190401-A","LEM-190401-B","SIS-190511-A","SIS-190511-B","IDX-190617-A","IDX-190617-B","LEM-190623-A","BLD-190708-A","IDX-190711-A","IDX-190712-A","IDX-190713-A","IDX-190714-A","IDX-190715-A","IDX-190715-B","IDX-190716-A"]);
+function changeFocus(s,target){
+ const manager=s.篇章管理,states=chapterStates(s);
+ if(target===null){manager.焦点模式='自动';manager.焦点篇章=null;}
+ else{
+  if(typeof target!=='string'||!Object.hasOwn(states,target)||['已结束','已中止'].includes(states[target]))throw Error('该篇章不可设为焦点');
+  if(!Object.hasOwn(manager.篇章,target)){
+   if(!Object.hasOwn(ARC_META,target))throw Error('篇章不存在');
+   manager.篇章[target]={进展:'',参与:'未参与',已完成:[]};
+  }
+  manager.焦点模式='手动';manager.焦点篇章=target;
+ }
+ updateHistoryLine(s);
+ return s;
+}
+function canSettleAt([at,,,span], date, time) {
+  const to = date + ' ' + time;
+  return span ? at <= to : at < to;
+}
+function planJump(old,date,time){
+ if(typeof date!=='string'||typeof time!=='string'||date>'9999-12-29')throw Error('请选择有效的目标日期与时间');
+ const s=old.stat_data,from=s.时空.日期+' '+s.时空.时间,to=date+' '+time;
+ const target=jumpClone(s);target.时空.日期=date;target.时空.时间=time;
+ if(!validator.safeParse(target).success)throw Error('请选择有效的目标日期与时间');
+ if(to<=from)throw Error('目标时点必须晚于当前时点');
+ const flags=eventFlags(s),lines=s.篇章管理.篇章;
+ const tracked=new Set(Object.values(s.世界线变动??{}).flatMap(x=>Array.isArray(x?.待核对事件)?x.待核对事件:[]));
+ // A reference time is only a selection criterion, never proof that an event occurred.
+ const all=source().timeline(),byId=new Map(all.map(x=>[x[1],x]));
+ const reached=([at,, ,span,key])=>span?span[0]<=date:key<=date;
+ const eligible=row=>!flags.next[row[1]]&&reached(row);
+ const selected=new Map();
+ const add=(row,reason)=>{if(!row||!reached(row))return;const id=row[1];if(!selected.has(id))selected.set(id,{row,reasons:new Set()});selected.get(id).reasons.add(reason);};
+ for(const row of all){const [at,id,,span,key]=row;
+  if(!eligible(row)){
+     if(tracked.has(id)&&reached(row))add(row,'待核对');
+     continue;
+   }
+  const inside=span?span[1]+' 00:00'>from:(at.endsWith(' 23:59')?key>=s.时空.日期:at>=from);
+  if(inside)add(row,canSettleAt(row,date,time)?'区间':'到达时点后参考');
+  if(tracked.has(id))add(row,'待核对');
+ }
+ // Carry forward a bounded set of earlier unresolved events in active/focused or related chapters.
+ const relevant=new Set([s.篇章管理.焦点篇章,...[...selected.keys()].map(id=>id.split('-')[0]),...Object.keys(lines).filter(k=>!lines[k]?.中止&&lines[k]?.参与&&lines[k].参与!=='未参与')]);
+ const overdue=all.filter(row=>eligible(row)&&canSettleAt(row,date,time)&&!selected.has(row[1])&&!flags.blocked[row[1]]&&!lines[row[1].split('-')[0]]?.中止&&relevant.has(row[1].split('-')[0]));
+ const cap={};for(const row of overdue.reverse()){const k=row[1].split('-')[0];if((cap[k]??0)>=3||Object.values(cap).reduce((a,b)=>a+b,0)>=18)continue;cap[k]=(cap[k]??0)+1;add(row,'往期未决');}
+ const seen=new Set();function dependencies(row){if(!row||seen.has(row[1]))return;seen.add(row[1]);for(const pre of row[2]){const item=byId.get(pre);if(item&&reached(item)){add(item,'前置');dependencies(item);}}}
+ for(const {row} of [...selected.values()])dependencies(row);
+ const candidates=Array.from(selected.values()).map(({row:[at,id,pre,span,key],reasons})=>({id,at,pre,span,key,reasons:[...reasons],settle:canSettleAt([at,id,pre,span,key],date,time),tracked:tracked.has(id),done:!!flags.next[id],blocked:!!flags.blocked[id],stopped:lines[id.split('-')[0]]?.中止===true,preStatus:pre.map(p=>p+(flags.next[p]?'（已完成）':flags.blocked[p]?'（受阻）':'（未确认）'))}));
+ const priority=x=>(x.key===date&&!x.done&&!x.stopped&&!x.blocked?25:0)+(x.tracked?80:0)+(x.reasons.includes('区间')?40:0)+(x.reasons.includes('到达时点后参考')?35:0)+(x.reasons.includes('前置')?20:0)+(x.reasons.includes('往期未决')?10:0)-(x.done?30:0)-(x.blocked||x.stopped?15:0);
+ candidates.sort((a,b)=>priority(b)-priority(a)||a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
+ const meta=source().chapters();
+ const chapters=Object.entries(win.__MJU_EVENT_STATE__.chapterStates(target))
+   .filter(([,state])=>state==='进行中').map(([k])=>meta[k]?.name||lines[k]?.名称||k);
+ return {candidates,chapters};
+}
+function jumpPreview(date,time,stamp){
+ const base=jumpContext();if(stamp!==undefined&&stamp!==base.stamp)throw Error('当前剧情已变化，请重新打开跳时窗口');
+ const plan=planJump(base.old,date,time);
+ return {stamp:base.stamp,count:plan.candidates.filter(x=>x.reasons.includes('区间')&&!x.blocked&&!x.stopped&&!x.done).length,related:plan.candidates.filter(x=>!x.reasons.includes('区间')&&x.settle&&!x.done&&!x.blocked&&!x.stopped).length,upcoming:plan.candidates.filter(x=>!x.settle&&!x.done&&!x.stopped&&!x.blocked).length,chapters:plan.chapters};
+}
+function jumpCalendar(){
+ const base=jumpContext(),a=base.old.stat_data.时空;
+ const chapters=win.__MOJIN_ORIGIN__?.calendar?.()??Object.entries(source().chapters()).map(([id,c])=>({id,title:c.name,start:c.start,end:c.end,dates:source().timeline().filter(([,key])=>key.startsWith(id+'-')).map(([,key,,span,date])=>({date,precision:span?(span[0].slice(5)==='01-01'&&span[1].slice(5)==='01-01'?'year':'month'):'day'}))}));
+ return {stamp:base.stamp,date:a.日期,time:a.时间,chapters};
+}
+
+// Local examples. A preview jump only moves the example clock. No model settlement.
+const source=()=>({timeline:()=>timeline,chapters:()=>ARC_META});
+const win=window,jumpClone=structuredClone;
+const jumpContext=()=>({stamp:JSON.stringify(data),old:{stat_data:data}});
+const api=window.__MJU_EVENT_STATE__;
+api.focusStamp=()=>JSON.stringify(data);
+api.setFocus=async(target,stamp)=>{
+  if(stamp!==api.focusStamp())throw Error('情景已变化');
+  const next=structuredClone(data);changeFocus(next,target);data=next;
+  return {mode:data.篇章管理.焦点模式,focus:data.篇章管理.焦点篇章,synced:true};
+};
+window.__MJU_TIME_JUMP__={
+  previewOnly:true,
+  jumpCalendar,jumpPreview,
+  async commitJump(date,time,stamp){
+    jumpPreview(date,time,stamp);
+    data=structuredClone(data);
+    data.时空.日期=date;data.时空.时间=time;
+    updateHistoryLine(data);
+    document.querySelector('#send_form').textContent='本机模拟已抵达 '+date+' '+time+'，未生成正文或结算事件。切换情景可重置。';
+    return {date,time};
+  }
+};
+Object.assign(window.__MJU_TIME_JUMP__,{travelAccess:()=>({stamp:api.focusStamp()})});
+const phoneVars={},baseGet=window.getVariables;
+ctx.chatMetadata={variables:phoneVars};
+api.operationGate={reason:()=>null};
+const simulated=new Map(),tavern_events=new Proxy({},{get:(_,k)=>k});
+const eventOn=(key,fn)=>{simulated.set(key,fn);return ()=>simulated.delete(key)};
+window.getVariables=opts=>opts?.type==='chat'?{...baseGet(opts),...phoneVars}:baseGet(opts);
+window.updateVariablesWith=fn=>Object.assign(phoneVars,fn(phoneVars));
+window.__MJU_DATE_WINDOW__={jumpSource:{identity:()=>ctx.chatId}};
+window.injectPrompts=()=>({uninject(){}});
+const composer=document.createElement('textarea');composer.id='send_textarea';document.body.append(composer);
+}
+</script>

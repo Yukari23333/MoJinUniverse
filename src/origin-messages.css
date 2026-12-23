@@ -1,0 +1,95 @@
+.mes_text :is(.mju-ready,.mju-action){--ink:#1d415f;--paper:#f2f8ff;--accent:#236cab;--tint:#dceefe;font:normal 1em/1.55 system-ui,sans-serif;text-align:left;text-indent:0;letter-spacing:normal;color:var(--ink)}
+.mes_text [data-theme=tokiwadai]:is(.mju-ready,.mju-action){--ink:#5a3547;--paper:#fff6fa;--accent:#9e4268;--tint:#f8deea}
+.mes_text [data-theme=arcana]:is(.mju-ready,.mju-action){--ink:#ffedcf;--paper:#302342;--accent:#ffda91;--tint:#503758}
+.mes_text [data-theme=dark]:is(.mju-ready,.mju-action){--ink:#e3ebfb;--paper:#202535;--accent:#adcaff;--tint:#343e57}
+.mes_text .mju-action{--light:#9eeaff;--shift:0deg;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;box-sizing:border-box;width:100%;max-width:610px;height:120px;margin:10px auto;padding:0 clamp(16px,6%,36px);overflow:hidden;border-radius:9px;background:#081932;color:white;box-shadow:0 4px 15px #04132b33;font-family:system-ui,sans-serif;line-height:1.2}
+.mes_text .mju-action[data-theme=arcana]{--light:#ffe1a0;--shift:51deg}
+.mes_text .mju-action[data-theme=tokiwadai]{--light:#ffd5e7;--shift:103deg}
+.mes_text .mju-action[data-theme=dark]{--light:#ddedff;--shift:18deg;--sat:.45}
+.mes_text .mju-opening{--sky:#1e67a5;--sun:#ffbc80}
+.mes_text .mju-jump{--sky:#313679;--sun:#b074aa}
+.mes_text .mju-fast{--sky:#065d90;--sun:#2fdfdf}
+.mes_text .mju-normal{--sky:#624679;--sun:#ff945c}
+.mes_text .mju-scene{position:absolute;inset:0;z-index:-2;background:var(--art) right center/auto 100% no-repeat,var(--city) right center/auto 100% repeat-x,var(--stars) right top/auto 100% repeat-x,linear-gradient(#081632,var(--sky) 32%,var(--sun) 67%,#0c1830);filter:hue-rotate(var(--shift)) saturate(var(--sat,1))}
+.mes_text .mju-action:before,.mes_text .mju-action:after{content:"";position:absolute;inset:0;pointer-events:none}
+.mes_text .mju-action:before{z-index:-1;background:linear-gradient(90deg,#07132bf7,#071631ce 29%,transparent 72%),linear-gradient(0deg,#050c21aa,transparent 35%);box-shadow:inset 0 0 0 1px #ffffff24;border-radius:inherit}
+.mes_text .mju-caption{display:flex;align-items:center;gap:9px;font:600 10px/1.3 system-ui;letter-spacing:.21em;color:var(--light)}
+.mes_text .mju-caption:before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 8px currentColor}
+.mes_text .mju-title{font:600 24px/1.35 "Songti SC","SimSun",serif;letter-spacing:.18em;color:#fff;text-shadow:0 2px 5px #071226}
+.mes_text .mju-trace{width:130px;height:1px;margin-top:5px;background:linear-gradient(90deg,var(--light),transparent)}
+.mes_text .mju-trace:before{content:"";display:block;width:5px;height:5px;margin-top:-2px;background:white;box-shadow:0 0 7px 2px var(--light);transform:translateX(86px) rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+.mes_text .mju-scene{animation:mju-pan 2.6s ease-out}
+.mes_text .mju-action:after{background:linear-gradient(112deg,transparent 40%,#ffffff32 50%,transparent 60%);animation:mju-pass 1.6s ease-out both}
+.mes_text .mju-trace:before{animation:mju-glint 1.8s ease-out}
+.mes_text .mju-title{animation:mju-intro .8s ease-out}
+}
+@keyframes mju-pan{from{transform:scale(1.09)}}
+@keyframes mju-intro{from{opacity:.15;transform:translateX(-9px)}}
+@keyframes mju-glint{from{transform:translateX(0) rotate(45deg)}}
+@keyframes mju-pass{from{transform:translateX(-80%)}to{transform:translateX(80%)}}
+@media(max-width:420px){
+.mes_text .mju-action{height:100px;padding-left:14px}
+.mes_text .mju-title{font-size:20px}
+.mes_text .mju-caption{font-size:8px;letter-spacing:.12em}
+.mes_text .mju-trace{width:102px}
+}
+.mes_text .mju-note{display:flex;align-items:flex-start;gap:.6em;max-width:36em;margin:.8em 0;overflow-wrap:anywhere}
+.mes_text .mju-ready .mju-note-icon{flex:none}
+.mes_text .mju-ready .mojin-floor-avatar{position:relative;display:grid;place-items:center;width:2.45em;height:2.45em;border-radius:50%;overflow:hidden;background:var(--tint);color:var(--accent);box-shadow:0 0 0 2px var(--paper)}
+.mes_text .mju-ready .mojin-floor-avatar:before{content:attr(data-initial);font-weight:700}
+.mes_text .mju-ready .mojin-floor-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;object-fit:cover;border-radius:inherit}
+.mes_text .mju-ready .mju-note-main{display:block;min-width:0;padding:.63em .92em .75em;background:var(--paper);border:1px solid var(--tint);border-radius:.28em 1em 1em 1em;box-shadow:0 3px 12px #07172e18}
+.mes_text .mju-ready .mju-note-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .7em;font-size:.81em;color:var(--accent);margin-bottom:.33em}
+.mes_text .mju-ready .mju-note-author{font-weight:700}
+.mes_text .mju-ready .mju-note-kind{background:var(--tint);padding:.05em .55em;border-radius:.55em;font-size:.92em}
+.mes_text .mju-note .mju-time{margin-left:auto;font-size:.93em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mes_text .mju-ready .mju-note-text{display:block;white-space:pre-wrap;color:var(--ink)}
+.mes_text .mju-ready .mju-note-location{display:block;color:var(--accent);margin-top:.55em;padding-top:.45em;border-top:1px solid var(--tint);font-size:.84em}
+.mes_text .mju-ready .mju-note-location:before{content:'⌖';margin-right:.4em}
+.mes_text .mju-ready .mju-mark,.mes_text .mju-ready .mju-note-location:empty,.mes_text .mju-ready .mju-stats[hidden]{display:none}
+.mes_text .mju-note-author{order:-1}
+.mes_text .mju-ready+.mju-ready,.mes_text .mju-ready+br+.mju-ready{margin-top:.55em}
+.mes_text .mju-ready+br{display:none}
+.mes_text .mju-ready.mju-speech{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.18em .75em;margin:.85em 0;overflow-wrap:anywhere}
+.mes_text .mju-speech.mju-ready .mju-note-icon{grid-area:1/1/3/2}
+.mes_text .mju-ready.mju-speech{color:inherit}
+.mes_text .mju-ready .mju-who{font-size:.85em;font-weight:650;letter-spacing:.02em}
+.mes_text .mju-ready .mju-words{color:var(--ink)}
+.mes_text .mju-ready .mju-words{display:block;justify-self:start;max-width:100%;box-sizing:border-box;border-radius:.2em 1em 1em 1em;padding:.6em 1em;background:var(--paper);box-shadow:0 2px 10px #0918301c}
+.mes_text .mju-ready.mju-self{grid-template-columns:minmax(0,1fr) auto;justify-items:end}
+.mes_text .mju-ready.mju-self .mju-note-icon{grid-area:1/2/3/3}
+.mes_text .mju-ready.mju-self .mju-words{justify-self:end;border-radius:1em .2em 1em 1em;background:var(--tint)}
+.mes_text .mju-tech.mju-ready{--shine:#8bebff;--base:#071b35;--mid:#114675;--halo:#1a97c0;--grid:#68dfff1a;--slant:90deg;display:block;container-type:inline-size;max-width:34em;margin:1em 0;overflow:hidden;border-radius:11px;background:var(--paper);box-shadow:0 5px 15px #040e2330}
+.mes_text .mju-tech[data-school=magic]{--shine:#ffdf9f;--base:#24142f;--mid:#542955;--halo:#a75066;--grid:#ffe3b01c;--slant:45deg}
+.mes_text .mju-ready .mju-toggle{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;position:relative;isolation:isolate;cursor:pointer;box-sizing:border-box;min-height:88px;padding:16px 40% 16px 22px;overflow:hidden;overflow-wrap:anywhere;color:#fff;font:650 22px/1.32 system-ui,sans-serif;letter-spacing:.09em;text-shadow:0 2px 5px #091225;background:linear-gradient(90deg,var(--base),transparent 80%),repeating-linear-gradient(var(--slant),var(--grid) 0 1px,transparent 1px 16px),repeating-linear-gradient(calc(var(--slant) + 90deg),var(--grid) 0 1px,transparent 1px 16px),radial-gradient(circle at 79% 50%,var(--halo),var(--mid) 28%,var(--base) 90%);box-shadow:inset 0 0 0 1px #ffffff24,inset 3px 0 var(--shine)}
+.mes_text .mju-tech[data-school=magic] .mju-toggle{font-family:"Songti SC",SimSun,serif}
+.mes_text .mju-toggle[role=button]:before{content:"科学侧  /  ESPER ABILITY";color:var(--shine);font:650 10px/1.4 system-ui;letter-spacing:.17em;white-space:pre}
+.mes_text [data-school=magic] .mju-toggle[role=button]:before{content:"魔法侧  /  MAGIC SPELL"}
+.mes_text .mju-toggle[role=button]:after{content:"";position:absolute;right:24%;top:50%;z-index:-1;width:min(28%,128px);aspect-ratio:1;background:var(--seal) center/contain no-repeat;transform:translate(50%,-50%);filter:drop-shadow(0 0 4px var(--halo))}
+.mes_text .mju-tech.mju-ready{position:relative}
+.mes_text .mju-tech[data-school=magic][data-theme=academy]{--paper:#fff8f2;--ink:#40273c;--accent:#974765}
+.mes_text .mju-tech.mju-ready:after{content:"";position:absolute;right:17px;top:38px;pointer-events:none;width:8px;height:8px;border-bottom:2px solid white;border-right:2px solid white;transform:rotate(45deg)}
+.mes_text .mju-tech:has(.mju-toggle[aria-expanded=true]):after{transform:translateY(4px) rotate(225deg)}
+.mes_text .mju-toggle:focus-visible{outline:2px solid var(--shine);outline-offset:-4px}
+.mes_text .mju-ready .mju-stats:not([hidden]){display:block;padding:16px 21px 18px}
+.mes_text .mju-ready .mju-stats dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:baseline;gap:7px 10px;overflow-wrap:anywhere;font-size:14px;line-height:1.65;margin:0;padding:0;color:var(--ink)}
+.mes_text .mju-stats dt{font-size:.87em;letter-spacing:.09em;color:var(--accent);font-weight:600}
+.mes_text .mju-stats dd{margin:0;white-space:pre-wrap}
+.mes_text .mju-stats dl>dd:nth-child(2),.mes_text .mju-stats dl>dd:nth-child(4){font-weight:650}
+.mes_text .mju-stats .mju-effect{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:5px}
+.mes_text .mju-stats .mju-effect:after{content:"";flex:1;border-top:1px solid var(--accent);opacity:.27}
+.mes_text .mju-stats .mju-effect+dd{grid-column:1/-1;line-height:1.8}
+@container (max-width:365px){
+.mes_text .mju-ready .mju-toggle{font-size:19px;padding-left:15px;padding-right:41%}
+.mes_text .mju-toggle[role=button]:before{font-size:9px;letter-spacing:.08em;white-space:normal}
+.mes_text .mju-toggle[role=button]:after{right:27%;width:27%}
+.mes_text .mju-ready .mju-stats:not([hidden]){padding:13px 15px}
+.mes_text .mju-ready .mju-stats dl{grid-template-columns:4.4em minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+.mes_text .mju-toggle[role=button]:after{transition:transform .7s ease}
+.mes_text .mju-toggle[aria-expanded=true]:after{transform:translate(50%,-50%) rotate(45deg)}
+.mes_text .mju-ready .mju-stats:not([hidden]){animation:mju-reveal .22s ease-out}
+}
+@keyframes mju-reveal{from{opacity:.25;transform:translateY(-4px)}}

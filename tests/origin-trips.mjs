@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {Script} from 'node:vm';
+const read=p=>readFileSync(p,'utf8'),dir='local-output/origin/';
+const jump=read(dir+'time-jump.js'),bar=read(dir+'status-bar.js');
+const template=gunzipSync(Buffer.from(read('dist/0.33.1/terminal-data.js').slice(2),'base64')).toString();
+const html=Function('template711',bar.match(/const html=\[template711\.slice\(.*\.join\(""\);/)[0]+'return html')(template);
+for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/gi))new Script(m[1]);
+const card=JSON.parse(read(dir+'MoJinUniverse-origin-test.json')).data;
+assert(!html.includes('j-actions'));
+const stale=/previousTravel|tripForgotten|forgetTrip|forgottenTrips|firstPlace|recordArrival|未完行程|继续行程|途中改道|未完成旅行|续行提醒|MJU_travel_v5|mju:travel:|j-resume|matchStop|tripStorage|preview:continue|preview:redirect|mju-(continue|redirect)|resuming|viaStop|trips\.(active|point|open)\(/;
+for(const s of [html,bar,jump,read(dir+'floor.js'),JSON.stringify(card.extensions.regex_scripts),JSON.stringify(card.character_book)])assert.equal(s.match(stale)?.[0],undefined);
+const section=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i,a);return s.slice(i,j)};
+const body=section(jump,'const tripTitles=','function tripFingerprint(');
+assert.equal(body.trim(),section(bar,'const tripTitles=','function tripAccess(').trim());
+const base=section(jump,'const TRIP_SITES=','function tripFingerprint(');
+const {validTravel,travelBody,travelPeopleCurrent,travelPlace}=Function(base+'return {validTravel,travelBody,travelPeopleCurrent,travelPlace}')();
+const byId=new Map([[16,'M高中'],[44,'七福神商店街'],[121,'宿舍街便利店']].map(([id,name])=>[id,{id,name,n:7,pt:[5,0]}]));
+const roll=Function('byId','locate','dist',section(jump,'function mapLabel(','function placeResolver(')+section(html,'function streetSite(','// Journey controls')+'return rollEncounter')(byId,s=>travelPlace(s)?.[0],()=>0);
+const road={mins:10,icon:'walk',total:10,passed:[{id:121,distance:5}],at:()=>[5,0]};
+const stop=roll(road,16,44,[{known:true,site:121,name:'乙'}],()=>0);
+assert.equal(stop.place,'第7学区·宿舍街便利店');
+assert.deepEqual(stop.candidates[0].names,['乙']);
+assert.equal(roll({...road,passed:[]},16,44,[],()=>0),null);
+assert.equal(roll({...road,parts:[{duration:5,to:'宿舍街便利店'}]},16,44,[],()=>0).place,stop.place);
+const q={mode:'normal',a:16,b:44,from:'第7学区·M高中',to:'第7学区·七福神商店街',date:'2019-07-14',time:'23:57',mins:10,way:'walk',vehicle:'步行',carry:false,variant:0,stop};
+assert(validTravel(q));assert.match(travelBody(q),/2019-07-15 00:02/);assert.match(travelBody(q),/本次旅行在选定地点结束/);
+for(const mode of ['continue','redirect','fast'])assert(!validTravel({...q,mode}));
+assert(!validTravel({...q,a:null}));assert(!validTravel({...q,stop:{...stop,place:'沿途'}}));
+const next={...q,mode:'fast',a:121,from:stop.place,stop:null,date:'2019-07-15',time:'00:02'};
+const s={时空:{地点:'日本-学园都市-第7学区-宿舍街便利店',日期:next.date,时间:next.time}};
+assert(!travelPeopleCurrent(q,s));assert(validTravel(next)&&travelPeopleCurrent(next,s));
+assert.match(travelBody(next),/直接描写抵达/);
+const chat=[{mes:'当前楼层'}],sent=[],gate={acquire:()=>1,owns:()=>true,reason:()=>null,release:()=>{}};
+const deps={jumpContext:()=>({old:{stat_data:s},id:0,scope:1,stamp:'now',epoch:1}),operationGate:()=>gate,
+  cancelled:0,dead:false,chatEpoch:1,chatIdentity:()=>1,win:{SillyTavern:{getContext:()=>({chat})}},
+  resolveWindowBook:async()=>{},getLastMessageId:()=>chat.length-1,triggerSlash:async cmd=>sent.push(cmd),
+  createChatMessages:async ([m])=>{assert.deepEqual(Object.keys(m).sort(),['message','role']);chat.push({mes:m.message,is_user:true})}};
+const api=Function(...Object.keys(deps),section(jump,'function actionMessage(','const jumpMessage=')+section(jump,'const TRIP_SITES=','const controller=Object.freeze({travelAccess')+'return {travelSubmit,travelAccess}')(...Object.values(deps));
+assert.deepEqual(api.travelAccess(),{stamp:'now'});
+await assert.rejects(api.travelSubmit(next,'stale'));
+await api.travelSubmit(next,'now');assert.deepEqual(sent,['/trigger']);assert.match(chat[1].mes,/^<MJUAction type="fast">/);
+console.log('PASS independent travel, mapped encounters, new departure, no saved route, stale request rejection');

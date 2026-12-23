@@ -41,13 +41,74 @@ async function test(){
   };
   async function run(expression,ctx=[]){
     const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,contextId:ctx[0]},ctx[1]);
-    if(r.exceptionDetails)throw Error(r.result.description.slice(0,560));
+    if(r.exceptionDetails)throw Error(String(r.result?.description??r.exceptionDetails.exception?.description??r.exceptionDetails.text).slice(0,560));
     return r.result.value;
   }
   await send('Runtime.enable');
   await send('Page.navigate',{url:require('node:url').pathToFileURL(path.resolve(dir,'index.html')).href});
   await sleep(480);
   await run("window.home=()=>document.querySelector('#sw-origin-cover').shadowRoot;window.enter=k=>home().querySelector('[data-cover='+k+']').click();true");
+  if(process.argv.includes('--settings')){await require('./origin-settings.cjs')({run,send,contexts,dir,sleep,errors});process.exitCode=0;return}
+  if(process.argv.includes('--messages')){await require('./origin-messages.cjs')({run,send,dir,errors,sleep});process.exitCode=0;return}
+  if(process.argv.includes('--skills')){
+    const display=require('./origin-messages.cjs').display(dir);
+    const markup='<p>'+display(['【能力：电磁操控→超电磁炮】','【能力：电磁操控→铁砂之剑】',
+      '【术式：乙｜火焰→火焰之剑】','【能力：未登记→未知招式】','【旁白】：「原文」'].join('\n'),2).replaceAll('\n','<br>')+'</p>';
+    // Exercise the actual floor renderer without the host's chat event listeners.
+    const floor=fs.readFileSync(dir+'floor.js','utf8').split("if(typeof window!=='undefined'&&window.parent?.document)")[0]
+      .replaceAll('export function ','function ').replace("for(const k of ['CHAT_CHANGED'", "return decorate;for(const k of ['CHAT_CHANGED'");
+    const result=await run(`(()=>{
+      ${floor}
+      let enabled=true;
+      window.__MOJIN_STATUS_OWNER__={readingOptions:()=>({abilityBeautify:!enabled,speakerAvatars:!enabled})};
+      const render=createFloor(window,null,null,()=>({MoJin建档:{ready:true,abilityBeautify:enabled,speakerAvatars:enabled}}));
+      const el=document.createElement('div');
+      el.innerHTML='<div class="mes_text">'+${JSON.stringify(markup)}+'</div><div class="mojin-floor-extra"></div>';
+      document.body.append(el);
+      const target=el.firstChild,original=target.innerHTML;
+      const draw=()=>render(el,target,{主角:{姓名:'甲',能力:{电磁操控:{体系:'科学侧'}}},人物:{乙:{能力:{火焰:{体系:'魔法侧'}}}}},el,{mes:original});
+      draw();draw();
+      const titles=[...target.querySelectorAll('.mju-toggle[role=button]')].map(x=>x.textContent);
+      const fallback=target.innerText.includes('【能力：未登记→未知招式】')&&target.innerText.includes('【旁白】：「原文」');
+      const hidden=getComputedStyle(target.querySelector('.mju-mark')).display==='none';
+      target.querySelector('.mju-toggle').click();
+      const details=target.querySelector('.mju-stats:not([hidden])').innerText.includes('电磁操控');
+      enabled=false;draw();
+      return [titles,hidden,details,fallback,target.innerHTML===original];
+    })()`);
+    assert.deepEqual(result,[['超电磁炮','铁砂之剑','火焰之剑'],true,true,true,true]);
+    const sample=display('【能力：御坂美琴｜电磁操控→超电磁炮】\n【术式：芙蕾雅｜炎之术式→绯焰之剑】',2).replaceAll('\n','<br>');
+    await run(`(()=>{
+      ${floor}
+      const render=createFloor(window,null,null,()=>({MoJin建档:{ready:true,abilityBeautify:true}}));
+      const el=document.createElement('div');
+      document.body.replaceChildren(el);
+      document.body.style='margin:20px;background:#132236;color:white;font:16px/1.6 system-ui;text-align:left';
+      el.innerHTML='<div class="mes_text"></div><div class="mojin-floor-extra"></div>';
+      el.firstChild.innerHTML=${JSON.stringify(sample)};
+      const data={主角:{姓名:'八云玄'},人物:{
+        御坂美琴:{能力:{电磁操控:{体系:'科学侧',等级:5,效果:'以电磁力加速硬币，沿直线射出。'}}},
+        芙蕾雅:{能力:{炎之术式:{体系:'魔法侧',路径:'符文魔法',效果:'沿剑身刻下火焰符文，挥剑时将火焰凝成弧形的斩击。'}}}
+      }};
+      render(el,el.firstChild,data,el,{mes:el.firstChild.textContent});
+      window.drawSkills=()=>document.querySelectorAll('.mju-toggle').forEach(t=>t.click());
+      return true;
+    })()`);
+    const capture=async(name,width)=>{
+      const size=height=>send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+      await size(1100);await sleep(780);
+      await size(await run("Math.ceil(document.querySelector('.mju-tech:last-child').getBoundingClientRect().bottom+20)"));
+      assert(await run("[...document.querySelectorAll('.mju-tech,.mju-stats dl')].every(n=>n.scrollWidth<=n.clientWidth+1)"));
+      fs.writeFileSync(dir+'skills-'+name+'.png',Buffer.from((await send('Page.captureScreenshot')).data,'base64'));
+    };
+    await capture('closed',510);
+    await run("drawSkills();true");
+    await capture('open',510);
+    await capture('mobile',320);
+    await run("document.querySelector('.mju-toggle').textContent='超长招式测试'.repeat(6);true");
+    assert(await run("document.querySelector('.mju-toggle').scrollWidth<=document.querySelector('.mju-tech').clientWidth+1"));
+    assert.deepEqual(errors,[]);console.log('PASS skill titles, details, opening preferences and cleanup');process.exitCode=0;return;
+  }
   if(process.argv.includes('--home')){
     const shot=async name=>fs.writeFileSync(dir+'home-'+name+'.png',Buffer.from((await send('Page.captureScreenshot')).data,'base64'));
     await send('Emulation.setDeviceMetricsOverride',{width:750,height:760,deviceScaleFactor:1,mobile:false});
@@ -61,11 +122,21 @@ async function test(){
       await send('Emulation.setDeviceMetricsOverride',{width,height:width>750?850:760,deviceScaleFactor:1,mobile:false});
       await sleep(480);
       await shot(width);
+      for(const page of ['manage']){
+        await run("enter('"+page+"');true");
+        assert(await run(`(()=>{const p=home().querySelector('.home-tools');return p&&!home().querySelector('[data-cover=storage]')&&p.scrollWidth<=p.clientWidth+1&&p.querySelectorAll('summary').length===5&&[...p.querySelectorAll('button,summary')].every(b=>!b.offsetWidth||b.offsetHeight>=44)})()`));
+        if(width===390||width===1200)await shot(page+'-'+width);
+        if(width<=390){
+          await run("home().querySelector('.home-storage summary').click();true");await sleep(160);
+          assert(await run("home().querySelector('[data-tool=clear]').offsetHeight>=44"));
+          if(width===390)await shot('storage-390');
+        }
+        await run("home().querySelector('.home-tools').scrollTop=9999;home().querySelector('.home-back').click();true");
+        assert(await run("!home().querySelector('.home-tools')&&!home().querySelector('.sky-center').inert"));
+      }
       assert(await run(`(()=>{const s=home(),stage=s.querySelector('.title-stage'),wheels=stage.querySelectorAll('.title-orbits .sky-wheel');return wheels.length===2&&[...wheels].every(w=>{const a=w.getBoundingClientRect(),b=stage.getBoundingClientRect();return a.width>0&&Math.abs(a.left+a.right-b.left-b.right)<1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<1})&&!s.querySelector('h1,.sky-sub')&&!s.querySelector('.sky-center').innerText.includes('魔禁宇宙')})()`));
       assert(await run(`(()=>{const s=home(),c=s.querySelector('.sky-home'),r=c.getBoundingClientRect();return s.querySelector('.sky-logo img').naturalWidth>0&&[...s.querySelectorAll('button,.sky-link,.release-info')].every(b=>{const t=b.getBoundingClientRect();return t.width>0&&t.left>=r.left&&t.right<=r.right&&t.bottom<=r.bottom})})()`));
     }
-    await run("window.hub=false;window.__MOJIN_MODULE_HUB_STABLE0330__.open=()=>window.hub=true;enter('module-hub');true");
-    assert(await run('window.hub'));
     await run("enter('start');true");await sleep(400);
     const modal="document.querySelector('.sw-modal-host').shadowRoot";
     await run(modal+".querySelector('[data-act=next]').click();true");await sleep(320);
@@ -95,7 +166,7 @@ async function test(){
       const c=SillyTavern.getContext();SillyTavern.getContext=()=>c;
       c.chat.push({mes:'正文<UpdateVariable>测试记录</UpdateVariable>'},{mes:'无更新'});
       for(const i of [1,2])document.querySelector('#chat').insertAdjacentHTML('beforeend','<div class="mes" mesid="'+i+'"><div class="mes_text">正文</div></div>');
-      window.getVariables=()=>({MoJin建档:{ready:true,readingLayout:false,variableRecord:true}});
+      window.getVariables=o=>o?.type==='message'?{stat_data:{主角:{},人物:{},篇章管理:{篇章:{}},时空:{日期:'2019-07-12',时间:'08:04'}}}:{MoJin建档:{ready:true,readingLayout:false,variableRecord:true}};
       const url=URL.createObjectURL(new Blob([${JSON.stringify(fs.readFileSync(dir+'floor.js','utf8'))}],{type:'text/javascript'}));
       return import(url).then(()=>true);
     })()`);
@@ -105,7 +176,8 @@ async function test(){
       await sleep(240);
       assert(await run(`(()=>{const items=document.querySelectorAll('.mojin-floor-extra details');if(items.length!==1||document.querySelector('.mojin-floor-tools select').value!=='${mode}')return false;const d=items[0];d.open=false;d.querySelector('summary').click();return d.open&&d.innerText.includes('测试记录')})()`),mode);
     }
-    assert.deepEqual(errors,[]);console.log('PASS always-on records');process.exitCode=0;return;
+    assert(await run("document.querySelector('.mojin-floor-extra details').innerText.includes('本楼存档时间 2019-07-12 08:04')"));
+    assert.deepEqual(errors,[]);console.log('PASS always-on records and saved timestamp');process.exitCode=0;return;
   }
   if(process.argv.includes('--details')){
     const resize=async(width,height)=>{
@@ -198,7 +270,12 @@ async function test(){
           await new Promise(requestAnimationFrame);
           const now=performance.now();gaps.push(now-last);last=now;
         }while(last-start<320);
-        if(q('[data-outgoing]'))throw Error('Previous step still mounted after transition');
+        if(q('[data-outgoing]')){
+          const elapsed=Math.round(performance.now()-start);
+          await new Promise(resolve=>setTimeout(resolve,500));
+          throw Error('Previous step still mounted at '+elapsed+'ms entering step '+i+
+            '; present 500ms later: '+!!q('[data-outgoing]'));
+        }
       }
       gaps.sort((a,b)=>a-b);
       return {samples:gaps.length,p95ms:Math.round(gaps[Math.floor(gaps.length*.95)]),maxMs:Math.round(gaps.at(-1))};

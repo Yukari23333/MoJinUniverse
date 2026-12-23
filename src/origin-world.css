@@ -1,0 +1,46 @@
+body #wa#wa{
+ --atlas-line:color-mix(in srgb,var(--accent) 19%,var(--paper));
+ --atlas-surface:color-mix(in srgb,var(--paper) 94%,transparent);
+ --atlas-shadow:0 3px 12px color-mix(in srgb,var(--fg) 12%,transparent);
+ --edge:var(--atlas-line);
+ font-family:inherit;
+}
+body #wa#wa .wa-map{
+ background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 21%,var(--wash)),var(--wash) 62%,var(--paper));
+}
+body #wa#wa .wa-map:focus{outline:none}
+body #wa#wa .wa-earth{filter:drop-shadow(0 6px 13px color-mix(in srgb,var(--accent) 24%,transparent))}
+body #wa#wa .wa-index{background:linear-gradient(145deg,var(--paper),var(--wash));border-color:var(--atlas-line)}
+body #wa#wa .wa-heading h2{font-family:var(--title711);border-color:var(--atlas-line)}
+body #wa#wa :is(.wa-return,.wa-switch,.wa-tools button,.wa-search,.wa-pins button){
+ background:var(--atlas-surface);color:var(--fg);box-shadow:var(--atlas-shadow);border:1px solid var(--atlas-line);border-radius:var(--corner711);
+}
+body #wa#wa .wa-switch button{border-radius:calc(var(--corner711) * .75);color:var(--muted)}
+body #wa#wa .wa-switch [aria-pressed=true],body #wa#wa .wa-pins button:is(.wa-home,.wa-active){
+ background:var(--accent);color:var(--paper);border-color:var(--paper)
+}
+body #wa#wa .wa-pins button{border-radius:10px;font-weight:600}
+body #wa#wa .wa-pins button b{background:var(--soft);color:var(--accent)}
+body #wa#wa .wa-caption{color:var(--muted);text-shadow:none;font-weight:600}
+body #wa#wa .wa-tools button:not(:disabled){color:var(--accent)}
+body #wa#wa .wa-tools button:disabled{opacity:.52}
+body #wa#wa .wa-search{box-shadow:none;min-height:38px;margin-bottom:10px}
+body #wa#wa .wa-search:focus-within{border-color:var(--accent)}
+body #wa#wa .wa-rows button:before{background:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+body #wa#wa .wa-rows button{border-color:var(--atlas-line);min-height:48px}
+body #wa#wa button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+body #wa#wa[data-crossing=in]>*{pointer-events:none}
+@media(max-width:500px){
+ body #wa#wa .wa-tools button{width:40px;height:40px}
+ body #wa#wa .wa-switch{padding:2px;gap:1px}
+ body #wa#wa .wa-switch button{min-height:36px;padding-inline:9px}
+ body #wa#wa .wa-return{padding-inline:10px}
+ body #wa#wa .wa-search input{font-size:16px}
+ body #wa#wa .wa-search{margin-bottom:8px}
+}
+@media(max-width:340px){
+ body #wa#wa{--pad:8px}
+ body #wa#wa .wa-return{font-size:13px;padding-inline:8px}
+ body #wa#wa .wa-switch button{padding-inline:8px}
+ body #wa#wa .wa-reading{font-size:10px}
+}

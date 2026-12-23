@@ -68,7 +68,7 @@ function academyTitle(isStarted,ready,initial,id){
  <div class="sky-menu">${menu}</div>
  <div class="cover-feedback" role="status" aria-live="polite" hidden></div>
  </div>
- ${!isStarted?'<section class="cover-version" aria-label="版本与更新"></section>':''}
+ <section class="cover-version" aria-label="游戏管理和设置"></section>
  <a class="sky-link" href="https://docs.google.com/document/d/1_XFHdsvfmxLKEjdARvUelku9G8XDYNGIyBzJjMKS-8k/edit?usp=sharing" target="_blank" rel="noopener noreferrer">✦ 灵感工坊 ↗</a>
  </section>`;
 }

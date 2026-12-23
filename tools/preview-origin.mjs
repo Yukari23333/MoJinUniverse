@@ -1,5 +1,6 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {Script} from 'node:vm';
+import {actionMessage} from '../src/origin-messages.mjs';
 import assert from 'node:assert/strict';
 const read=p=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
 const out='local-output/origin/';
@@ -9,14 +10,27 @@ function edit(from,to){
   assert.equal(js.split(from).length,2,from);
   js=js.replace(from,()=>to);
 }
+edit('实际施展的能力与术式显示资料卡。','显示本次招式名，展开查看所属能力或术式。');
+edit("sh.addEventListener('keydown',keyHandler)", "sh.addEventListener('keydown',e=>{e.stopPropagation();keyHandler(e)})");
 const css=read('src/origin.css')+'\n'+read('src/origin-sky.css');
 const titleStart=js.indexOf('<div class="cover index-cover">');
 const titleEnd=js.indexOf('`;bindCoverActions(sh,',titleStart);
 assert(titleStart>0&&titleEnd>titleStart);
 edit(js.slice(titleStart,titleEnd),'${academyTitle(isStarted,ready,initial,id)}');
-edit('function mount(){',read('src/origin-sky.js')+'\nfunction mount(){');
+edit('function mount(){',read('src/origin-sky.js')+'\n'+read('src/origin-home-tools.js')+'\nfunction mount(){');
+edit("const hint=info?.note||'世界书、版本与扩展';","const hint=info?.note||'游戏管理';");
+edit('data-cover="module-hub" aria-label="管理世界书、版本和扩展"','data-cover="manage" aria-label="游戏管理"');
+edit('管理与更新</button>','游戏管理</button>');
+edit(js.slice(js.indexOf("  if(b.dataset.cover==='module-hub')"),js.indexOf("  if(b.dataset.cover==='card-manager')")),
+  "  if(b.dataset.cover==='manage'){openHomeTools(sh);return}\n");
 edit('function watchViewport(){',"function watchViewport(){cover?.setAttribute('data-paused','');");
 edit('function unwatchViewport(){',"function unwatchViewport(){cover?.removeAttribute('data-paused');");
+// A suspended compositor can delay animation events after the outgoing sheet has expired.
+edit('a.onfinish=a.oncancel=()=>previousMain.remove();',`const dispose=()=>{
+     if(previousMain.hasAttribute('data-outgoing'))previousMain.remove();
+   };
+   const deadline=W.setTimeout(dispose,timing.duration+40);
+   a.onfinish=a.oncancel=()=>{W.clearTimeout(deadline);dispose()};`);
 edit(' · 导航与消息修复版 v',' · v');
 edit("variableRecord: draft.variableRecord === true","variableRecord: true");
 edit(",variableRecord:false","");
@@ -52,6 +66,7 @@ edit('<label style="grid-column:1/-1;display:flex;align-items:center;gap:8px"><i
   '<label class="presence-field"><input type="checkbox"');
 edit("oldMain.replaceWith(next.querySelector('.main'));",
   "if(!originSyncPresets(oldMain,next))oldMain.replaceWith(next.querySelector('.main'));");
+edit('function makeMessage(){',actionMessage+'\nfunction makeMessage(){return actionMessage("opening",openingBody())}\nfunction openingBody(){');
 new Script(js);
 writeFileSync(out+'opening.js',js);
 // Only the standalone page lacks a chat composer. Leave the module unchanged.
@@ -59,5 +74,5 @@ edit("throw Error('找不到酒馆输入框')","throw Error('填写检查通过�
 writeFileSync(out+'index.html',`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>命运建档 · 本地预览</title>
 <body style="background:#e2f0fb;text-align:center;margin:0;color:#47617a;font:13px system-ui"><div id="chat" style="max-width:1024px;margin:clamp(8px,4vh,44px) auto 0;padding:0 8px"><div class="mes" mesid="0"><div class="mes_text"></div></div></div><p>本地预览 · 仅供试填，无法向酒馆发送</p>
 <script>window.SillyTavern={getContext:()=>({characterId:0,characters:[{character_version:'0.33.0'}],chatId:'origin-preview',chat:[{mes:'<MJU建档>'}]})}</script>
-<script>window.__MJU_RELEASE_STABLE0330__={summary:()=>({current:'0.33.1',channel:'本地预览',note:'仅供试填'})};window.__MOJIN_MODULE_HUB_STABLE0330__={open:()=>alert('管理与更新功能请在酒馆测试卡中使用。')}</script>
+<script>window.__MJU_RELEASE_STABLE0330__={summary:()=>({current:'0.33.1',channel:'本地预览',note:'仅供试填'})}</script>
 <script>${js.replace(/<\/script/gi,'<\\/script')}</script></body></html>`);
