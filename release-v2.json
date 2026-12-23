@@ -1,72 +1,72 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.33.1",
-  "cardVersion": "0.33.0",
-  "worldbook": "魔禁宇宙 0.33.0",
+  "version": "0.34.0",
+  "cardVersion": "0.34.0",
+  "worldbook": "魔禁宇宙 0.34.0",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.33.1/mvu-loader.js",
+      "path": "dist/0.34.0/mvu-loader.js",
       "bytes": 4759,
       "sha256": "309b530c0f1294d4c8e3419d29d033a6fccc10c9ead2373dc0d47eaa518f6dd6"
     },
     "schema": {
-      "path": "dist/0.33.1/schema.js",
-      "bytes": 16507,
-      "sha256": "2978498e5d36d28440ccb11775699746238cfdbecdecb40fa4de5fe784a84011"
+      "path": "dist/0.34.0/schema.js",
+      "bytes": 17623,
+      "sha256": "5409fa9c6fa77333cd28f38ddc4a90707925ead7fc361867c1814ca13f3ff4f5"
     },
     "plot-window": {
-      "path": "dist/0.33.1/plot-window.js",
-      "bytes": 155915,
-      "sha256": "322d9958cc0e93aea131f915b114156e1b30bd7550c4de13b025b3cf5abc8e16"
+      "path": "dist/0.34.0/plot-window.js",
+      "bytes": 155777,
+      "sha256": "30c789fa2137d9ddd82f35d1ca415fada99f893d8cbc7cca740df68647af65a9"
     },
     "opening": {
-      "path": "dist/0.33.1/opening.js",
-      "bytes": 604916,
-      "sha256": "c3e0189cfa0ae5ba7b1bdd7a7da0bbafd91ebfb4216da473e3addbcff8857c1c"
+      "path": "dist/0.34.0/opening.js",
+      "bytes": 669487,
+      "sha256": "4044ffb824ae46cccf4c31dc0d96a33e3c4e6591bdcdd6688eeaa899ab72a06a"
     },
     "status-bar": {
-      "path": "dist/0.33.1/status-bar.js",
-      "bytes": 383646,
-      "sha256": "11c990105659d0c8e97bc6a2a34081d685a9d8160ec69f8effe1811ec72ae924"
+      "path": "dist/0.34.0/status-bar.js",
+      "bytes": 458525,
+      "sha256": "68fbfa09304f0c0d6f0b1fe2f04aecf69e4807224a312470ca61d77d42179071"
     },
     "book-manager": {
-      "path": "dist/0.33.1/book-manager.js",
+      "path": "dist/0.34.0/book-manager.js",
       "bytes": 39853,
-      "sha256": "ff8f33f06d3220032c3b79031e808cc58d48372c7bdc29ac086663ee4b37b155"
+      "sha256": "95ed7fc07ec3941e944ef722721aca2de7b25e17f260e237b0d5bea4a097220d"
     },
     "card-manager": {
-      "path": "dist/0.33.1/card-manager.js",
-      "bytes": 25702,
-      "sha256": "9e8d4d8927517eef7d31e94928154bf13a37efed341be19e33e777631525957f"
+      "path": "dist/0.34.0/card-manager.js",
+      "bytes": 32157,
+      "sha256": "81fdaf57bd66c0cd6d14e4deac25fe08aa81f905ab6aa5decf91120833771b7c"
     },
     "floor": {
-      "path": "dist/0.33.1/floor.js",
-      "bytes": 59793,
-      "sha256": "50aaf169d29c5aef061e13d09b5a54932b9e41a2661efeea589527868888e708"
+      "path": "dist/0.34.0/floor.js",
+      "bytes": 115883,
+      "sha256": "e7fb79592d097e66bf1edddd6bd36385e9bd3d1a3bbf45f94ba1de94a837f37b"
     },
     "module-hub": {
-      "path": "dist/0.33.1/module-hub.js",
-      "bytes": 20867,
-      "sha256": "515947e42e893c4e09c6abdb602d66844844fbbee24414e8b780a3b8a010622c"
+      "path": "dist/0.34.0/module-hub.js",
+      "bytes": 9931,
+      "sha256": "13dc50862764e1d4ffff81fc327779db77db12da676123b7e2a73dce802a757a"
     },
     "save-migration": {
-      "path": "dist/0.33.1/save-migration.js",
+      "path": "dist/0.34.0/save-migration.js",
       "bytes": 9108,
-      "sha256": "03107430edfcee53ae46400b40acde375df3399e12b7dc0a66d4c8f944a3c2ff"
+      "sha256": "2b205fd6c568709d7f71dcf454abac46763cbbc597596c4dd2d652dbe4fa09ad"
     },
     "time-jump": {
-      "path": "dist/0.33.1/time-jump.js",
-      "bytes": 62083,
-      "sha256": "6259db58a2ee83de0729ee8a47602aacc61ec974610faf87d9db01c659009a7d"
+      "path": "dist/0.34.0/time-jump.js",
+      "bytes": 61178,
+      "sha256": "826535ef04f913d7c4f9afdf87d10ffd7fc43ce7bc20b62d080746795597028b"
     },
     "phone": {
-      "path": "dist/0.33.1/phone.js",
+      "path": "dist/0.34.0/phone.js",
       "bytes": 94199,
-      "sha256": "1913be8b02c5757a1118d26df57fad0731203e2d72a75fa76b8aad72dbad03a4"
+      "sha256": "3d241636a20a4b74f222187c0d59e5191991f8c65c085d9d7c3c5d99af2a7ef0"
     },
     "terminal-data": {
-      "path": "dist/0.33.1/terminal-data.js",
+      "path": "dist/0.34.0/terminal-data.js",
       "bytes": 5343850,
       "sha256": "c0ac10f883810cdfec39e34959dcaa315794ff3e21951a3f053001053e9b1ebf"
     }
@@ -92,5 +92,5 @@
     "phone",
     "terminal-data"
   ],
-  "ref": "7e4e3ff57d5c9a1bf42fd76098f8472bbcff611c"
+  "ref": "d06e1f73d73bcbe84f1ecee507567b17b28eef37"
 }

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash,webcrypto} from 'node:crypto';
 import ejs from 'ejs';
 const rev=process.argv[2]||'r19';
-const terminal=rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
+const split=rev==='0.34.0',terminal=split||rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
 const runtime=published?'dist/'+rev+'/':'local-output/'+rev+'/runtime/';
 const {createBookManager,verifyPackage}=await import('../'+runtime+'book-manager.js');
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
@@ -13,15 +13,30 @@ const remote=card('remote'),inline=card('inline'),scripts=d=>d.extensions.tavern
 const r18=json('cards/0.32.0/MoJinUniverse-0.32.0-r18-remote.json').data;
 const stable=json('cards/0.31.6/MoJinUniverse-0.31.6-remote.json').data;
 const code=d=>scripts(d)[0].content;
-const m=JSON.parse(code(remote).match(/void bootstrap\((.*)\);\n$/)[1]);
+const [m,adapter]=JSON.parse('['+code(remote).match(/void bootstrap\((.*)\);\n$/)[1]+']');
 const mod=n=>read(runtime+n+'.js');
 assert.equal(m.cardVersion,version);assert.equal(scripts(remote).length,1);
-assert.equal(m.modules.length,terminal?12:11);
+assert.equal(m.modules.length,split?13:terminal?12:11);
 for(const d of [remote,inline]){
  assert.equal(d.character_version,m.cardVersion);
  assert.deepEqual(d.character_book,terminal?inline.character_book:r18.character_book);
  assert.deepEqual(d.extensions.regex_scripts,terminal?inline.extensions.regex_scripts:r18.extensions.regex_scripts);
 }
+if(split){
+ assert.equal(adapter,null);
+ assert.deepEqual(m,json('release-v2.json'));
+ assert.equal(scripts(inline).length,12);
+ for(const [i,script] of scripts(inline).entries()){
+   const expected=mod(m.modules[i]).replace('await window.__MJU_RELEASE_STABLE0340__.terminalData()',()=>JSON.stringify(mod('terminal-data').slice(2)));
+   assert.equal(hash(script.content),hash(expected),script.name);
+ }
+ const config=JSON.parse(mod('card-manager').split('const CONFIG=')[1].split(';\n')[0]);
+ assert.deepEqual(config.regexes.map(x=>x.id),remote.extensions.regex_scripts.map(x=>x.id));
+ const bar=mod('status-bar');
+ const check=Function(bar.slice(bar.indexOf('const expectedBook='),bar.indexOf('let template711;'))+'return entries=>compareBook(expectedBook,{entries},expectedTitles,expectedBook)')();
+ assert.match(await check(remote.character_book.entries),/随卡条目正文全部一致/);
+ console.log('PASS split remote manifest, inline modules, regexes and bound book');
+}else{
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)}};
 function service(d,w){
  const js=code(d);
@@ -64,6 +79,7 @@ await assert.rejects(service(remote,{localStorage:storage(),fetch:async()=>new R
 assert.doesNotMatch(mod('card-manager'),/预览脚本同步|预览引导器补装/);
 assert.match(mod('card-manager'),/预览正则同步/);
 console.log('PASS pinned base, corrupt mirror fallback, module parity, cache, tamper rejection');
+}
 const pack=published?json(root+'MoJinUniverse-'+version+'-worldbook.json'):json('cards/0.32.0/MoJinUniverse-0.32.0-r18-worldbook.json');
 const verified=await verifyPackage(pack,hash);
 assert.deepEqual(verified.current.toSorted((a,b)=>a.id-b.id),remote.character_book.entries.toSorted((a,b)=>a.id-b.id));
@@ -76,7 +92,7 @@ function host(initial=base,{failSave=false}={}){const books=new Map(initial?[['o
 
 for(const mode of ['apply','switchChat','generate']){
  const h=host(null);
- h.W.fetch=async url=>new Response(read(url.includes('book-release.json')?'book-release.json':url.slice(url.indexOf('dist/book/'))));
+ h.W.fetch=async url=>new Response(read(url.includes('book-release.json')?(!split&&json('book-release.json').version==='0.34.0'?'loaders/book-0330.json':'book-release.json'):url.slice(url.indexOf('dist/book/'))));
  const manager=createBookManager(h.W,h.api);
  await manager.remote();assert.equal(h.writes,0);
  if(mode==='apply'){
@@ -112,6 +128,11 @@ for(const date of ['1962-10-10','2019-07-11','2019-08-15','2020-01-10']){
 }
 delete globalThis.__MJU_EVENT_STATE__;
 console.log('PASS custom + A/B/C preset constraints, narrative switches, ',templates.length*4,'template renders');
+if(split){
+ process.env.MJU_STABLE_0340='1';
+ await import('./origin-jump.mjs');
+ await import('./origin-trips.mjs');
+}else{
 const events={},chat=[{mes:'<MJU建档>'},{mes:'opening'}],old={stat_data:initial};
 let scope='one',pending=null,injected=0,reply={},analysis=false,request,triggered=0,lock;
 const gate={assertIdle:()=>{},acquire:()=>lock={},owns:t=>lock===t,release:()=>lock=null,reason:()=>null};
@@ -166,3 +187,5 @@ analysis=false;await events.GENERATION_AFTER_COMMANDS('regenerate');scope='other
 j.destroy();
 console.log('PASS jump submission, cancellation race, retry, midnight, causal ordering, exclusion, swipe and cleanup');
 
+
+}

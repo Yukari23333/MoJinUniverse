@@ -1,10 +1,14 @@
 const fs=require('fs'),assert=require('node:assert/strict');
 module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  const text=p=>fs.readFileSync(p,'utf8').replaceAll('\r\n','\n');
- const script=JSON.parse(text(dir+'MoJinUniverse-origin-test.json')).data.extensions.tavern_helper.scripts[0].content;
+ const stable=process.argv.includes('--stable-0340');
+ const fileName=stable?'cards/0.34.0/MoJinUniverse-0.34.0-remote.json':dir+'MoJinUniverse-origin-test.json';
+ const mod=n=>stable?'dist/0.34.0/'+n+'.js':dir+n+'.js';
+ const slot=stable?'__MJU_RELEASE_STABLE0340__':'__MJU_RELEASE_STABLE0330__';
+ const script=JSON.parse(text(fileName)).data.extensions.tavern_helper.scripts[0].content;
  const [manifest,bridge]=JSON.parse('['+script.split('\nvoid bootstrap(')[1].trim().slice(0,-2)+']');
- const fixture=text('tests/origin-host.html').split('<script>')[1].split('</script>')[0];
- const files=Object.fromEntries(Object.entries(manifest.files).filter(([k])=>!bridge.inline[k]).map(([k,f])=>[f.path,text(f.path)]));
+ const fixture=text('tests/origin-host.html').split('<script>')[1].split('</script>')[0].replaceAll('0.33.0',manifest.cardVersion);
+ const files=Object.fromEntries(Object.entries(manifest.files).filter(([k])=>!bridge?.inline[k]).map(([k,f])=>[f.path,text(f.path)]));
  const service=script.slice(script.indexOf('function createService'),script.indexOf('async function bootstrap'));
  const maintain=script.slice(script.indexOf('ui.maintain='),script.indexOf('ui.clearCache='));
  await send('Target.setAutoAttach',{autoAttach:true,waitForDebuggerOnStart:false,flatten:true});
@@ -15,14 +19,14 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  const W=window,files=${JSON.stringify(files)},manifest=${JSON.stringify(manifest)},bridge=${JSON.stringify(bridge)};
  ${service}
  W.originalFetch=W.fetch.bind(W);W.confirm=()=>true;W.fetch=async url=>new Response(W.failNetwork?'bad':files[String(url).slice(String(url).indexOf('dist/'))]);
- const S=createService(W),check=async()=>{note='当前版本已就绪'},updateable=()=>false,copyDiagnostics=async()=>{note='诊断信息已复制'},ui=W.__MJU_RELEASE_STABLE0330__={terminalData:async()=>files[manifest.files['terminal-data'].path].slice(2)};
+ const S=createService(W),check=async()=>{note='当前版本已就绪'},updateable=()=>false,copyDiagnostics=async()=>{note='诊断信息已复制'},ui=W.${slot}={terminalData:async()=>files[manifest.files['terminal-data'].path].slice(2)};
  let busy=false,running=false,dead=false,ready=true,staged='',current=manifest.version,note='',notify=()=>{};
  ${maintain}
- W.TavernHelper={getCharWorldbookNames:()=>({primary:${JSON.stringify(JSON.parse(text(dir+'MoJinUniverse-origin-test.json')).data.name)}})};
+ W.TavernHelper={getCharWorldbookNames:()=>({primary:${JSON.stringify(JSON.parse(text(fileName)).data.name)}})};
  const ctx=W.SillyTavern.getContext();ctx.characters[0].avatar='test.png';ctx.loadWorldInfo=async()=>({entries:{}});
  })();true`);
- await run("window.__MJU_RELEASE_STABLE0330__.summary=()=>({current:'0.33.1',channel:'稳定'});true");
- for(const file of ['dist/0.33.1/book-manager.js','dist/0.33.1/card-manager.js',dir+'module-hub.js','dist/0.33.1/save-migration.js',dir+'status-bar.js'])
+ await run(`window.${slot}.summary=()=>({current:'${manifest.version}',channel:'稳定'});true`);
+ for(const file of ['book-manager','card-manager','module-hub','save-migration','status-bar'].map(n=>bridge?.inline[n]?mod(n):manifest.files[n].path))
    await run('(()=>{'+text(file).replace(/^export /gm,'').replace('function openTimeJump(',
      process.argv.includes('--acceptance')?'window.testJump=openTimeJump;function openTimeJump(':'function openTimeJump(')+'\n})();true');
  const wait=async fn=>{for(let i=0;i<60;i++){if(await fn())return;await sleep(110)}throw Error(JSON.stringify(errors).slice(0,520)+' timeout')};
@@ -63,7 +67,7 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
    await wait(()=>run(`!${root}.querySelector('[data-j-date]')`));
    await press('ArrowRight');
    assert.deepEqual(await run('keys'),['ArrowRight']);
-   const bar=text(dir+'status-bar.js'),start=bar.indexOf("const dialog=D.createElement('dialog');",bar.indexOf('function travelAction('));
+   const bar=text(mod('status-bar')),start=bar.indexOf("const dialog=D.createElement('dialog');",bar.indexOf('function travelAction('));
    const template=bar.slice(start,bar.indexOf('const carry=dialog.querySelector',start));
    assert(start>0&&template.includes('data-action-preview'));
    await run(`(()=>{const D=document,session={},theme=0,demo=false,esc=x=>x,tripTitles={fast:'快速旅行'},q={mode:'fast',vehicle:'步行',time:'12:44'},estimate='预计 12:51 到达',message='七福神商店街'.repeat(100)+'x'.repeat(120);
@@ -134,7 +138,7 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  await map("document.querySelector('[data-act=\"maintenance:book\"]').scrollIntoView({block:'center'})");
  await go('maintenance:book');assert.match(await feedback(),/缺少508 条/);
  await columns();
- const book=JSON.parse(text(dir+'MoJinUniverse-origin-test.json')).data.character_book;
+ const book=JSON.parse(text(fileName)).data.character_book;
  await run('SillyTavern.getContext().loadWorldInfo=async()=>({entries:'+JSON.stringify(book.entries)+'});true');
  await go('maintenance:book');await wait(async()=>/正文全部一致/.test(await feedback()));
  await columns();
@@ -148,7 +152,7 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  const full=await usage();assert(parseFloat(full)>1);
  await run('window.failNetwork=true;true');await go('maintenance:repair');
  await wait(async()=>!(await feedback()).includes('正在下载'));assert.equal(await usage(),full);
- assert.equal((await run("window.__MJU_RELEASE_STABLE0330__.maintain('usage')")).usage,full);
+ assert.equal((await run("window."+slot+".maintain('usage')")).usage,full);
  await run('window.confirm=()=>false;true');await go('maintenance:clear');assert.equal(await usage(),full);
  await run('window.confirm=()=>true;true');await go('maintenance:clear');assert.equal(parseFloat(await usage()),0);
  const post=async data=>{await map("parent.postMessage("+JSON.stringify({mju:2,action:'maintenance',...data})+",'*')");await sleep(240)};
@@ -182,7 +186,7 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  assert(await run('window.saveLines>1'));
  await map("terminal.dispatch('fold');true");await sleep(300);
  await run(`document.querySelector('#chat').insertAdjacentHTML('afterbegin','<div class="mes" mesid="0"><div class="mes_text"></div></div>');true`);
- await run('(()=>{'+text(dir+'opening.js')+'\n})();true');
+ await run('(()=>{'+text(mod('opening'))+'\n})();true');
  await wait(()=>run("!!document.querySelector('#sw-origin-cover')?.shadowRoot?.querySelector('[data-cover=manage]')"));
  await run("window.toolRoot=document.querySelector('#sw-origin-cover').shadowRoot;true");
  const press=async selector=>{

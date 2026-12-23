@@ -6,6 +6,15 @@ from build_runtime import ROOT
 from build_book import build_package,dump
 from pack_v2 import pack
 def assemble(manifest,output):
+    if manifest['version']=='0.34.0':
+        import subprocess, shutil
+        subprocess.run(['node','tools/stable-0340.mjs','verify',manifest['ref']],cwd=ROOT,check=True)
+        assert manifest==json.loads((ROOT/'release-v2.json').read_bytes())
+        output.mkdir(parents=True,exist_ok=True)
+        for kind in ['remote','inline','worldbook']:
+            path=ROOT/'cards/0.34.0'/f'MoJinUniverse-0.34.0-{kind}.json'
+            shutil.copyfile(path,output/path.name)
+        return json.loads(path.read_bytes())
     if manifest['version']=='0.33.1':
         from stable_0331 import export
         return export(manifest,output)

@@ -1,14 +1,21 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
-## 开发预览 01
+## 正式版 0.34.0
 
-[下载综合预览卡（含同名世界书）](cards/preview/MoJinUniverse-preview-01.json) · [改动与验证范围](cards/preview/README.md)
+[下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.0/MoJinUniverse-0.34.0-remote.json) · [下载内嵌备用卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.0/MoJinUniverse-0.34.0-inline.json) · [配套世界书更新包](cards/0.34.0/MoJinUniverse-0.34.0-worldbook.json)
 
-请新建聊天，启用随卡脚本和正则，绑定新卡内的「魔禁宇宙 0.33.0 综合预览 01」世界书。首次加载需要联网。正式版更新渠道保持不变。
+**本版需要重新导入角色卡并新建聊天，不支持旧存档。** 远程卡和内嵌卡任选一张。导入随卡世界书，确认主世界书绑定「魔禁宇宙 0.34.0」，启用随卡脚本和正则，停用旧版脚本与重复世界书。首次使用远程卡需要联网，内嵌卡的外部依赖也可能需要联网。单独的世界书包供卡内世界书管理器使用。
 
-## 正式远程版 0.33.1
+- 晴空首页、七步建档和分区设置，整合存档导出、世界书检查与下载缓存维护。
+- 正文对白、技能与手机消息统一显示。科学侧能力和魔法侧术式使用独立卡面，开局、跳时与旅行显示过场。
+- 更新世界地图和地点命名。快速旅行直达，普通旅行若遇剧情就在遭遇处结束，再次出发请从当前位置重新导航。
+- 改进本轮操作容错、跨日事件结算和状态栏同步。手机自动刷新默认关闭，开启后每轮最多额外请求三次，可能计费。
 
-[下载新版远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.1/MoJinUniverse-0.33.1-remote.json) · [内嵌备用卡 0.33.0](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-inline.json) · [配套世界书 0.33.0](cards/0.33.0/MoJinUniverse-0.33.0-worldbook.json)
+本版本已通过本地构建、自动化检查和模拟浏览器回归，未使用真实酒馆与在线模型验证。
+
+## 历史远程版 0.33.1
+
+[下载 0.33.1 远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.1/MoJinUniverse-0.33.1-remote.json) · [内嵌备用卡 0.33.0](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.33.0/MoJinUniverse-0.33.0-inline.json) · [配套世界书 0.33.0](cards/0.33.0/MoJinUniverse-0.33.0-worldbook.json)
 
 **升级需要重新导入远程卡。** 请先备份聊天，停用旧卡脚本，启用新版随卡脚本和正则，绑定「魔禁宇宙 0.33.0」世界书。角色数据和世界书版本仍为 0.33.0，维护终端显示运行版本 0.33.1。请勿同时启用两张卡。
 

@@ -22,6 +22,12 @@ if __name__=='__main__':
     subprocess.run([sys.executable,str(ROOT/'tools/check_local_cards.py')],check=True,cwd=ROOT)
     stable=json.loads((ROOT/'release-v2.json').read_text(encoding='utf-8'));testing=json.loads((ROOT/'release-testing.json').read_text(encoding='utf-8'));legacy=json.loads((ROOT/'release.json').read_text(encoding='utf-8'))
     for m in [stable,testing,legacy]:verify_files(m)
+    if stable['version']=='0.34.0':
+        subprocess.run(['node','tools/stable-0340.mjs','verify',stable['ref']],cwd=ROOT,check=True)
+        for test in [['test-r19.mjs','0.34.0'],['test-plot-scope.mjs',stable['files']['plot-window']['path'],'0.34.0']]:
+            subprocess.run(['node','tests/'+test[0],*test[1:]],cwd=ROOT,check=True)
+        stable=json.loads((ROOT/'loaders/stable-0331.json').read_bytes())
+        verify_files(stable)
     if stable['version']=='0.33.1':
         from stable_0331 import verify
         verify(stable)

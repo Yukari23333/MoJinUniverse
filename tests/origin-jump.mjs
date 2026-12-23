@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
-const dir='local-output/origin/';
-const rows=JSON.parse(read(dir+'MoJinUniverse-origin-test.json')).data.character_book.entries;
+const dir=process.env.MJU_STABLE_0340?'dist/0.34.0/':'local-output/origin/';
+const rows=JSON.parse(read(process.env.MJU_STABLE_0340?'cards/0.34.0/MoJinUniverse-0.34.0-remote.json':dir+'MoJinUniverse-origin-test.json')).data.character_book.entries;
 const plot=read(dir+'plot-window.js');
 const part=(a,b)=>plot.slice(plot.indexOf(a),plot.indexOf(b,plot.indexOf(a)));
 const world=Function(part('function movePerson(','const WINDOW_MARK=')+

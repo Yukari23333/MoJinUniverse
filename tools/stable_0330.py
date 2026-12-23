@@ -74,7 +74,8 @@ def assemble(ref):
 
 def export(manifest,output,verify=False):
     m,bp,cards=assemble(manifest['ref'])
-    assert m==manifest and bp==obj(ROOT/'book-release.json')
+    active=obj(ROOT/'book-release.json')
+    assert m==manifest and bp==(active if active['version']==V else obj(ROOT/'loaders/book-0330.json'))
     for k,c in cards.items():
         path=output/(PREFIX+k+'.json')
         if verify: assert path.read_bytes()==(dump(c)+'\n').encode()
