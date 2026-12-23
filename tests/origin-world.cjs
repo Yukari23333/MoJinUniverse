@@ -1,5 +1,6 @@
 const fs=require('fs');
 module.exports=async({map,send,dir,size,sleep,errors,assert,wait,frame,run,root})=>{
+ if(process.argv.includes("--widths"))dir="local-output/message-fix/";
  const dispatch=a=>map("terminal.dispatch("+JSON.stringify(a)+");true");
  const click=a=>map("document.querySelector('[data-wa="+a+"]').click();true");
  const shot=async name=>fs.writeFileSync(dir+'world-'+name+'.png',Buffer.from((await send('Page.captureScreenshot')).data,'base64'));
@@ -14,14 +15,21 @@ module.exports=async({map,send,dir,size,sleep,errors,assert,wait,frame,run,root}
  await dispatch('acMap');await sleep(300);
  await dispatch('world');await wait(open);
  assert.equal(await crossing(),'out');
- await sleep(205);
+ const fade=process.argv.includes('--widths');
+ const checkFade=async last=>{
+   const keys=await map("document.querySelector('#wa').getAnimations().flatMap(a=>a.effect.getKeyframes())");
+   assert(keys.length>=2&&keys.every(k=>k.opacity!=null&&!k.transform&&!k.translate&&!k.clipPath));
+   assert.equal(Number(keys.at(-1).opacity),last);
+ };
+ if(fade)await checkFade(1);else await sleep(205);
  const near=await reading();
  await shot('pullback');
- await settled();const far=await reading();assert.notEqual(near,far);
+ await settled();const far=await reading();if(!fade)assert.notEqual(near,far);
  assert.equal(await map("document.querySelectorAll('#wa [data-wa=back],#wa [data-wa=city]').length"),1);
  await shot('phone');
  await click('back');assert.equal(await crossing(),'in');
- await sleep(330);assert.notEqual(await reading(),far);await closed();
+ if(fade)await checkFade(0);else {await sleep(330);assert.notEqual(await reading(),far)}
+ await closed();
  await dispatch('world');await sleep(120);await click('back');await closed();
  for(const [i,width] of [[1,320],[2,390],[3,1240],[0,1240]]){
    await size(width);await sleep(280);

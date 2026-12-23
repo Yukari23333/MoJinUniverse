@@ -1,6 +1,9 @@
 const fs=require('fs'),assert=require('node:assert/strict');
 module.exports=async({run,send,contexts,dir,sleep,errors})=>{
- const text=p=>fs.readFileSync(p,'utf8').replaceAll('\r\n','\n');
+ const widths=process.argv.includes('--widths');
+ const text=p=>widths&&p==='dist/0.34.0/status-bar.js'
+   ?JSON.parse(fs.readFileSync('local-output/message-fix/MoJinUniverse-0340-status.json','utf8')).data.extensions.tavern_helper.scripts.find(s=>s.name==='MJU · 观测终端').content
+   :fs.readFileSync(p,'utf8').replaceAll('\r\n','\n');
  const stable=process.argv.includes('--stable-0340');
  const fileName=stable?'cards/0.34.0/MoJinUniverse-0.34.0-remote.json':dir+'MoJinUniverse-origin-test.json';
  const mod=n=>stable?'dist/0.34.0/'+n+'.js':dir+n+'.js';
@@ -12,7 +15,7 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  const service=script.slice(script.indexOf('function createService'),script.indexOf('async function bootstrap'));
  const maintain=script.slice(script.indexOf('ui.maintain='),script.indexOf('ui.clearCache='));
  await send('Target.setAutoAttach',{autoAttach:true,waitForDebuggerOnStart:false,flatten:true});
- const size=width=>send('Emulation.setDeviceMetricsOverride',{width,height:740,deviceScaleFactor:1,mobile:false});
+ const size=width=>send('Emulation.setDeviceMetricsOverride',{width,height:740,deviceScaleFactor:process.argv.includes('--zoom-check')?1.25:1,mobile:false});
  await size(390);
  await run('document.body.innerHTML='+JSON.stringify(text('tests/origin-host.html').split('<script>')[0])+';true');
  await run(`(()=>{${fixture}
@@ -38,6 +41,7 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
  await wait(()=>run(root+".textContent.includes('回归自习室')"));
  await run("__MJU_EVENT_STATE__.snapshot().时空.地点="+JSON.stringify(oldPlace));
  await wait(()=>run("!"+root+".textContent.includes('回归自习室')"));
+ if(process.argv.includes('--fold-check'))return require('./origin-fold.cjs')({run,send,root,wait,size,contexts,sleep});
  if(process.argv.includes('--cycles')){
    const click=()=>run(root+".querySelector('[data-app=apps]').click()");
    const frames=root+".querySelectorAll('iframe').length";
@@ -90,10 +94,19 @@ module.exports=async({run,send,contexts,dir,sleep,errors})=>{
    });__MJU_EVENT_STATE__.snapshot().时空.地点='日本-学园都市-第7学区-M高中';true`);
    await wait(()=>run(root+".textContent.includes('M高中')"));await sleep(250);
  }
+ if(widths)await run(`window.__MJU_PHONE__={read:()=>({enabled:true,branch:'layout',contacts:['佐天泪子','初春饰利'],groups:[],socialEnabled:true,feed:[
+   ['佐天泪子','放学后在第七学区发现一家新开的冰淇淋店，薄荷巧克力居然有三种！有人想一起去吗？','17:12'],
+   ['匿名同学','有人知道图书馆闭馆后还亮着灯的那间阅览室是做什么的吗？','16:48'],
+   ['初春饰利','今天的花店把向日葵摆到门口了，路过的时候忍不住多看了两眼。','15:35'],
+   ['学都新闻','第七学区图书馆延长暑期开放时间。自明日起，晚间阅览室开放至九点，借还书服务照常。','17:00'],
+   ['学都新闻','中央公园举办露天音乐会。周六下午四点开始，观众可从南门入场。','14:05']
+ ].map(([author,text,time],i)=>({author,text,kind:i>=3?'新闻':i===1?'论坛':'动态',board:i===1?'都市传说':'',at:'2019-07-14 '+time,id:'post'+i,likes:[],source:'正文',floor:5,comments:i?[]:[{author:'初春饰利',at:'2019-07-14 17:18',text:'等我一下，我马上就到。'}]})),rows:['佐天泪子','初春饰利'].map((name,i)=>({kind:'私信',target:name,from:name,thread:'私信｜'+name,id:String(i),at:'2019-07-14 12:05',text:i?'在图书馆见吧！':'放学之后一起去吃冰淇淋吗？'}))})};true`);
  await run(root+".querySelector('[data-app=apps]').click()");
  let frame;
  await wait(async()=>{for(const ctx of contexts)if(await run("typeof terminal!=='undefined'&&!!terminal.state",ctx).catch(()=>false)){frame=ctx;return true}});
  const map=e=>run(e,frame);
+ if(process.argv.includes('--motion'))return require('./origin-motion.cjs')({map,run,root,size,sleep,send,errors});
+ if(widths&&!process.argv.includes('--world'))return require(process.argv.includes('--map-layout')?'./origin-map-layout.cjs':process.argv.includes('--review')?'./origin-review.cjs':'./origin-widths.cjs')({map,run,root,size,sleep,send,errors});
  if(process.argv.includes('--trips')){
    const dialog=root+".querySelector('.mju-trip-confirm')";
    assert.equal(await map("terminal.state().me"),16);

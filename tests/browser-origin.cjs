@@ -3,11 +3,11 @@ const dir="local-output/origin/";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'mju-origin-'));
 const chrome=spawn(process.env.MJU_BROWSER||'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  ['--headless=new','--disable-background-networking','--disable-sync','--no-first-run','--enable-unsafe-swiftshader',
+  ['--headless=new',...(process.argv.includes('--zoom-check')?['--force-device-scale-factor=1.25']:[]),'--disable-background-networking','--disable-sync','--no-first-run','--enable-unsafe-swiftshader',
    '--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE localhost','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],
   {windowsHide:true});
 const errors=[], warnings=[];
-const timeout=setTimeout(()=>{console.error('Chrome timed out',errors,warnings);chrome.kill();process.exit(1)},105000);
+const timeout=setTimeout(()=>{console.error('Chrome timed out',errors,warnings);chrome.kill();process.exit(1)},(process.argv.includes('--review')||process.argv.includes('--map-layout'))?300000:105000);
 process.exitCode=1;
 async function test(){
   const addr=await new Promise((resolve,reject)=>{
@@ -45,7 +45,7 @@ async function test(){
     return r.result.value;
   }
   await send('Runtime.enable');
-  await send('Page.navigate',{url:require('node:url').pathToFileURL(path.resolve(dir,'index.html')).href});
+  await send('Page.navigate',{url:require('node:url').pathToFileURL(path.resolve(process.argv.includes('--widths')?'local-output/message-fix/mock-host.html':dir+'index.html')).href});
   await sleep(480);
   await run("window.home=()=>document.querySelector('#sw-origin-cover').shadowRoot;window.enter=k=>home().querySelector('[data-cover='+k+']').click();true");
   if(process.argv.includes('--settings')){await require('./origin-settings.cjs')({run,send,contexts,dir,sleep,errors});process.exitCode=0;return}
