@@ -1,0 +1,96 @@
+{
+  "repository": "Yukari23333/MoJinUniverse",
+  "protocol": 2,
+  "version": "0.33.1",
+  "cardVersion": "0.33.0",
+  "worldbook": "魔禁宇宙 0.33.0",
+  "files": {
+    "mvu-loader": {
+      "path": "dist/0.33.1/mvu-loader.js",
+      "bytes": 4759,
+      "sha256": "309b530c0f1294d4c8e3419d29d033a6fccc10c9ead2373dc0d47eaa518f6dd6"
+    },
+    "schema": {
+      "path": "dist/0.33.1/schema.js",
+      "bytes": 16507,
+      "sha256": "2978498e5d36d28440ccb11775699746238cfdbecdecb40fa4de5fe784a84011"
+    },
+    "plot-window": {
+      "path": "dist/0.33.1/plot-window.js",
+      "bytes": 155915,
+      "sha256": "322d9958cc0e93aea131f915b114156e1b30bd7550c4de13b025b3cf5abc8e16"
+    },
+    "opening": {
+      "path": "dist/0.33.1/opening.js",
+      "bytes": 604916,
+      "sha256": "c3e0189cfa0ae5ba7b1bdd7a7da0bbafd91ebfb4216da473e3addbcff8857c1c"
+    },
+    "status-bar": {
+      "path": "dist/0.33.1/status-bar.js",
+      "bytes": 383646,
+      "sha256": "11c990105659d0c8e97bc6a2a34081d685a9d8160ec69f8effe1811ec72ae924"
+    },
+    "book-manager": {
+      "path": "dist/0.33.1/book-manager.js",
+      "bytes": 39853,
+      "sha256": "ff8f33f06d3220032c3b79031e808cc58d48372c7bdc29ac086663ee4b37b155"
+    },
+    "card-manager": {
+      "path": "dist/0.33.1/card-manager.js",
+      "bytes": 25702,
+      "sha256": "9e8d4d8927517eef7d31e94928154bf13a37efed341be19e33e777631525957f"
+    },
+    "floor": {
+      "path": "dist/0.33.1/floor.js",
+      "bytes": 59793,
+      "sha256": "50aaf169d29c5aef061e13d09b5a54932b9e41a2661efeea589527868888e708"
+    },
+    "module-hub": {
+      "path": "dist/0.33.1/module-hub.js",
+      "bytes": 20867,
+      "sha256": "515947e42e893c4e09c6abdb602d66844844fbbee24414e8b780a3b8a010622c"
+    },
+    "save-migration": {
+      "path": "dist/0.33.1/save-migration.js",
+      "bytes": 9108,
+      "sha256": "03107430edfcee53ae46400b40acde375df3399e12b7dc0a66d4c8f944a3c2ff"
+    },
+    "time-jump": {
+      "path": "dist/0.33.1/time-jump.js",
+      "bytes": 62083,
+      "sha256": "6259db58a2ee83de0729ee8a47602aacc61ec974610faf87d9db01c659009a7d"
+    },
+    "phone": {
+      "path": "dist/0.33.1/phone.js",
+      "bytes": 94199,
+      "sha256": "1913be8b02c5757a1118d26df57fad0731203e2d72a75fa76b8aad72dbad03a4"
+    },
+    "terminal-data": {
+      "path": "dist/0.33.1/terminal-data.js",
+      "bytes": 5343850,
+      "sha256": "c0ac10f883810cdfec39e34959dcaa315794ff3e21951a3f053001053e9b1ebf"
+    }
+  },
+  "protocols": {
+    "loader": 3,
+    "save": 1,
+    "book": 2,
+    "extension": 1
+  },
+  "modules": [
+    "mvu-loader",
+    "schema",
+    "plot-window",
+    "opening",
+    "status-bar",
+    "book-manager",
+    "card-manager",
+    "floor",
+    "module-hub",
+    "save-migration",
+    "time-jump",
+    "phone",
+    "terminal-data"
+  ],
+  "ref": "7e4e3ff57d5c9a1bf42fd76098f8472bbcff611c"
+}
