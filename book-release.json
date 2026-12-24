@@ -1,7 +1,7 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
-  "version": "0.34.0",
-  "ref": "d06e1f73d73bcbe84f1ecee507567b17b28eef37",
-  "path": "dist/book/0.34.0/manifest.json",
-  "sha256": "a551d29db7262fbe5a1ec5aea6e77f55d1616e089c4a9617bc210e54ae9941a0"
+  "version": "0.34.1",
+  "ref": "114b63fc9e58d25e8da859b818100603f91b424b",
+  "path": "dist/book/0.34.1/manifest.json",
+  "sha256": "b5bd7850762e4ba4c95cdcbc9418ef5a5a7c3f5db18626a77cc7dc8de6c4c974"
 }

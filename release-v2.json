@@ -1,72 +1,72 @@
 {
   "repository": "Yukari23333/MoJinUniverse",
   "protocol": 2,
-  "version": "0.34.0",
-  "cardVersion": "0.34.0",
-  "worldbook": "魔禁宇宙 0.34.0",
+  "version": "0.34.1",
+  "cardVersion": "0.34.1",
+  "worldbook": "魔禁宇宙 0.34.1",
   "files": {
     "mvu-loader": {
-      "path": "dist/0.34.0/mvu-loader.js",
+      "path": "dist/0.34.1/mvu-loader.js",
       "bytes": 4759,
       "sha256": "309b530c0f1294d4c8e3419d29d033a6fccc10c9ead2373dc0d47eaa518f6dd6"
     },
     "schema": {
-      "path": "dist/0.34.0/schema.js",
+      "path": "dist/0.34.1/schema.js",
       "bytes": 17623,
       "sha256": "5409fa9c6fa77333cd28f38ddc4a90707925ead7fc361867c1814ca13f3ff4f5"
     },
     "plot-window": {
-      "path": "dist/0.34.0/plot-window.js",
+      "path": "dist/0.34.1/plot-window.js",
       "bytes": 155777,
-      "sha256": "30c789fa2137d9ddd82f35d1ca415fada99f893d8cbc7cca740df68647af65a9"
+      "sha256": "8a3ac487cd51c9c41ba910c8d796ce02d3c102da7796884bf92f3c8b4b4e7ea7"
     },
     "opening": {
-      "path": "dist/0.34.0/opening.js",
-      "bytes": 669487,
-      "sha256": "4044ffb824ae46cccf4c31dc0d96a33e3c4e6591bdcdd6688eeaa899ab72a06a"
+      "path": "dist/0.34.1/opening.js",
+      "bytes": 704283,
+      "sha256": "7f9e11480cfcadca269fe0bb6502045a1935ae5b20972b30a010d9073ee8c948"
     },
     "status-bar": {
-      "path": "dist/0.34.0/status-bar.js",
-      "bytes": 458525,
-      "sha256": "68fbfa09304f0c0d6f0b1fe2f04aecf69e4807224a312470ca61d77d42179071"
+      "path": "dist/0.34.1/status-bar.js",
+      "bytes": 500720,
+      "sha256": "e7b67eabaec34abd1918032f4ca0ae69e07825a939391ae60280d3b89572c21c"
     },
     "book-manager": {
-      "path": "dist/0.34.0/book-manager.js",
+      "path": "dist/0.34.1/book-manager.js",
       "bytes": 39853,
-      "sha256": "95ed7fc07ec3941e944ef722721aca2de7b25e17f260e237b0d5bea4a097220d"
+      "sha256": "1bd6550761e03e8f99436a7383ae1a23a32138d4d6c2211175bc888dabfeea92"
     },
     "card-manager": {
-      "path": "dist/0.34.0/card-manager.js",
-      "bytes": 32157,
-      "sha256": "81fdaf57bd66c0cd6d14e4deac25fe08aa81f905ab6aa5decf91120833771b7c"
+      "path": "dist/0.34.1/card-manager.js",
+      "bytes": 32304,
+      "sha256": "391824ca21f7a71b580db68ae4546d007d6597e7717a5ebdf0fa2956f907105c"
     },
     "floor": {
-      "path": "dist/0.34.0/floor.js",
-      "bytes": 115883,
-      "sha256": "e7fb79592d097e66bf1edddd6bd36385e9bd3d1a3bbf45f94ba1de94a837f37b"
+      "path": "dist/0.34.1/floor.js",
+      "bytes": 116652,
+      "sha256": "c156c6bd3a482a982d23247bcc9958714f826132c545ec1fde2dcff220b74908"
     },
     "module-hub": {
-      "path": "dist/0.34.0/module-hub.js",
+      "path": "dist/0.34.1/module-hub.js",
       "bytes": 9931,
-      "sha256": "13dc50862764e1d4ffff81fc327779db77db12da676123b7e2a73dce802a757a"
+      "sha256": "897851da69a706fdd599a0714f60d5e1210b0978edc9dbdd1d718f670286877e"
     },
     "save-migration": {
-      "path": "dist/0.34.0/save-migration.js",
+      "path": "dist/0.34.1/save-migration.js",
       "bytes": 9108,
-      "sha256": "2b205fd6c568709d7f71dcf454abac46763cbbc597596c4dd2d652dbe4fa09ad"
+      "sha256": "093d25f00c51b960a832567bbb2cc0c4ff571451d9f068548c7177ac36ed70dc"
     },
     "time-jump": {
-      "path": "dist/0.34.0/time-jump.js",
+      "path": "dist/0.34.1/time-jump.js",
       "bytes": 61178,
       "sha256": "826535ef04f913d7c4f9afdf87d10ffd7fc43ce7bc20b62d080746795597028b"
     },
     "phone": {
-      "path": "dist/0.34.0/phone.js",
+      "path": "dist/0.34.1/phone.js",
       "bytes": 94199,
-      "sha256": "3d241636a20a4b74f222187c0d59e5191991f8c65c085d9d7c3c5d99af2a7ef0"
+      "sha256": "bc02fe625b5fa3354f3915c38a34b3547c904bfc35f198cfe7752b36e5696bd3"
     },
     "terminal-data": {
-      "path": "dist/0.34.0/terminal-data.js",
+      "path": "dist/0.34.1/terminal-data.js",
       "bytes": 5343850,
       "sha256": "c0ac10f883810cdfec39e34959dcaa315794ff3e21951a3f053001053e9b1ebf"
     }
@@ -92,5 +92,5 @@
     "phone",
     "terminal-data"
   ],
-  "ref": "d06e1f73d73bcbe84f1ecee507567b17b28eef37"
+  "ref": "114b63fc9e58d25e8da859b818100603f91b424b"
 }

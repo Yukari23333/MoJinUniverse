@@ -1,6 +1,16 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
-## 正式版 0.34.0
+## 正式版 0.34.1
+
+[下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.1/MoJinUniverse-0.34.1-remote.json) · [下载内嵌卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.1/MoJinUniverse-0.34.1-inline.json) · [世界书管理器更新包](cards/0.34.1/MoJinUniverse-0.34.1-worldbook.json)
+
+任选一张角色卡导入，绑定随卡世界书「魔禁宇宙 0.34.1」，启用脚本和正则，停用旧卡脚本和重复世界书，建议新建聊天。远程版首次加载、工坊和部分外部依赖需要联网。手机自动刷新默认关闭，开启后每轮最多额外请求三次，可能计费。
+
+- 从建档首页或终端进入创意工坊，可浏览和导入作品。工坊网页独立更新，线上登录和真实酒馆尚未验证。
+- 更新建档档案、消息美化、地图和状态栏布局，优化通讯、动态与收起重开体验。
+- 沿用 0.34.0 的人物、关系、能力和剧情结算规则。未验证旧存档迁移。
+
+## 历史版 0.34.0
 
 [下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.0/MoJinUniverse-0.34.0-remote.json) · [下载内嵌备用卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.0/MoJinUniverse-0.34.0-inline.json) · [配套世界书更新包](cards/0.34.0/MoJinUniverse-0.34.0-worldbook.json)
 

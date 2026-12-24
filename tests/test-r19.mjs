@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash,webcrypto} from 'node:crypto';
 import ejs from 'ejs';
 const rev=process.argv[2]||'r19';
-const split=rev==='0.34.0',terminal=split||rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
+const split=['0.34.0','0.34.1'].includes(rev),terminal=split||rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
 const runtime=published?'dist/'+rev+'/':'local-output/'+rev+'/runtime/';
 const {createBookManager,verifyPackage}=await import('../'+runtime+'book-manager.js');
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
@@ -27,7 +27,7 @@ if(split){
  assert.deepEqual(m,json('release-v2.json'));
  assert.equal(scripts(inline).length,12);
  for(const [i,script] of scripts(inline).entries()){
-   const expected=mod(m.modules[i]).replace('await window.__MJU_RELEASE_STABLE0340__.terminalData()',()=>JSON.stringify(mod('terminal-data').slice(2)));
+   const expected=mod(m.modules[i]).replace('await window.__MJU_RELEASE_STABLE'+rev.replaceAll('.','')+'__.terminalData()',()=>JSON.stringify(mod('terminal-data').slice(2)));
    assert.equal(hash(script.content),hash(expected),script.name);
  }
  const config=JSON.parse(mod('card-manager').split('const CONFIG=')[1].split(';\n')[0]);
@@ -92,7 +92,7 @@ function host(initial=base,{failSave=false}={}){const books=new Map(initial?[['o
 
 for(const mode of ['apply','switchChat','generate']){
  const h=host(null);
- h.W.fetch=async url=>new Response(read(url.includes('book-release.json')?(!split&&json('book-release.json').version==='0.34.0'?'loaders/book-0330.json':'book-release.json'):url.slice(url.indexOf('dist/book/'))));
+ h.W.fetch=async url=>new Response(read(url.includes('book-release.json')?(!split&&json('book-release.json').version.startsWith('0.34.')?'loaders/book-0330.json':'book-release.json'):url.slice(url.indexOf('dist/book/'))));
  const manager=createBookManager(h.W,h.api);
  await manager.remote();assert.equal(h.writes,0);
  if(mode==='apply'){
@@ -129,7 +129,7 @@ for(const date of ['1962-10-10','2019-07-11','2019-08-15','2020-01-10']){
 delete globalThis.__MJU_EVENT_STATE__;
 console.log('PASS custom + A/B/C preset constraints, narrative switches, ',templates.length*4,'template renders');
 if(split){
- process.env.MJU_STABLE_0340='1';
+ process.env.MJU_RELEASE_TEST=rev;
  await import('./origin-jump.mjs');
  await import('./origin-trips.mjs');
 }else{

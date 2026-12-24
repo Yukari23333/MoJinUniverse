@@ -1,13 +1,14 @@
+const stableVersion=process.env.MJU_RELEASE_TEST||(process.env.MJU_STABLE_0340?'0.34.0':null);
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {Script} from 'node:vm';
-const read=p=>readFileSync(p,'utf8'),dir=process.env.MJU_STABLE_0340?'dist/0.34.0/':'local-output/origin/';
+const read=p=>readFileSync(p,'utf8'),dir=stableVersion?'dist/'+stableVersion+'/':'local-output/origin/';
 const jump=read(dir+'time-jump.js'),bar=read(dir+'status-bar.js');
-const template=gunzipSync(Buffer.from(read(process.env.MJU_STABLE_0340?dir+'terminal-data.js':'dist/0.33.1/terminal-data.js').slice(2),'base64')).toString();
+const template=gunzipSync(Buffer.from(read(stableVersion?dir+'terminal-data.js':'dist/0.33.1/terminal-data.js').slice(2),'base64')).toString();
 const html=Function('template711',bar.match(/const html=\[template711\.slice\(.*\.join\(""\);/)[0]+'return html')(template);
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/gi))new Script(m[1]);
-const card=JSON.parse(read(process.env.MJU_STABLE_0340?'cards/0.34.0/MoJinUniverse-0.34.0-remote.json':dir+'MoJinUniverse-origin-test.json')).data;
+const card=JSON.parse(read(stableVersion?'cards/'+stableVersion+'/MoJinUniverse-'+stableVersion+'-remote.json':dir+'MoJinUniverse-origin-test.json')).data;
 assert(!html.includes('j-actions'));
 const stale=/previousTravel|tripForgotten|forgetTrip|forgottenTrips|firstPlace|recordArrival|未完行程|继续行程|途中改道|未完成旅行|续行提醒|MJU_travel_v5|mju:travel:|j-resume|matchStop|tripStorage|preview:continue|preview:redirect|mju-(continue|redirect)|resuming|viaStop|trips\.(active|point|open)\(/;
 for(const s of [html,bar,jump,read(dir+'floor.js'),JSON.stringify(card.extensions.regex_scripts),JSON.stringify(card.character_book)])assert.equal(s.match(stale)?.[0],undefined);
