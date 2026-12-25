@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash,webcrypto} from 'node:crypto';
 import ejs from 'ejs';
 const rev=process.argv[2]||'r19';
-const split=['0.34.0','0.34.1'].includes(rev),terminal=split||rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
+const split=['0.34.0','0.34.1','0.45.7'].includes(rev),terminal=split||rev==='0.33.0',published=terminal||rev==='0.32.1',version=published?rev:'0.32.0-'+rev;
 const runtime=published?'dist/'+rev+'/':'local-output/'+rev+'/runtime/';
 const {createBookManager,verifyPackage}=await import('../'+runtime+'book-manager.js');
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
@@ -92,7 +92,7 @@ function host(initial=base,{failSave=false}={}){const books=new Map(initial?[['o
 
 for(const mode of ['apply','switchChat','generate']){
  const h=host(null);
- h.W.fetch=async url=>new Response(read(url.includes('book-release.json')?(!split&&json('book-release.json').version.startsWith('0.34.')?'loaders/book-0330.json':'book-release.json'):url.slice(url.indexOf('dist/book/'))));
+ h.W.fetch=async url=>new Response(read(url.includes('book-release.json')?(!split&&terminal&&rev==='0.33.0'?'loaders/book-0330.json':'book-release.json'):url.slice(url.indexOf('dist/book/'))));
  const manager=createBookManager(h.W,h.api);
  await manager.remote();assert.equal(h.writes,0);
  if(mode==='apply'){
@@ -101,9 +101,9 @@ for(const mode of ['apply','switchChat','generate']){
 }
 console.log('PASS book download, install, rollback, tampering, generation and chat switch');
 const entries=remote.character_book.entries;
-const initial=JSON.parse(entries.find(x=>x.comment==='[InitVar]初始变量').content);
+const initial=JSON.parse(entries.find(x=>x.comment.endsWith('[InitVar]初始变量')).content);
 const p=mod('plot-window'),opening=mod('opening');
-const preset=Function(opening.match(/^const LEVELS=.*$/m)[0]+'\n'+opening.slice(opening.indexOf('const STORY_PRESETS='),opening.indexOf('const presetLocked='))+'return enforcePreset;')();
+const preset=Function(opening.match(/^const LEVELS=.*$/m)[0]+'\n'+opening.slice(opening.indexOf('const STORY_PRESETS='),opening.indexOf('const presetLocked='))+(rev==='0.45.7'?opening.slice(opening.indexOf('function fullBirthday'),opening.indexOf('function validate(){')):'')+'return enforcePreset;')();
 for(const id of ['CUSTOM','A','B','C']){
  const d=preset({preset:id,date:'2020-01-10',side:'science',relations:[]});
  assert.equal(d.preset,id);assert.equal(d.date,id==='CUSTOM'?'2020-01-10':'2019-07-11');
@@ -122,7 +122,7 @@ assert.equal(templates.length,terminal?455:451);
 for(const date of ['1962-10-10','2019-07-11','2019-08-15','2020-01-10']){
  const s=cp(initial);s.时空.日期=date;
  const before=cp(s),r=view(s);
- globalThis.__MJU_EVENT_STATE__={read:()=>r,snapshot:()=>s};
+ globalThis.__MJU_EVENT_STATE__={read:()=>r,snapshot:()=>s,ordinary:()=>({})};
  for(const t of templates)assert.equal(typeof t({}),'string');
  assert.deepEqual(s,before);
 }
@@ -130,7 +130,13 @@ delete globalThis.__MJU_EVENT_STATE__;
 console.log('PASS custom + A/B/C preset constraints, narrative switches, ',templates.length*4,'template renders');
 if(split){
  process.env.MJU_RELEASE_TEST=rev;
- await import('./origin-jump.mjs');
+ if(rev==='0.45.7'){
+  const jump=mod('time-jump');
+  const helpers=Function(jump.slice(jump.indexOf('function jumpBatches'),jump.indexOf('async function prepareJumpInjection'))+'return {jumpBatches,jumpPrompt}')();
+  const review={可结算编号:['SIV-190801-A'],可整章候选:['SIV']};
+  assert(helpers.jumpBatches('已完成篇章：SIV',review).已完成篇章.has('SIV'));
+  assert.match(helpers.jumpPrompt({r:{}},{review,text:''}),/原作惯性/);
+ }else await import('./origin-jump.mjs');
  await import('./origin-trips.mjs');
 }else{
 const events={},chat=[{mes:'<MJU建档>'},{mes:'opening'}],old={stat_data:initial};

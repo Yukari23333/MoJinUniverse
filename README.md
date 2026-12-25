@@ -1,6 +1,16 @@
 # 魔禁宇宙 · MoJin Universe（MJU）
 
-## 正式版 0.34.1
+## 正式版 0.45.7
+
+[下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.45.7/MoJinUniverse-0.45.7-remote.json) · [下载内嵌卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.45.7/MoJinUniverse-0.45.7-inline.json) · [世界书管理器更新包](cards/0.45.7/MoJinUniverse-0.45.7-worldbook.json)
+
+**旧存档不兼容。** 任选一张卡导入，绑定随卡世界书「魔禁宇宙 0.45.7」，启用脚本与正则，停用旧卡脚本和重复世界书，再新建聊天。已有长局请保留原卡和原世界书。远程卡首次启动、工坊与外部依赖需要联网。手机自动刷新默认关闭，开启后每轮最多额外请求三次，可能计费。
+
+- 人物以原作姓名建档，按生日计算年龄。主角能力由脚本结算成长。沉浸地图按 300 米范围显示人物定位。
+- 世界依原作惯性推进，本局已确认的改变优先。按钮跳时生成可展开的世界演化记录，支持整章与批量结算。
+- 已在隔离酒馆用固定回复验证随文和独立更新。长跨度跳时仍受模型容量限制，真实模型的长期表现未验证。
+
+## 历史版 0.34.1
 
 [下载远程卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.1/MoJinUniverse-0.34.1-remote.json) · [下载内嵌卡](https://raw.githubusercontent.com/Yukari23333/MoJinUniverse/main/cards/0.34.1/MoJinUniverse-0.34.1-inline.json) · [世界书管理器更新包](cards/0.34.1/MoJinUniverse-0.34.1-worldbook.json)
 

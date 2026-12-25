@@ -6,7 +6,7 @@ import {Script} from 'node:vm';
 const read=p=>readFileSync(p,'utf8'),dir=stableVersion?'dist/'+stableVersion+'/':'local-output/origin/';
 const jump=read(dir+'time-jump.js'),bar=read(dir+'status-bar.js');
 const template=gunzipSync(Buffer.from(read(stableVersion?dir+'terminal-data.js':'dist/0.33.1/terminal-data.js').slice(2),'base64')).toString();
-const html=Function('template711',bar.match(/const html=\[template711\.slice\(.*\.join\(""\);/)[0]+'return html')(template);
+const html=Function('template711',bar.match(/const html=\[template711\.slice\(.*\.join\(""\).*;/)[0]+'return html')(template);
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/gi))new Script(m[1]);
 const card=JSON.parse(read(stableVersion?'cards/'+stableVersion+'/MoJinUniverse-'+stableVersion+'-remote.json':dir+'MoJinUniverse-origin-test.json')).data;
 assert(!html.includes('j-actions'));
@@ -38,7 +38,7 @@ const deps={jumpContext:()=>({old:{stat_data:s},id:0,scope:1,stamp:'now',epoch:1
   cancelled:0,dead:false,chatEpoch:1,chatIdentity:()=>1,win:{SillyTavern:{getContext:()=>({chat})}},
   resolveWindowBook:async()=>{},getLastMessageId:()=>chat.length-1,triggerSlash:async cmd=>sent.push(cmd),
   createChatMessages:async ([m])=>{assert.deepEqual(Object.keys(m).sort(),['message','role']);chat.push({mes:m.message,is_user:true})}};
-const api=Function(...Object.keys(deps),section(jump,'function actionMessage(','const jumpMessage=')+section(jump,'const TRIP_SITES=','const controller=Object.freeze({travelAccess')+'return {travelSubmit,travelAccess}')(...Object.values(deps));
+const api=Function(...Object.keys(deps),section(jump,'function actionMessage(','const jumpMessage=')+section(jump,'const TRIP_SITES=','const controller=Object.freeze({')+'return {travelSubmit,travelAccess}')(...Object.values(deps));
 assert.deepEqual(api.travelAccess(),{stamp:'now'});
 await assert.rejects(api.travelSubmit(next,'stale'));
 await api.travelSubmit(next,'now');assert.deepEqual(sent,['/trigger']);assert.match(chat[1].mes,/^<MJUAction type="fast">/);

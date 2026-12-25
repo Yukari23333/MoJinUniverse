@@ -6,10 +6,10 @@ from build_runtime import ROOT
 from build_book import build_package,dump
 from pack_v2 import pack
 def assemble(manifest,output):
-    if manifest['version'] in ('0.34.0','0.34.1'):
+    if manifest['version'] in ('0.34.0','0.34.1','0.45.7'):
         v=manifest['version']
         import subprocess, shutil
-        subprocess.run(['node','tools/publish-0341.mjs' if v=='0.34.1' else 'tools/stable-0340.mjs','verify',manifest['ref']],cwd=ROOT,check=True)
+        subprocess.run(['node','tools/publish-0457.mjs' if v=='0.45.7' else 'tools/publish-0341.mjs' if v=='0.34.1' else 'tools/stable-0340.mjs','verify',manifest['ref']],cwd=ROOT,check=True)
         assert manifest==json.loads((ROOT/'release-v2.json').read_bytes())
         output.mkdir(parents=True,exist_ok=True)
         for kind in ['remote','inline','worldbook']:
