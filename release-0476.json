@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "0.47.6",
-  "notes": "创意工坊新增自设人物、对白头像与快捷入口，修复附加书绑定，适配 TT。0.47.5 及以前请备份聊天后领取新卡。",
+  "version": "0.47.7",
+  "notes": "MVU 通讯录修复：补充默认头像、按时间线显示原作参考，支持重新匹配、移除与恢复联系人。保留自定义资料。0.47.6 在首页安装更新后刷新即可。",
   "hashes": [
     "40e68aa0152447c4cb8efce929143899c362aaa6a9a6e3f8f3bc2b51c1652f0c",
     "309b530c0f1294d4c8e3419d29d033a6fccc10c9ead2373dc0d47eaa518f6dd6",
     "79ecfa3b90692ea20980b7b935d520aefb9942dfd8f9a1c362421510627d8e55",
-    "346e8de4c6a585b5d7db01427a516957f71fa086997c23b86e26239e1606ba7b",
+    "35d2bb828cc9883f642b97af25172fd68846cef23a11b335eb893625806cd6d7",
     "3665c77714ba508fdde6d48034c6e406305a14feba48a168c3fda3eac36b42e9",
-    "ab5c73e4f94d3a338c5af42ed4207d3ba5cfccbe953dd35f3d82a0ecc8e8661d",
+    "c0b87be8eb889d1af98ec30eacd01f67ba7bebd092a1fae8ddeec7914a69a884",
     "c43106bffd38f12ee5ede7b02194832ceb2c0665b50e8198ca6f37bdc2d46b66",
     "ae69a03fdaeac998953ea9d5e11e90c55c0301fc9a377daac64447f574c4b06c",
     "a49f2f240dab1ca316a506698ddfb5775c6738350c5110474a5fe5a89b069343",
@@ -17,5 +17,5 @@
     "2586f7b178ca84699fa134c80a7dc6dbd396a624e74a00be85d4186168642cc8",
     "53fb39c77c68f0013bdadc3932e7e42b0490035e919a772de94eb5205e5182b1"
   ],
-  "ref": "6a2934b4f9bb825cce82427c27b5991b0592dccb"
+  "ref": "65a307cdffc0821e6b51d1a00a0fa900bbb3ff64"
 }
